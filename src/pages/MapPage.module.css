@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 12px 20px;
+  padding: 12px 20px 12px 72px; /* left room for the home logo */
   border-bottom: 2px solid var(--accent-soft);
   flex: 0 0 auto;
 }

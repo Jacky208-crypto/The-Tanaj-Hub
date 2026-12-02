@@ -10,6 +10,7 @@
   align-items: center;
   gap: 16px;
   margin-bottom: 10px;
+  padding-left: 48px; /* room for the home logo in the corner */
 }
 
 .title {

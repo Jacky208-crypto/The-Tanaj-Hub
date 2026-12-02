@@ -1,0 +1,15 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  transition: opacity 0.15s;
+}
+.logo:hover { opacity: 0.8; }
+.logo img { display: block; width: 36px; height: 36px; }
+
+.bar {
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  z-index: 1000;
+}

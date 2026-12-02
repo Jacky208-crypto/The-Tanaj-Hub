@@ -6,6 +6,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { PageTitle, SkipLink } from './components/A11y';
 import ErrorBoundary from './components/ErrorBoundary';
+import { LogoBar } from './components/HomeLogo';
 import { startErrorReporting } from './lib/errorReport';
 import { whenIdle } from './lib/cache';
 
@@ -60,6 +61,7 @@ export default function App() {
         <BrowserRouter>
           <SkipLink />
           <PageTitle />
+          <LogoBar />
           <main id="main-content" tabIndex={-1}>
           <ErrorBoundary>
           <Suspense fallback={null}>
