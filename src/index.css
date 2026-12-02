@@ -6,6 +6,9 @@
 
 :root,
 [data-theme='light'] {
+  --top-bar: #f6ecd4;
+  --ink: #030038;
+  --font-title: 'Frank Ruhl Libre', Georgia, serif;
   --bg-page: #fef6e4;
   --bg-card: #ffffff;
   --bg-elevated: #ffffff;
@@ -47,6 +50,9 @@
 }
 
 [data-theme='dark-navy'] {
+  --top-bar: #1b1a3d;
+  --ink: #f5e9c9;
+  --font-title: 'Frank Ruhl Libre', Georgia, serif;
   --bg-page: #0a0a1f;
   --bg-card: #14132f;
   --bg-elevated: #1b1a3d;
@@ -88,6 +94,9 @@
 }
 
 [data-theme='dark-charcoal'] {
+  --top-bar: #333333;
+  --ink: #f5f0e6;
+  --font-title: 'Frank Ruhl Libre', Georgia, serif;
   --bg-page: #1e1e1e;
   --bg-card: #2a2a2a;
   --bg-elevated: #333333;
@@ -129,6 +138,9 @@
 }
 
 [data-theme='sepia'] {
+  --top-bar: #ede0c4;
+  --ink: #4a3728;
+  --font-title: 'Frank Ruhl Libre', Georgia, serif;
   --bg-page: #f0e6d2;
   --bg-card: #f7efdc;
   --bg-elevated: #ede0c4;

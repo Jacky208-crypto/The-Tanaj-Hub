@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import ThemeSwitcher from '../components/ThemeSwitcher';
+import HomeLogo from '../components/HomeLogo';
 import styles from './Home.module.css';
 
 export default function Home() {
@@ -20,6 +21,7 @@ export default function Home() {
     <div className={styles.page}>
       <div className={styles.topBar}>
         <div className={styles.topBarLeft}>
+          <HomeLogo />
           <LanguageSwitcher />
           <ThemeSwitcher />
         </div>
@@ -73,52 +75,50 @@ export default function Home() {
         <p className={styles.subtext}>{t('home.subtitle')}</p>
       </header>
 
-      <div className={styles.control}>
-        <div className={styles.card}>
-          <strong>{t('home.studyTexts')}</strong>
-          <div className={styles.btnRow}>
-            <button className="nav-btn" onClick={() => navigate('/torah')}>{t('torah.title')}</button>
-            <button className="nav-btn" onClick={() => navigate('/neviim')}>{t('neviim.title')}</button>
-            <button className="nav-btn" onClick={() => navigate('/ketuvim')}>{t('ketuvim.title')}</button>
+      <div className={styles.cards}>
+        <div className={styles.featured}>
+          <div className={styles.card}>
+            <h2 className={styles.cardTitle}>{t('home.studyTexts')}</h2>
+            <p className={styles.cardText}>{t('home.studyTextsDesc')}</p>
+            <div className={styles.btnRow}>
+              <button className={styles.cardBtn} onClick={() => navigate('/torah')}>{t('torah.title')}</button>
+              <button className={styles.cardBtn} onClick={() => navigate('/neviim')}>{t('neviim.title')}</button>
+              <button className={styles.cardBtn} onClick={() => navigate('/ketuvim')}>{t('ketuvim.title')}</button>
+            </div>
           </div>
+        </div>
+
+        <div className={styles.grid}>
+          {[
+            ['home.practiceQuestions', 'home.practiceDesc', 'home.practiceBtn', '/quiz'],
+            ['home.helpfulNotes', 'home.notesDesc', 'home.notesBtn', '/notes'],
+            ['home.tanajSearch', 'home.searchDesc', 'home.searchBtn', '/search'],
+            ['home.biblicalMap', 'home.mapDesc', 'home.mapBtn', '/map'],
+          ].map(([title, desc, btn, path]) => (
+            <div className={styles.card} key={path}>
+              <h2 className={styles.cardTitle}>{t(title)}</h2>
+              <p className={styles.cardText}>{t(desc)}</p>
+              <div className={styles.btnRow}>
+                <button className={styles.cardBtn} onClick={() => navigate(path)}>{t(btn)}</button>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      <div className={styles.control}>
-          <div className={styles.card}>
-            <strong>{t('home.practiceQuestions')}</strong>
-            <div className={styles.btnRow}>
-              <button className="nav-btn" onClick={() => navigate('/quiz')}>{t('home.practiceQuestions')}</button>
-            </div>
-          </div>
+      <p className={styles.schoolsCta}>
+        {t('home.schoolsCta')}{' '}
+        <Link to="/schools">{t('home.schoolsCtaLink')}</Link>
+      </p>
 
-          <div className={styles.card}>
-            <strong>{t('home.helpfulNotes')}</strong>
-            <div className={styles.btnRow}>
-            <button className="nav-btn" onClick={() => navigate('/notes')}>{t('home.helpfulNotes')}</button>
-            </div>
-          </div>
-          <div className={styles.card}>
-            <strong>{t('home.tanajSearch')}</strong>
-            <div className={styles.btnRow}>
-              <button className="nav-btn" onClick={() => navigate('/search')}>{t('home.tanajSearch')}</button>
-            </div>
-          </div>
-          <div className={styles.card}>
-            <strong>{t('home.biblicalMap')}</strong>
-            <div className={styles.btnRow}>
-            <button className="nav-btn" onClick={() => navigate('/map')}>{t('home.biblicalMap')}</button>
-            </div>
-          </div>
-      </div>
-
-      <footer style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)', fontSize: '0.85rem' }}>
-  {t('home.footer')}
-  {' · '}
-  <Link to="/privacy" style={{ color: 'inherit' }}>{t('home.privacyLink')}</Link>
-  {' · '}
-  <Link to="/schools" style={{ color: 'inherit' }}>{t('home.schoolsLink')}</Link>
-</footer>
+      <footer className={styles.footer}>
+        <p>{t('home.footer')}</p>
+        <p className={styles.footerLinks}>
+          <Link to="/privacy">{t('home.privacyLink')}</Link>
+          {' · '}
+          <Link to="/schools">{t('home.schoolsLink')}</Link>
+        </p>
+      </footer>
     </div>
 
   );
