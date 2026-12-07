@@ -22,8 +22,9 @@
   padding: 10px 12px; border: 1px solid var(--border-field); border-radius: 8px;
   background-color: var(--bg-page); color: var(--text-primary); font: inherit; font-size: 14px; font-weight: normal;
 }
-.primary, .secondary, .danger { border-radius: 10px; cursor: pointer; font: inherit; font-size: 15px; padding: 11px 20px; }
-.primary { background-color: var(--accent); border: none; color: var(--accent-text); font-weight: bold; }
+.primary, .secondary, .danger { border-radius: 6px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 22px; transition: opacity 0.15s, box-shadow 0.15s; }
+.primary:hover:not(:disabled) { opacity: 0.85; box-shadow: 0 4px 10px var(--shadow); }
+.primary { background-color: var(--accent); border: none; color: var(--accent-text); }
 .primary:disabled { opacity: 0.6; cursor: default; }
 .secondary { background: transparent; border: 1px solid var(--border); color: var(--text-primary); }
 .danger { background: transparent; border: 1px solid var(--danger); color: var(--danger-text); }

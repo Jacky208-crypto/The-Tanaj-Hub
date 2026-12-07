@@ -114,13 +114,14 @@
   background-color: var(--accent);
   color: var(--accent-text);
   border: none;
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 14px;
-  padding: 10px 16px;
-  transition: opacity 0.15s;
+  font-weight: 600;
+  padding: 10px 22px;
+  transition: opacity 0.15s, box-shadow 0.15s;
 }
-.primary:hover:not(:disabled) { opacity: 0.75; }
+.primary:hover:not(:disabled) { opacity: 0.85; box-shadow: 0 4px 10px var(--shadow); }
 .primary:disabled { cursor: default; opacity: 0.6; }
 
 .secondary {
