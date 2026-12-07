@@ -10,7 +10,7 @@
 .card {
   background-color: var(--bg-card);
   color: var(--text-primary);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 32px;
   box-shadow: 0 4px 10px var(--shadow);
   width: 100%;
@@ -30,9 +30,10 @@
 .back:hover { color: var(--text-primary); }
 
 .title {
-  font-family: Arial;
-  font-size: 26px;
-  font-weight: bolder;
+  font-family: var(--font-title);
+  color: var(--ink);
+  font-size: 32px;
+  font-weight: 700;
   margin-bottom: 4px;
 }
 

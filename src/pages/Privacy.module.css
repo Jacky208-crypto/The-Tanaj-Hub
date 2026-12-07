@@ -22,9 +22,10 @@
 .back:hover { color: var(--text-primary); }
 
 .title {
-  font-family: Arial;
-  font-size: 28px;
-  font-weight: bolder;
+  font-family: var(--font-title);
+  color: var(--ink);
+  font-size: 34px;
+  font-weight: 700;
   margin-bottom: 6px;
 }
 
@@ -43,7 +44,7 @@
 
 .card {
   background-color: var(--bg-card);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 24px;
   box-shadow: 0 4px 10px var(--shadow);
 }
