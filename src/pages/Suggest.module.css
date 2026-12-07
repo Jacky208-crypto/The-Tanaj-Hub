@@ -84,15 +84,17 @@ textarea.input { resize: vertical; }
 }
 
 .submit {
-  padding: 11px 16px;
+  padding: 10px 22px;
   border: none;
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--accent);
   color: var(--accent-text);
-  font-size: 15px;
-  font-weight: bold;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition: opacity 0.15s, box-shadow 0.15s;
 }
+.submit:hover:not(:disabled) { opacity: 0.85; box-shadow: 0 4px 10px var(--shadow); }
 .submit:disabled { opacity: 0.6; cursor: default; }
 
 .error {

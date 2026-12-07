@@ -82,10 +82,11 @@
   background-color: var(--accent);
   color: var(--accent-text);
   border: none;
-  border-radius: 5px;
+  border-radius: 6px;
   cursor: pointer;
   font-size: 13px;
-  padding: 6px 12px;
+  font-weight: 600;
+  padding: 7px 16px;
 }
 .add:disabled { cursor: default; opacity: 0.6; }
 

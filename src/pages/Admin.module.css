@@ -268,8 +268,9 @@
 .secondaryBtn,
 .dangerBtn {
   border-radius: 6px;
-  padding: 8px 16px;
+  padding: 10px 22px;
   font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
 }
@@ -277,7 +278,7 @@
 .secondaryBtn { background: transparent; border-color: var(--border); color: var(--text-primary); }
 .dangerBtn { background: transparent; border-color: var(--danger); color: var(--danger); }
 .primaryBtn:disabled, .secondaryBtn:disabled, .dangerBtn:disabled { opacity: 0.5; cursor: default; }
-.primaryBtn:not(:disabled):hover { opacity: 0.85; }
+.primaryBtn:not(:disabled):hover { opacity: 0.85; box-shadow: 0 4px 10px var(--shadow); }
 .secondaryBtn:not(:disabled):hover, .dangerBtn:not(:disabled):hover { background: var(--bg-hover); }
 
 .error {

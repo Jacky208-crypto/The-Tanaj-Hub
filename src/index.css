@@ -192,8 +192,9 @@ body {
   background-color: var(--accent);
   color: var(--accent-text);
   border: none;
-  padding: 9px 33px;
-  border-radius: 5px;
+  padding: 10px 22px;
+  border-radius: 6px;
+  font-weight: 600;
   cursor: pointer;
   margin-right: 8px;
   margin-bottom: 12px;
@@ -201,8 +202,8 @@ body {
   font-size: 14px;
 }
 .nav-btn:hover {
-  opacity: 0.7;
-  box-shadow: 4px 4px 10px var(--shadow);
+  opacity: 0.85;
+  box-shadow: 0 4px 10px var(--shadow);
 }
 
 .chapter-btn {
@@ -222,13 +223,15 @@ body {
   background: var(--text-muted);
   color: var(--accent-text);
   border: none;
-  padding: 8px 16px;
-  border-radius: 5px;
+  padding: 10px 22px;
+  border-radius: 6px;
   cursor: pointer;
   margin-bottom: 15px;
   font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.15s, box-shadow 0.15s;
 }
-.back-btn:hover { opacity: 0.85; }
+.back-btn:hover { opacity: 0.85; box-shadow: 0 4px 10px var(--shadow); }
 
 
 /* ---------- Accessibility ---------- */

@@ -67,13 +67,14 @@
   background-color: var(--accent);
   color: var(--accent-text);
   border: none;
-  padding: 0 24px;
+  padding: 0 22px;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 15px;
-  transition: opacity 0.15s;
+  font-size: 14px;
+  font-weight: 600;
+  transition: opacity 0.15s, box-shadow 0.15s;
 }
-.searchBtn:hover { opacity: 0.8; }
+.searchBtn:hover { opacity: 0.85; box-shadow: 0 4px 10px var(--shadow); }
 .searchBtn:disabled { opacity: 0.5; cursor: default; }
 
 .wholeWord {
