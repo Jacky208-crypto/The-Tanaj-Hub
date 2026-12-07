@@ -7,8 +7,10 @@
 
 .title {
   text-align: center;
-  font-family: Arial, Helvetica, sans-serif;
-  font-size: 28px;
+  font-family: var(--font-title);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 38px;
   margin-bottom: 16px;
 }
 
