@@ -225,6 +225,7 @@ create table if not exists public.places (
   books           text[] not null default '{}',   -- ids from src/data/books.js
   periods         text[] not null default '{}',
   aliases         text[] not null default '{}',
+  refs            jsonb not null default '{}'::jsonb, -- {"bereshit": {"12": [1, 6]}}: book id -> chapter -> verses (npm run import:place-refs)
   description_en  text,                           -- what happened here (to fill in)
   description_es  text,
   description_he  text,
@@ -232,6 +233,8 @@ create table if not exists public.places (
   created_at      timestamptz default now(),
   updated_at      timestamptz default now()
 );
+-- Databases created before `refs` existed:
+alter table public.places add column if not exists refs jsonb not null default '{}'::jsonb;
 
 -- ============================================================
 -- 6. updated_at TRIGGERS + ROW-LEVEL SECURITY for every content table

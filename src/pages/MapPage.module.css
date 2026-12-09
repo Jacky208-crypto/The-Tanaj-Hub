@@ -208,6 +208,19 @@
   padding: 2px 6px;
   font-size: 10px;
 }
+.popupVerses {
+  display: flex; flex-wrap: wrap; gap: 3px;
+  max-height: 84px; overflow-y: auto;
+  margin-bottom: 6px; padding: 4px;
+  background: rgba(3, 0, 56, 0.05); border-radius: 4px;
+}
+.verseTag {
+  border: none; background: #fff; color: rgb(3, 0, 56);
+  border-radius: 3px; padding: 1px 5px; font-size: 11px; cursor: pointer;
+}
+.verseTag:hover { background: rgb(3, 0, 56); color: #fff; }
+.filterHint { font-size: 0.75rem; color: var(--text-secondary); }
+.filterError { font-size: 0.78rem; color: var(--danger-text); }
 .popupRefs { font-size: 10px; color: #9a927e; border-top: 1px solid rgba(0,0,0,0.08); padding-top: 4px; }
 
 /* ---- Mobile ---- */
