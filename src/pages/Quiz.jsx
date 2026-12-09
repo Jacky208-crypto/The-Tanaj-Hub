@@ -151,7 +151,7 @@ export default function Quiz() {
     const chapterQuizzes = selectedQuizzes.filter((q) => QUIZ_CHAPTERS[q.key]);
     const multiBookQuizzes = selectedQuizzes.filter((q) => QUIZ_BOOKS[q.key]);
 
-    const startCustomQuiz = () => {
+    const startCustomQuiz = (print = false) => {
       if (selectedBooks.length === 0) return;
       // Parses one perakim box; throws the message to show when it's invalid.
       const parse = (field, label, max) => {
@@ -179,6 +179,14 @@ export default function Quiz() {
         return;
       }
       setChapterError(null);
+      if (print === true) {
+        const q = new URLSearchParams({ quizzes: selectedBooks.join(','), count: String(questionCount) });
+        if (Object.keys(chapters).length) q.set('chapters', JSON.stringify(chapters));
+        if (Object.keys(books).length) q.set('books', JSON.stringify(books));
+        if (pickedTypes.length) q.set('types', pickedTypes.join(','));
+        navigate(`/quiz/print?${q}`);
+        return;
+      }
       setCustomQuiz({
         label: 'Custom Quiz',
         displayLabel: t('a11y.customQuiz'),
@@ -401,7 +409,7 @@ export default function Quiz() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '30px' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '12px', marginTop: '30px' }}>
           <button
             className={styles.goBtn}
             disabled={selectedBooks.length === 0}
@@ -411,9 +419,22 @@ export default function Quiz() {
               padding: '0.8rem 2rem',
               fontSize: '1rem',
             }}
-            onClick={startCustomQuiz}
+            onClick={() => startCustomQuiz()}
           >
             {t('quiz.startQuiz')}
+          </button>
+          <button
+            className={styles.goBtn}
+            disabled={selectedBooks.length === 0}
+            style={{
+              opacity: selectedBooks.length === 0 ? 0.5 : 1,
+              cursor: selectedBooks.length === 0 ? 'not-allowed' : 'pointer',
+              padding: '0.8rem 2rem',
+              fontSize: '1rem',
+            }}
+            onClick={() => startCustomQuiz(true)}
+          >
+            {t('quiz.printQuiz')}
           </button>
         </div>
       </div>

@@ -7,10 +7,9 @@ import { getQuizzes, getRandomQuestions, pick } from '../lib/content';
 import { assignmentQuiz } from '../lib/assignments';
 import { translator } from '../lib/translate';
 import { usePageTitle } from '../lib/pageTitle';
+import Worksheet from '../components/Worksheet';
 import styles from './Classes.module.css';
 
-const SUFFIX = { english: 'en', spanish: 'es', hebrew: 'he' };
-const LETTERS = 'ABCDEF';
 
 function shuffled(list) {
   const a = [...list];
@@ -58,7 +57,6 @@ export default function TeachWorksheet() {
   const ts = translator(lang);
   const quiz = quizzes.find((q) => q.key === assignment?.quiz_key);
   const title = assignment?.kind === 'custom' ? ts('classes.kindCustom') : quiz ? pick(quiz, 'label', lang) : '';
-  const options = (q) => q[`options_${SUFFIX[lang]}`] || q.options_en;
   usePageTitle(title ? t('a11y.worksheetOf', { name: title }) : null);
 
   return (
@@ -88,34 +86,12 @@ export default function TeachWorksheet() {
         {error && <div className={styles.error}>{t('classes.errGeneric')}</div>}
         {!error && !questions && <p className={styles.empty}>{t('content.loading')}</p>}
         {questions && (
-          <div className={styles.worksheet} dir={lang === 'hebrew' ? 'rtl' : 'ltr'}>
-            <div className={styles.wsHead}>
-              <div>
-                <p className={styles.printClass}>{assignment.classes?.name}</p>
-                <h1 className={styles.wsTitle}>{title}</h1>
-              </div>
-              <div className={styles.wsFields}>
-                <span>{ts('classes.wsName')} ____________________</span>
-                <span>{ts('classes.wsDate')} ____________</span>
-              </div>
-            </div>
-            <ol className={styles.wsQuestions}>
-              {questions.map((q) => (
-                <li key={q.id}>
-                  <p className={styles.wsQuestion}>{pick(q, 'question', lang)}</p>
-                  <ol className={styles.wsOptions}>
-                    {options(q).map((o, i) => <li key={i}><span className={styles.wsLetter}>{LETTERS[i]}.</span> {o}</li>)}
-                  </ol>
-                </li>
-              ))}
-            </ol>
-            <div className={styles.wsKey}>
-              <h2 className={styles.wsKeyTitle}>{ts('classes.wsAnswerKey')}: {title}</h2>
-              <ol className={styles.wsKeyList}>
-                {questions.map((q) => <li key={q.id}>{LETTERS[q.correct_index]}</li>)}
-              </ol>
-            </div>
-          </div>
+          <Worksheet
+            title={title}
+            subtitle={assignment.classes?.name}
+            questions={questions}
+            languages={[lang]}
+          />
         )}
       </div>
     </div>

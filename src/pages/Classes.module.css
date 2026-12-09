@@ -617,38 +617,6 @@ a.secondary {
 .boardMe { font-weight: bold; }
 .boardRank { color: var(--text-muted); display: inline-block; min-width: 1.6em; }
 
-/* ---- Printable worksheet ---- */
-.worksheet {
-  background-color: var(--bg-card);
-  border-radius: 10px;
-  box-shadow: 0 4px 10px var(--shadow);
-  padding: 32px;
-}
-.wsHead {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
-  border-bottom: 2px solid var(--border);
-  padding-bottom: 12px;
-  margin-bottom: 18px;
-}
-.wsTitle { font-family: var(--font-title); color: var(--ink); font-size: 30px; font-weight: 700; margin: 2px 0 0; }
-.wsFields { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
-.wsQuestions { padding-inline-start: 24px; margin: 0; }
-.wsQuestions > li { margin-bottom: 18px; break-inside: avoid; }
-.wsQuestion { font-size: 15px; font-weight: bold; margin: 0 0 6px; }
-.wsOptions { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: 14px; }
-.wsLetter { display: inline-block; min-width: 1.6em; font-weight: bold; }
-.wsKey { margin-top: 28px; padding-top: 14px; border-top: 2px dashed var(--border); }
-.wsKeyTitle { font-size: 15px; margin: 0 0 8px; }
-.wsKeyList { display: flex; flex-wrap: wrap; gap: 6px 22px; padding-inline-start: 22px; margin: 0; font-size: 14px; }
-@media print {
-  .worksheet { box-shadow: none; padding: 0; background: #fff; color: #000; }
-  .wsKey { break-before: page; border-top: none; }
-}
-
 .liveBanner {
   display: flex;
   flex-wrap: wrap;

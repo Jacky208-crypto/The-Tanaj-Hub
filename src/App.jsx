@@ -31,6 +31,7 @@ const Join = lazy(() => import('./pages/Join'));
 const MyClasses = lazy(() => import('./pages/MyClasses'));
 const Teach = lazy(() => import('./pages/Teach'));
 const TeachResults = lazy(() => import('./pages/TeachResults'));
+const QuizPrint = lazy(() => import('./pages/QuizPrint'));
 const TeachPrint = lazy(() => import('./pages/TeachPrint'));
 const TeachWorksheet = lazy(() => import('./pages/TeachWorksheet'));
 const TeachLive = lazy(() => import('./pages/TeachLive'));
@@ -72,6 +73,7 @@ export default function App() {
             <Route path="/ketuvim" element={<Ketuvim />} />
             <Route path="/book/:bookId" element={<BookPage />} />
             <Route path="/quiz" element={<Quiz />} />
+            <Route path="/quiz/print" element={<QuizPrint />} />
             <Route path="/summaries" element={<Summaries />} />
             <Route path="/notes" element={<Notes />} />
             <Route path="/search" element={<Search />} />
