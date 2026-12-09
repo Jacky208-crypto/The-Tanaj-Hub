@@ -215,3 +215,67 @@
 .selectionBar button:hover {
   background: rgba(255, 255, 255, 0.15);
 }
+
+/* Chapters | Parashiot switch */
+.modeToggle {
+  display: inline-flex;
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.modeBtn {
+  padding: 8px 20px;
+  border: none;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.modeBtn:hover { background: var(--bg-hover); }
+.modeActive, .modeActive:hover { background: var(--accent); color: var(--accent-text); }
+
+/* Parasha buttons: name, Hebrew name, verse range */
+.parashaBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 120px;
+}
+.parashaName { font-weight: 600; }
+.parashaHe { font-size: 16px; }
+.parashaRange { font-size: 12px; opacity: 0.7; }
+
+.parashaTitle {
+  text-align: center;
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+.parashaTitle span {
+  display: block;
+  font-size: 14px;
+  font-weight: normal;
+  opacity: 0.7;
+  margin-top: 4px;
+}
+
+/* Chapter break inside a parasha */
+.chapterDivider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 28px 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.chapterDivider::before,
+.chapterDivider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-strong);
+}

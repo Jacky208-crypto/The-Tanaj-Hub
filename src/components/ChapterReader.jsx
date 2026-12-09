@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { bookLabel } from '../data/books';
+import { parashiot, getParasha, parashaChapters } from '../data/parashiot';
 import { usePageTitle } from '../lib/pageTitle';
 import { useAuth } from '../context/AuthContext';
 import { getUserNotesForChapter } from '../lib/supabaseClient';
@@ -23,8 +24,8 @@ const LANG_LABELS = {
 // Character offsets of a selection inside the pasuk text, for quoting just
 // that part: { start, end } (start in the first pasuk, end in the last), or
 // null when the selection takes in the whole of the pesukim.
-function selectedPart(range, verse, verseTo) {
-  const textOf = (v) => document.querySelector(`[data-verse="${v}"] [data-verse-text]`);
+function selectedPart(range, verse, verseTo, chapter) {
+  const textOf = (v) => document.querySelector(`[data-chapter="${chapter}"][data-verse="${v}"] [data-verse-text]`);
   const first = textOf(verse);
   const last = textOf(verseTo);
   if (!first || !last) return null;
@@ -51,44 +52,54 @@ const notesCache = new Map();
 const MIN_PANEL_WIDTH = 420;
 const PANEL_WIDTH_KEY = 'tanaj-commentary-width';
 
-export default function ChapterReader({ book, initialChapter = null, initialVerse = null, initialLanguage = null, initialMidrash = null }) {
+export default function ChapterReader({ book, initialChapter = null, initialParasha = null, initialVerse = null, initialLanguage = null, initialMidrash = null }) {
   const { t, language: uiLanguage } = useLanguage();
   const { user } = useAuth();
   const ns = noteStrings(uiLanguage);
   const midrashIndex = useMidrashIndex();
-  const [activeChapter, setActiveChapter] = useState(null);
-  const [hebrewVerses, setHebrewVerses] = useState([]);
-  const [englishVerses, setEnglishVerses] = useState([]);
-  const [spanishVerses, setSpanishVerses] = useState([]);
+  // What is open: null (the picker), or { chapters: [{ chapter, start, end }], parasha }.
+  // A chapter is one section covering the whole perek; a parasha is several
+  // sections, trimmed to the parasha's first and last verse.
+  const [view, setView] = useState(null);
+  const [texts, setTexts] = useState({}); // chapter → { hebrew, english }
+  const [spanishTexts, setSpanishTexts] = useState({}); // chapter → verses
+  const [mode, setMode] = useState(initialParasha && parashiot[book.id] ? 'parasha' : 'chapter');
   const [language, setLanguage] = useState(initialLanguage || 'hebrew');
   const [loading, setLoading] = useState(false);
   const [loadingSpanish, setLoadingSpanish] = useState(false);
   const [error, setError] = useState(null);
   const [spanishError, setSpanishError] = useState(null);
+  const hasParashiot = !!parashiot[book.id];
 
-  const spanishCache = useRef({});
-  const verseRefs = useRef({});
-  const pendingVerseRef = useRef(null);
-  const [highlightVerse, setHighlightVerse] = useState(null);
-  const [selectedVerse, setSelectedVerse] = useState(null);
+  const verseRefs = useRef({}); // "chapter:verse" → element
+  const pendingVerseRef = useRef(null); // { chapter, verse }
+  const [highlightVerse, setHighlightVerse] = useState(null); // "chapter:verse"
+  const [selected, setSelected] = useState(null); // { chapter, verse }
+  const selectedVerse = selected?.verse ?? null;
+  const selectedChapter = selected?.chapter ?? null;
+  const setSelection = useCallback((chapter, verse) => setSelected(verse ? { chapter, verse } : null), []);
   // A curated midrash to open in the panel once the verse from the URL renders.
   const pendingMidrashRef = useRef(null);
   const [panelStart, setPanelStart] = useState(null);
-  const closeCommentary = useCallback(() => setSelectedVerse(null), []);
+  const closeCommentary = useCallback(() => setSelected(null), []);
 
-  // Tab name: "Shmuel Alef 12", or "Shmuel Alef 12:2 with commentary".
+  const chapterNums = useMemo(() => (view ? view.chapters.map((c) => c.chapter) : []), [view]);
+  // The chapter whose notes and commentary are showing: the clicked pasuk's.
+  const focusChapter = selectedChapter ?? chapterNums[0] ?? null;
+
+  // Tab name: "Shmuel Alef 12", "Bereshit · Noach", or "Shmuel Alef 12:2 with commentary".
   const bookName = bookLabel(book.id, uiLanguage);
-  usePageTitle(activeChapter
+  usePageTitle(view
     ? (selectedVerse
-      ? t('a11y.withCommentary', { ref: `${bookName} ${activeChapter}:${selectedVerse}` })
-      : `${bookName} ${activeChapter}`)
+      ? t('a11y.withCommentary', { ref: `${bookName} ${selectedChapter}:${selectedVerse}` })
+      : view.parasha ? `${bookName} · ${view.parasha.label}` : `${bookName} ${chapterNums[0]}`)
     : null);
 
-  // The user's notes on the open chapter: shown in the panel, and any pasuk
+  // The user's notes on the open chapters: shown in the panel, and any pasuk
   // quoted in them is highlighted in the text.
-  const [chapterNotes, setChapterNotes] = useState([]);
+  const [notesByChapter, setNotesByChapter] = useState({});
   const [notesError, setNotesError] = useState(null);
-  // Text selected in the reader → { left, top, verse, verseTo, text } for the popup.
+  // Text selected in the reader → { left, top, chapter, verse, verseTo, text } for the popup.
   const [selectionBar, setSelectionBar] = useState(null);
   // "Highlight & quote" / "Question on this" waiting for the panel's editor.
   const [pendingAction, setPendingAction] = useState(null);
@@ -105,51 +116,18 @@ export default function ChapterReader({ book, initialChapter = null, initialVers
     try { localStorage.setItem(PANEL_WIDTH_KEY, String(next)); } catch { /* storage unavailable */ }
   }, []);
 
-  const loadChapter = useCallback(async (chapterNum) => {
-    setActiveChapter(chapterNum);
-    setSelectedVerse(null);
-    setLoading(true);
-    setError(null);
-    setSpanishError(null);
-
-    setHebrewVerses([]);
-    setEnglishVerses([]);
-    setSpanishVerses([]);
-
-    try {
-      const text = await fetchChapterText(book.sefaria, chapterNum);
-      setEnglishVerses(text.english);
-      setHebrewVerses(text.hebrew);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [book]);
-
-  const currentVerses =
-    language === 'hebrew'
-      ? hebrewVerses
-      : language === 'english'
-      ? englishVerses
-      : spanishVerses;
-
-  const loadSpanish = useCallback(async (chapterNum) => {
-    const cacheKey = `${book.id}-${chapterNum}`;
-
-    if (spanishCache.current[cacheKey]) {
-      setSpanishVerses(spanishCache.current[cacheKey]);
-      return;
-    }
-
+  // Fetch Spanish for each chapter shown (served from the shared cache once loaded).
+  const loadSpanish = useCallback(async (chapters) => {
     setLoadingSpanish(true);
     setSpanishError(null);
-
     try {
-      const verses = await fetchSpanishFromSefaria(book.sefaria, chapterNum);
-      if (!verses.length) throw new Error('No verses returned — chapter may be empty.');
-      spanishCache.current[cacheKey] = verses;
-      setSpanishVerses(verses);
+      const all = await Promise.all(chapters.map((ch) => fetchSpanishFromSefaria(book.sefaria, ch)));
+      if (all.some((v) => !v.length)) throw new Error('No verses returned — chapter may be empty.');
+      setSpanishTexts((prev) => {
+        const next = { ...prev };
+        chapters.forEach((ch, i) => { next[ch] = all[i]; });
+        return next;
+      });
     } catch (e) {
       setSpanishError(e.message);
     } finally {
@@ -157,101 +135,173 @@ export default function ChapterReader({ book, initialChapter = null, initialVers
     }
   }, [book]);
 
-  // When arriving from Tanaj Search (/book/:id?chapter=N&verse=M&lang=L),
-  // open that chapter in the searched language and remember the verse so it
-  // can be scrolled to once rendered.
-  useEffect(() => {
-    if (initialChapter) loadChapter(initialChapter);
-    pendingVerseRef.current = initialVerse || null;
-    pendingMidrashRef.current = initialVerse && initialMidrash ? initialMidrash : null;
-    setHighlightVerse(null);
+  const loadView = useCallback(async (nextView, lang) => {
+    const chapters = nextView.chapters.map((c) => c.chapter);
+    setView(nextView);
+    setSelected(null);
+    setLoading(true);
+    setError(null);
+    setSpanishError(null);
+    setTexts({});
+    setSpanishTexts({});
 
+    try {
+      const all = await Promise.all(chapters.map((ch) => fetchChapterText(book.sefaria, ch)));
+      const next = {};
+      chapters.forEach((ch, i) => { next[ch] = all[i]; });
+      setTexts(next);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
+    if (lang === 'spanish') loadSpanish(chapters);
+  }, [book, loadSpanish]);
+
+  const openChapter = useCallback((num, lang) => loadView({ chapters: [{ chapter: num, start: 1, end: null }], parasha: null }, lang), [loadView]);
+  const openParasha = useCallback((p, lang) => loadView({ chapters: parashaChapters(p), parasha: p }, lang), [loadView]);
+
+  // Keep the address in step with an open parasha so it can be bookmarked
+  // or shared, without re-triggering the load below.
+  const syncUrl = (parashaId) => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('chapter');
+    url.searchParams.delete('verse');
+    url.searchParams.delete('midrash');
+    if (parashaId) url.searchParams.set('parasha', parashaId); else url.searchParams.delete('parasha');
+    window.history.replaceState(window.history.state, '', url);
+  };
+
+  // When arriving from Tanaj Search (/book/:id?chapter=N&verse=M&lang=L) or a
+  // shared parasha link (?parasha=noach), open it in the requested language
+  // and remember the verse so it can be scrolled to once rendered.
+  useEffect(() => {
     const lang = initialLanguage || 'hebrew';
     setLanguage(lang);
-    if (lang === 'spanish' && initialChapter) loadSpanish(initialChapter);
+    const parasha = initialParasha ? getParasha(book.id, initialParasha) : null;
+    if (parasha) {
+      setMode('parasha');
+      openParasha(parasha, lang);
+    } else if (initialChapter) {
+      setMode('chapter');
+      openChapter(initialChapter, lang);
+    }
+    pendingVerseRef.current = initialVerse ? { chapter: initialChapter || parasha?.from[0], verse: initialVerse } : null;
+    pendingMidrashRef.current = initialVerse && initialMidrash ? initialMidrash : null;
+    setHighlightVerse(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [book.id, initialChapter, initialVerse, initialLanguage, initialMidrash]);
+  }, [book.id, initialChapter, initialParasha, initialVerse, initialLanguage, initialMidrash]);
+
+  const activeLoading = language === 'spanish' ? loadingSpanish : loading;
+  const activeError = language === 'spanish' ? spanishError : error;
+
+  // Verses of one chapter in the language being read.
+  const versesOf = useCallback(
+    (ch) => (language === 'spanish' ? spanishTexts[ch] : texts[ch]?.[language]) || [],
+    [language, texts, spanishTexts]
+  );
+  const ready = !!view && !activeLoading && !activeError && chapterNums.every((ch) => versesOf(ch).length > 0);
 
   // Once the active language's verses have actually rendered, scroll to the
   // verse Tanaj Search sent us to and briefly highlight it.
-  const activeLoading = language === 'spanish' ? loadingSpanish : loading;
-  const activeError = language === 'spanish' ? spanishError : error;
   useEffect(() => {
-    if (activeLoading || activeError || currentVerses.length === 0) return;
-    const verseNum = pendingVerseRef.current;
-    if (!verseNum) return;
+    if (!ready) return;
+    const target = pendingVerseRef.current;
+    if (!target) return;
 
-    const el = verseRefs.current[verseNum];
+    const key = `${target.chapter}:${target.verse}`;
+    const el = verseRefs.current[key];
     if (!el) return; // verse divs not painted yet — try again next render
     pendingVerseRef.current = null;
 
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setHighlightVerse(verseNum);
+    setHighlightVerse(key);
     if (pendingMidrashRef.current) {
       setPanelStart(`midrash:${pendingMidrashRef.current}`);
-      setSelectedVerse(verseNum);
+      setSelection(target.chapter, target.verse);
       pendingMidrashRef.current = null;
     }
     const timer = setTimeout(() => setHighlightVerse(null), 2500);
     return () => clearTimeout(timer);
-  }, [activeLoading, activeError, currentVerses]);
+  }, [ready, setSelection]);
 
-  const notesKey = useRef(null);
+  const notesKeys = useRef({});
   useEffect(() => {
     setNotesError(null);
-    if (!user || !activeChapter) {
-      notesKey.current = null;
-      setChapterNotes([]);
+    if (!user || chapterNums.length === 0) {
+      notesKeys.current = {};
+      setNotesByChapter({});
       return;
     }
-    const key = `${user.id}:${book.id}:${activeChapter}`;
-    notesKey.current = key;
-    setChapterNotes(notesCache.get(key) || []);
-    let active = true;
-    getUserNotesForChapter(book.id, activeChapter)
-      .then((rows) => {
-        notesCache.set(key, rows);
-        if (active) setChapterNotes(rows);
-      })
-      .catch((e) => { if (active) setNotesError(e.message); });
-    return () => { active = false; };
-  }, [user, book.id, activeChapter]);
-
-  // Edits made in the panel are kept in the cache too.
-  const updateChapterNotes = useCallback((update) => {
-    setChapterNotes((prev) => {
-      const next = typeof update === 'function' ? update(prev) : update;
-      if (notesKey.current) notesCache.set(notesKey.current, next);
-      return next;
-    });
-  }, []);
-
-  // Fetch the next perek while this one is being read, so "next" is instant.
-  useEffect(() => {
-    if (!activeChapter || loading || activeChapter >= book.chapters) return;
-    whenIdle(() => prefetchChapter(book.sefaria, activeChapter + 1, language));
-  }, [activeChapter, loading, book, language]);
-
-  const highlighted = useMemo(
-    () => (activeChapter ? quotedVerses(chapterNotes, book.id, activeChapter) : new Map()),
-    [chapterNotes, book.id, activeChapter]
-  );
-  const notedVerses = useMemo(() => {
-    const set = new Set();
-    for (const n of chapterNotes) {
-      if (!n.verse_from) continue;
-      for (let v = n.verse_from; v <= (n.verse_to || n.verse_from); v++) set.add(v);
+    const keys = {};
+    const initial = {};
+    for (const ch of chapterNums) {
+      keys[ch] = `${user.id}:${book.id}:${ch}`;
+      initial[ch] = notesCache.get(keys[ch]) || [];
     }
-    return set;
-  }, [chapterNotes]);
+    notesKeys.current = keys;
+    setNotesByChapter(initial);
+    let active = true;
+    for (const ch of chapterNums) {
+      getUserNotesForChapter(book.id, ch)
+        .then((rows) => {
+          notesCache.set(keys[ch], rows);
+          if (active) setNotesByChapter((prev) => ({ ...prev, [ch]: rows }));
+        })
+        .catch((e) => { if (active) setNotesError(e.message); });
+    }
+    return () => { active = false; };
+  }, [user, book.id, chapterNums]);
+
+  // The panel's notes are the clicked pasuk's chapter; its edits are kept in the cache too.
+  const chapterNotes = notesByChapter[focusChapter] || [];
+  const updateChapterNotes = useCallback((update) => {
+    setNotesByChapter((prev) => {
+      const prevRows = prev[focusChapter] || [];
+      const next = typeof update === 'function' ? update(prevRows) : update;
+      const key = notesKeys.current[focusChapter];
+      if (key) notesCache.set(key, next);
+      return { ...prev, [focusChapter]: next };
+    });
+  }, [focusChapter]);
+
+  // Fetch the next perek while these are being read, so "next" is instant.
+  const lastChapter = chapterNums[chapterNums.length - 1];
+  useEffect(() => {
+    if (!lastChapter || loading || lastChapter >= book.chapters) return;
+    whenIdle(() => prefetchChapter(book.sefaria, lastChapter + 1, language));
+  }, [lastChapter, loading, book, language]);
+
+  const highlightedByChapter = useMemo(() => {
+    const out = {};
+    for (const ch of chapterNums) out[ch] = quotedVerses(notesByChapter[ch] || [], book.id, ch);
+    return out;
+  }, [notesByChapter, book.id, chapterNums]);
+  const notedByChapter = useMemo(() => {
+    const out = {};
+    for (const ch of chapterNums) {
+      const set = new Set();
+      for (const n of notesByChapter[ch] || []) {
+        if (!n.verse_from) continue;
+        for (let v = n.verse_from; v <= (n.verse_to || n.verse_from); v++) set.add(v);
+      }
+      out[ch] = set;
+    }
+    return out;
+  }, [notesByChapter, chapterNums]);
 
   // Show the "Highlight & quote" popup when words of a pasuk are selected.
   useEffect(() => {
     if (!user) return;
     let timer;
+    // A selection can start and end in different chapters of a parasha, so a
+    // pasuk is identified by chapter and verse together.
     const verseOf = (node) => {
       const el = node?.nodeType === 1 ? node : node?.parentElement;
-      return Number(el?.closest('[data-verse]')?.getAttribute('data-verse')) || null;
+      const row = el?.closest('[data-verse]');
+      const verse = Number(row?.getAttribute('data-verse'));
+      const chapter = Number(row?.getAttribute('data-chapter'));
+      return verse && chapter ? { chapter, verse } : null;
     };
     const onSelection = () => {
       clearTimeout(timer);
@@ -263,15 +313,18 @@ export default function ChapterReader({ book, initialChapter = null, initialVers
         if (!text || !a || !b) { setSelectionBar(null); return; }
         const range = sel.getRangeAt(0);
         const rect = range.getBoundingClientRect();
-        const verse = Math.min(a, b);
-        const verseTo = Math.max(a, b);
+        // Quotes live in one chapter, so a selection spanning chapters gets no popup.
+        if (a.chapter !== b.chapter) { setSelectionBar(null); return; }
+        const verse = Math.min(a.verse, b.verse);
+        const verseTo = Math.max(a.verse, b.verse);
         setSelectionBar({
           left: rect.left + rect.width / 2,
           top: rect.bottom + 8,
+          chapter: a.chapter,
           verse,
           verseTo,
           text,
-          range: selectedPart(range, verse, verseTo),
+          range: selectedPart(range, verse, verseTo, a.chapter),
         });
       }, 200);
     };
@@ -288,8 +341,8 @@ export default function ChapterReader({ book, initialChapter = null, initialVers
 
   // A quote covers the whole pasuk unless it was of part of the text — and the
   // part's offsets only make sense in the language it was quoted in.
-  function wholeMark(num) {
-    return highlighted.get(num)?.find((m) => m.start === null || m.lang !== language);
+  function wholeMark(ch, num) {
+    return highlightedByChapter[ch]?.get(num)?.find((m) => m.start === null || m.lang !== language);
   }
 
   // Wrap the quoted parts of a pasuk in colored <mark>s.
@@ -316,69 +369,121 @@ export default function ChapterReader({ book, initialChapter = null, initialVers
 
   function runSelectionAction(type) {
     if (!selectionBar) return;
-    const { verse, verseTo, text, range } = selectionBar;
+    const { chapter, verse, verseTo, text, range } = selectionBar;
     setPanelStart(null);
-    setSelectedVerse(verse);
+    setSelection(chapter, verse);
     setPendingAction({ type, verse, verseTo, text, range });
     window.getSelection()?.removeAllRanges();
     setSelectionBar(null);
   }
 
   // Clicking a pasuk opens the panel — but not when the click ended a text selection.
-  function openVerse(num) {
+  function openVerse(ch, num) {
     if (window.getSelection()?.toString().trim()) return;
     setPanelStart(null);
-    setSelectedVerse(num);
+    setSelection(ch, num);
   }
 
   const handleLanguageChange = (lang) => {
     setLanguage(lang);
-    if (lang === 'spanish' && activeChapter !== null) loadSpanish(activeChapter);
+    if (lang === 'spanish' && view) loadSpanish(chapterNums);
   };
 
   const handleSelectChapter = (num) => {
-    loadChapter(num);
-    if (language === 'spanish') loadSpanish(num);
+    syncUrl(null);
+    openChapter(num, language);
+  };
+
+  const handleSelectParasha = (p) => {
+    syncUrl(p.id);
+    openParasha(p, language);
+  };
+
+  const switchMode = (next) => {
+    if (next === mode) return;
+    setMode(next);
+    goBack();
   };
 
   const goBack = () => {
-    setActiveChapter(null);
-    setSelectedVerse(null);
-    setHebrewVerses([]);
-    setEnglishVerses([]);
-    setSpanishVerses([]);
+    syncUrl(null);
+    setView(null);
+    setSelected(null);
+    setTexts({});
+    setSpanishTexts({});
     setError(null);
     setSpanishError(null);
   };
 
   const isRTL = language === 'hebrew';
-  const midrashVerses = activeChapter ? getMidrashVersesInChapter(midrashIndex, book.sefaria, activeChapter) : new Set();
+  const parashaList = parashiot[book.id] || [];
+  const showPicker = !view || (mode === 'parasha') !== !!view.parasha;
+  const activeParashaId = view?.parasha?.id;
+  const activeChapter = !view?.parasha ? chapterNums[0] : null;
 
   return (
     <div
       className={`${styles.container} ${selectedVerse ? styles.withPanel : ''}`}
       style={{ '--panel-width': `${Math.max(MIN_PANEL_WIDTH, panelWidth)}px` }}
     >
-      <p className={styles.selectLabel}>{t('chapterReader.selectChapter')}</p>
+      {hasParashiot && (
+        <div className={styles.modeToggle} role="tablist">
+          {['chapter', 'parasha'].map((m) => (
+            <button
+              key={m}
+              role="tab"
+              aria-selected={mode === m}
+              className={`${styles.modeBtn} ${mode === m ? styles.modeActive : ''}`}
+              onClick={() => switchMode(m)}
+            >
+              {t(m === 'chapter' ? 'chapterReader.byChapter' : 'chapterReader.byParasha')}
+            </button>
+          ))}
+        </div>
+      )}
 
-      <div className={styles.buttonGrid}>
-        {Array.from({ length: book.chapters }, (_, i) => i + 1).map((num) => (
-          <button
-            key={num}
-            className={`chapter-btn ${activeChapter === num ? 'active' : ''}`}
-            onClick={() => handleSelectChapter(num)}
-            onPointerEnter={() => prefetchChapter(book.sefaria, num, language)}
-            onFocus={() => prefetchChapter(book.sefaria, num, language)}
-          >
-            {num}
-          </button>
-        ))}
-      </div>
+      {mode === 'chapter' ? (
+        <>
+          <p className={styles.selectLabel}>{t('chapterReader.selectChapter')}</p>
+          <div className={styles.buttonGrid}>
+            {Array.from({ length: book.chapters }, (_, i) => i + 1).map((num) => (
+              <button
+                key={num}
+                className={`chapter-btn ${activeChapter === num ? 'active' : ''}`}
+                onClick={() => handleSelectChapter(num)}
+                onPointerEnter={() => prefetchChapter(book.sefaria, num, language)}
+                onFocus={() => prefetchChapter(book.sefaria, num, language)}
+              >
+                {num}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <p className={styles.selectLabel}>{t('chapterReader.selectParasha')}</p>
+          <div className={styles.buttonGrid}>
+            {parashaList.map((p) => (
+              <button
+                key={p.id}
+                className={`chapter-btn ${styles.parashaBtn} ${activeParashaId === p.id ? 'active' : ''}`}
+                onClick={() => handleSelectParasha(p)}
+                onPointerEnter={() => prefetchChapter(book.sefaria, p.from[0], language)}
+                onFocus={() => prefetchChapter(book.sefaria, p.from[0], language)}
+              >
+                <span className={styles.parashaName}>{p.label}</span>
+                <span className={styles.parashaHe}>{p.he}</span>
+                <span className={styles.parashaRange}>{p.from.join(':')}–{p.from[0] === p.to[0] ? p.to[1] : p.to.join(':')}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
-      {activeChapter && (
+      {view && !showPicker && (
         <div className={styles.content}>
           <button className="back-btn" onClick={goBack}>
-            {t('chapterReader.backToChapters')}
+            {t(view.parasha ? 'chapterReader.backToParashiot' : 'chapterReader.backToChapters')}
           </button>
 
           <div className={styles.langToggle}>
@@ -393,75 +498,97 @@ export default function ChapterReader({ book, initialChapter = null, initialVers
             ))}
           </div>
 
-          {loading && <p className={styles.loading}>{t('chapterReader.loadingChapter')}</p>}
+          {loading && <p className={styles.loading}>{t(view.parasha ? 'chapterReader.loadingParasha' : 'chapterReader.loadingChapter')}</p>}
           {loadingSpanish && <p className={styles.loading}>{t('chapterReader.loadingSpanish')}</p>}
 
           {error && (
             <div className={styles.error}>
-              <p>{t('chapterReader.errorLoading', { chapter: activeChapter })}</p>
+              <p>{view.parasha ? t('chapterReader.errorLoadingParasha') : t('chapterReader.errorLoading', { chapter: chapterNums[0] })}</p>
               <p>{error}</p>
-              <button className="chapter-btn" onClick={() => loadChapter(activeChapter)}>
+              <button className="chapter-btn" onClick={() => loadView(view, language)}>
                 {t('chapterReader.tryAgain')}
               </button>
             </div>
           )}
 
-        {language === 'spanish' && spanishError && (
-              <div className={styles.error}>
-                <p>No se pudo cargar la traducción en español.</p>
-                <p style={{ fontSize: '0.85em', opacity: 0.7 }}>{spanishError}</p>
-                <button className="chapter-btn" onClick={() => handleLanguageChange('spanish')}>
-                  Reintentar
-                </button>
-              </div>
-            )}
+          {language === 'spanish' && spanishError && (
+            <div className={styles.error}>
+              <p>No se pudo cargar la traducción en español.</p>
+              <p style={{ fontSize: '0.85em', opacity: 0.7 }}>{spanishError}</p>
+              <button className="chapter-btn" onClick={() => handleLanguageChange('spanish')}>
+                Reintentar
+              </button>
+            </div>
+          )}
 
-            {!activeLoading && !activeError && currentVerses.length > 0 && (
-              <>
-                <h2 className={styles.chapterTitle}>{`פרק ${activeChapter}`}</h2>
-                {currentVerses.map((verse, i) => (
-                  <div
-                    key={i}
-                    ref={(el) => { verseRefs.current[i + 1] = el; }}
-                    role="button"
-                    tabIndex={0}
-                    data-verse={i + 1}
-                    onClick={() => openVerse(i + 1)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setPanelStart(null);
-                        setSelectedVerse(i + 1);
-                      }
-                    }}
-                    className={`${styles.verse} ${styles.verseClickable} ${selectedVerse === i + 1 ? styles.verseSelected : ''} ${highlightVerse === i + 1 ? styles.verseHighlight : ''} ${wholeMark(i + 1) ? `${styles.verseMarked} ${styles[`mark_${wholeMark(i + 1).color}`]}` : ''}`}
-                  >
-                    <span className={styles.verseNumber}>
-                      {i + 1}.
-                      {midrashVerses.has(i + 1) && (
-                        <span className={styles.midrashMark} title={t('commentary.highlights')}></span>
-                      )}
-                      {notedVerses.has(i + 1) && (
-                        <span className={styles.noteMark} title={ns.myNote}><EditIcon size={12} /></span>
-                      )}
-                    </span>
-                    <span data-verse-text style={{ direction: isRTL ? 'rtl' : 'ltr' }}>
-                      {wholeMark(i + 1) ? verse : markParts(verse, highlighted.get(i + 1))}
-                    </span>
-                  </div>
-                ))}
-              </>
-            )}
+          {ready && (
+            <>
+              {view.parasha && (
+                <h2 className={styles.parashaTitle}>
+                  {view.parasha.he}
+                  <span>{view.parasha.label} · {view.parasha.from.join(':')}–{view.parasha.to.join(':')}</span>
+                </h2>
+              )}
+              {view.chapters.map(({ chapter, start, end }) => {
+                const verses = versesOf(chapter);
+                const midrashVerses = getMidrashVersesInChapter(midrashIndex, book.sefaria, chapter);
+                const noted = notedByChapter[chapter] || new Set();
+                const last = end ?? verses.length;
+                return (
+                  <section key={chapter}>
+                    <h2 className={view.parasha ? styles.chapterDivider : styles.chapterTitle}>{`פרק ${chapter}`}</h2>
+                    {verses.slice(start - 1, last).map((verse, k) => {
+                      const num = start + k;
+                      const key = `${chapter}:${num}`;
+                      const whole = wholeMark(chapter, num);
+                      const isSelected = selected?.chapter === chapter && selectedVerse === num;
+                      return (
+                        <div
+                          key={key}
+                          ref={(el) => { verseRefs.current[key] = el; }}
+                          role="button"
+                          tabIndex={0}
+                          data-chapter={chapter}
+                          data-verse={num}
+                          onClick={() => openVerse(chapter, num)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setPanelStart(null);
+                              setSelection(chapter, num);
+                            }
+                          }}
+                          className={`${styles.verse} ${styles.verseClickable} ${isSelected ? styles.verseSelected : ''} ${highlightVerse === key ? styles.verseHighlight : ''} ${whole ? `${styles.verseMarked} ${styles[`mark_${whole.color}`]}` : ''}`}
+                        >
+                          <span className={styles.verseNumber}>
+                            {num}.
+                            {midrashVerses.has(num) && (
+                              <span className={styles.midrashMark} title={t('commentary.highlights')}></span>
+                            )}
+                            {noted.has(num) && (
+                              <span className={styles.noteMark} title={ns.myNote}><EditIcon size={12} /></span>
+                            )}
+                          </span>
+                          <span data-verse-text style={{ direction: isRTL ? 'rtl' : 'ltr' }}>
+                            {whole ? verse : markParts(verse, highlightedByChapter[chapter]?.get(num))}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </section>
+                );
+              })}
+            </>
+          )}
+        </div>
+      )}
 
-          </div>
-        )}
-
-      {activeChapter && selectedVerse && currentVerses[selectedVerse - 1] && (
+      {selected && versesOf(selected.chapter)[selected.verse - 1] && (
         <CommentaryPanel
           book={book}
-          chapter={activeChapter}
-          verse={selectedVerse}
-          verseText={currentVerses[selectedVerse - 1]}
+          chapter={selected.chapter}
+          verse={selected.verse}
+          verseText={versesOf(selected.chapter)[selected.verse - 1]}
           verseRTL={isRTL}
           readerLanguage={language}
           initialSelected={panelStart}
