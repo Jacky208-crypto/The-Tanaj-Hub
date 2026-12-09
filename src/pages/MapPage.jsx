@@ -11,7 +11,7 @@ import { PLACE_TYPES, TIME_PERIODS } from '../data/places';
 import { getPlaces, pick } from '../lib/content';
 import ContentStatus from '../components/ContentStatus';
 import {
-  torahBooks, neviimRishonimBooks, neviimAjaranimBooks, ketuvimBooks, getBookById,
+  torahBooks, neviimRishonimBooks, neviimAjaranimBooks, ketuvimBooks, getBookById, parseChapters,
 } from '../data/books';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -96,7 +96,7 @@ function MapResizer() {
 // Cluster layer driving leaflet.markercluster directly.
 // Built imperatively in an effect so it is safe under React StrictMode
 // (mount → cleanup → mount recreates the group cleanly).
-function ClusterLayer({ places, selected, onSelect, navigate, t, language }) {
+function ClusterLayer({ places, selected, onSelect, navigate, t, language, chapterFilter }) {
   const map = useMap();
   const groupRef = useRef(null);
   const markersRef = useRef(new Map());
@@ -115,7 +115,7 @@ function ClusterLayer({ places, selected, onSelect, navigate, t, language }) {
       // Render the React popup into a detached node, bound lazily on open.
       const container = document.createElement('div');
       const root = createRoot(container);
-      root.render(<PlacePopup place={p} navigate={navigate} t={t} language={language} />);
+      root.render(<PlacePopup place={p} navigate={navigate} t={t} language={language} chapterFilter={chapterFilter} />);
       roots.push(root);
       marker.bindPopup(container, { minWidth: 200, maxWidth: 260 });
 
@@ -137,7 +137,7 @@ function ClusterLayer({ places, selected, onSelect, navigate, t, language }) {
       markersRef.current = new Map();
       rootsRef.current = [];
     };
-  }, [places, map, onSelect, navigate, t, language]);
+  }, [places, map, onSelect, navigate, t, language, chapterFilter]);
 
   // Expand cluster to reveal the selected marker, then open its popup.
   useEffect(() => {
@@ -184,6 +184,7 @@ function MapPageInner() {
   const [activePeriods, setActivePeriods] = useState([]);
   const [activeTypes, setActiveTypes] = useState([]);
   const [book, setBook] = useState('');
+  const [chapterText, setChapterText] = useState(''); // perakim of the chosen book: "1-20, 24-28"
   const [selected, setSelected] = useState(null);
 
   // ---- Map activity (a teacher's "find these places", ?activity=<assignment id>) ----
@@ -246,6 +247,21 @@ function MapPageInner() {
   const toggle = (setter, list) => (v) =>
     setter(list.includes(v) ? list.filter(x => x !== v) : [...list, v]);
 
+  // The perakim typed so far; a half-typed or invalid box filters nothing.
+  const chapterParse = useMemo(() => {
+    const max = getBookById(book)?.chapters;
+    if (!book || !max || !chapterText.trim()) return { chapters: null, error: null };
+    try {
+      return { chapters: parseChapters(chapterText, max), error: null };
+    } catch (e) {
+      return { chapters: null, error: t('quiz.chaptersInvalid', { book: getBookById(book).label, part: e.message, n: max }) };
+    }
+  }, [book, chapterText, t]);
+  const chapterFilter = useMemo(
+    () => (chapterParse.chapters ? { book, chapters: chapterParse.chapters } : null),
+    [book, chapterParse]
+  );
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (places ?? []).filter(p => {
@@ -257,18 +273,19 @@ function MapPageInner() {
       if (activePeriods.length && !activePeriods.some(pr => p.periods.includes(pr))) return false;
       if (activeTypes.length && !activeTypes.includes(p.type)) return false;
       if (book && !p.books.includes(book)) return false;
+      if (chapterFilter && !Object.keys(p.refs?.[book] ?? {}).some((c) => chapterFilter.chapters.includes(Number(c)))) return false;
       return true;
     });
-  }, [places, search, activePeriods, activeTypes, book]);
+  }, [places, search, activePeriods, activeTypes, book, chapterFilter]);
 
   // Includes whether places have loaded, so the map fits them once they arrive.
   const signature = useMemo(
-    () => `${Boolean(places)}|${search}|${activePeriods.join(',')}|${activeTypes.join(',')}|${book}`,
-    [places, search, activePeriods, activeTypes, book]
+    () => `${Boolean(places)}|${search}|${activePeriods.join(',')}|${activeTypes.join(',')}|${book}|${chapterFilter?.chapters.join(',') ?? ''}`,
+    [places, search, activePeriods, activeTypes, book, chapterFilter]
   );
 
-  const hasFilters = search || activePeriods.length || activeTypes.length || book;
-  const clearAll = () => { setSearch(''); setActivePeriods([]); setActiveTypes([]); setBook(''); };
+  const hasFilters = search || activePeriods.length || activeTypes.length || book || chapterText;
+  const clearAll = () => { setSearch(''); setActivePeriods([]); setActiveTypes([]); setBook(''); setChapterText(''); };
 
   return (
     <div className={styles.page}>
@@ -349,7 +366,7 @@ function MapPageInner() {
 
           <div className={styles.filterGroup}>
             <div className={styles.filterLabel}>{t('map.book')}</div>
-            <select className={styles.select} value={book} onChange={e => setBook(e.target.value)} aria-label={t('map.book')}>
+            <select className={styles.select} value={book} onChange={e => { setBook(e.target.value); setChapterText(''); }} aria-label={t('map.book')}>
               <option value="">{t('map.allBooks')}</option>
               {BOOK_GROUPS.map(g => (
                 <optgroup key={g.section} label={g.section}>
@@ -357,6 +374,21 @@ function MapPageInner() {
                 </optgroup>
               ))}
             </select>
+            {book && (
+              <>
+                <input
+                  className={styles.select}
+                  value={chapterText}
+                  placeholder={t('quiz.chaptersAll', { n: getBookById(book).chapters })}
+                  onChange={e => setChapterText(e.target.value)}
+                  aria-label={t('map.chapters')}
+                  aria-invalid={Boolean(chapterParse.error)}
+                  dir="ltr"
+                />
+                <div className={styles.filterHint}>{t('map.chaptersHint')}</div>
+                {chapterParse.error && <div className={styles.filterError} role="alert">{chapterParse.error}</div>}
+              </>
+            )}
           </div>
 
           {hasFilters && (
@@ -403,6 +435,7 @@ function MapPageInner() {
               navigate={navigate}
               t={t}
               language={language}
+              chapterFilter={chapterFilter}
             />
           </MapContainer>
         </div>
@@ -432,9 +465,29 @@ function BasemapControl() {
   );
 }
 
-function PlacePopup({ place, navigate, t, language }) {
+function PlacePopup({ place, navigate, t, language, chapterFilter }) {
+  const [openBook, setOpenBook] = useState(null); // book whose verses are listed
   const description = pick(place, 'description', language);
   const meta = TYPE_META[place.type] || TYPE_META.city;
+
+  // The verses naming this place in a book as [chapter, verse] pairs, limited
+  // to the perakim being filtered when this is the filtered book.
+  const versesIn = (id) => {
+    const only = chapterFilter?.book === id ? chapterFilter.chapters : null;
+    return Object.entries(place.refs?.[id] ?? {})
+      .filter(([c]) => !only || only.includes(Number(c)))
+      .sort((a, b) => a[0] - b[0])
+      .flatMap(([c, verses]) => verses.map((v) => [Number(c), v]));
+  };
+  const goTo = (id, chapter, verse) =>
+    navigate(`/book/${id}?chapter=${chapter}&verse=${verse}&lang=${language}`);
+  const onBook = (id) => {
+    const verses = versesIn(id);
+    if (!verses.length) navigate(`/book/${id}`);
+    else if (verses.length === 1) goTo(id, ...verses[0]);
+    else setOpenBook(openBook === id ? null : id);
+  };
+
   return (
     <div className={styles.popup}>
       <div className={styles.popupHead}>
@@ -452,21 +505,32 @@ function PlacePopup({ place, navigate, t, language }) {
         {place.books.map(id => {
           const b = getBookById(id);
           if (!b) return null;
+          const n = versesIn(id).length;
           return (
-            <button key={id} className={styles.bookTag} onClick={() => navigate(`/book/${id}`)}>
-              {b.label}
+            <button
+              key={id}
+              className={styles.bookTag}
+              aria-expanded={n > 1 ? openBook === id : undefined}
+              onClick={() => onBook(id)}
+            >
+              {b.label}{n > 0 && ` · ${n}`}
             </button>
           );
         })}
       </div>
+      {openBook && (
+        <div className={styles.popupVerses} role="group" aria-label={t('map.verses')}>
+          {versesIn(openBook).map(([c, v]) => (
+            <button key={`${c}:${v}`} className={styles.verseTag} onClick={() => goTo(openBook, c, v)}>
+              {c}:{v}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className={styles.popupPeriods}>
         {place.periods.map(pr => <span key={pr} className={styles.periodTag}>{t(`map.periods.${pr}`)}</span>)}
       </div>
-
-      {place.refs?.length > 0 && (
-        <div className={styles.popupRefs}>{place.refs.join(' · ')}</div>
-      )}
     </div>
   );
 }
