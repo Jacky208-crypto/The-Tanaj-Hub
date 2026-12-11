@@ -1,0 +1,24 @@
+.page { background: var(--bg-page); color: var(--text-primary); min-height: 100vh; padding: 40px 16px 60px; }
+.inner { max-width: 860px; margin: 0 auto; }
+.back { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 13px; padding: 0; margin-bottom: 10px; }
+.back:hover { color: var(--text-primary); }
+.title { font-family: var(--font-title); color: var(--ink); font-size: 34px; margin: 0 0 6px; }
+.lead { color: var(--text-secondary); margin: 0 0 18px; max-width: 60ch; }
+.subtitle { font-family: var(--font-title); font-size: 22px; margin: 28px 0 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.rowLabel { font-size: 13px; color: var(--text-secondary); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.chip { background: var(--bg-hover); border: none; border-radius: 20px; color: var(--text-primary); cursor: pointer; font-size: 13px; padding: 5px 14px; }
+.chipOn { background: var(--accent2); color: var(--accent2-text); font-weight: 700; }
+.note { color: var(--text-secondary); font-size: 14px; margin: 0 0 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.card { background: var(--bg-card); border-radius: 10px; box-shadow: 0 4px 10px var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.badge { align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background: var(--accent-softer); border-radius: 4px; padding: 2px 8px; }
+.cardTitle { font-family: var(--font-title); font-size: 19px; margin: 2px 0 0; }
+.cardText { font-size: 14px; color: var(--text-secondary); margin: 0; flex: 1; }
+.meta { font-size: 13px; color: var(--text-faint); margin: 0; }
+.cardActions { display: flex; gap: 8px; margin-top: 6px; }
+.builder { background: var(--bg-card); border-radius: 10px; box-shadow: 0 4px 10px var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.primary { background: var(--accent); color: var(--accent-text); border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; padding: 9px 20px; }
+.secondary { background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); cursor: pointer; font-size: 13px; padding: 8px 14px; }
+.builder .primary { margin-top: 10px; }

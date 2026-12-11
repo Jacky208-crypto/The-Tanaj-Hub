@@ -24,6 +24,7 @@ export const TABLES = [
   { name: 'note_entries', order: 'topic_slug,sort_order,id' },
   { name: 'midrashim', order: 'sort_order,id' },
   { name: 'places', order: 'id' },
+  { name: 'practice_tests', order: 'sort_order,slug' },
 ];
 
 export function readContent(table) {

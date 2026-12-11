@@ -287,6 +287,43 @@ grant execute on function public.random_quiz_questions(text[], integer, jsonb, j
 grant execute on function public.is_admin() to anon, authenticated;
 
 -- ============================================================
+-- 6b. PRACTICE TESTS (npm run import:content -- practice_tests)
+-- ============================================================
+-- A fixed, ordered paper. `questions` is a list of
+--   {"type":"mc",   "question_en":"…", "options_en":["…"], "correct_index":0, "source":"…"}
+--   {"type":"free", "question_he":"…", "answer_he":"…",     "source":"…"}
+-- where every text can also have _es / _he versions.
+create table if not exists public.practice_tests (
+  slug            text primary key,
+  title_en        text not null,
+  title_es        text,
+  title_he        text,
+  description_en  text,
+  description_es  text,
+  description_he  text,
+  track           text not null default 'practice',
+  year            integer,
+  minutes         integer,                         -- suggested time; null = untimed
+  questions       jsonb not null default '[]'::jsonb,
+  published       boolean not null default true,
+  sort_order      integer not null default 0,
+  created_at      timestamptz default now(),
+  updated_at      timestamptz default now()
+);
+drop trigger if exists touch_updated_at on public.practice_tests;
+create trigger touch_updated_at before update on public.practice_tests
+  for each row execute function public.touch_updated_at();
+alter table public.practice_tests enable row level security;
+drop policy if exists "Admins write" on public.practice_tests;
+create policy "Admins write" on public.practice_tests for all
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "Anyone reads published" on public.practice_tests;
+create policy "Anyone reads published" on public.practice_tests for select
+  using (published or public.is_admin());
+grant select on public.practice_tests to anon, authenticated;
+grant insert, update, delete on public.practice_tests to authenticated;
+
+-- ============================================================
 -- 7. MAKE YOURSELF ADMIN  (run once, with your own email)
 -- ============================================================
 -- insert into public.admins (user_id)

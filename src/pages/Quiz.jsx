@@ -454,21 +454,19 @@ export default function Quiz() {
         {t('nav.home')}
       </button>
 
-      <button
-        className="nav-btn"
-        style={{ display: 'block', margin: '20px auto' }}
-        onClick={() => setMode('builder')}
-      >
-        {t('quiz.createCustom')}
-      </button>
-
-      <button
-        className="nav-btn"
-        style={{ display: 'block', margin: '0 auto 30px' }}
-        onClick={() => navigate('/suggest')}
-      >
-        {t('suggest.button')}
-      </button>
+      <div className={styles.featureRow}>
+        <button className={`${styles.feature} ${styles.featurePrimary}`} onClick={() => navigate('/tests')}>
+          <span className={styles.featureTitle}>{t('tests.title')}</span>
+          <span className={styles.featureText}>{t('quiz.testsDesc')}</span>
+        </button>
+        <button className={styles.feature} onClick={() => setMode('builder')}>
+          <span className={styles.featureTitle}>{t('quiz.createCustom')}</span>
+          <span className={styles.featureText}>{t('quiz.createCustomDesc')}</span>
+        </button>
+      </div>
+      <p className={styles.suggestLine}>
+        <button className={styles.linkInline} onClick={() => navigate('/suggest')}>{t('suggest.button')}</button>
+      </p>
 
       {user && attempts.length > 0 && (
         <div

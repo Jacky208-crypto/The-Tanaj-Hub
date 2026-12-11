@@ -44,8 +44,8 @@ async function selectAll(table, query) {
 // drafts, so what is stored is kept per account.
 const CONTENT_MAX_AGE = 6 * 60 * 60 * 1000;
 const CONTENT_PREFIX = 'content:';
-function cached(name, load) {
-  return () => cachedLoad(`${CONTENT_PREFIX}${loadSession()?.user?.id || 'anon'}:${name}`, load, { maxAge: CONTENT_MAX_AGE });
+function cached(name, load, maxAge = CONTENT_MAX_AGE) {
+  return () => cachedLoad(`${CONTENT_PREFIX}${loadSession()?.user?.id || 'anon'}:${name}`, load, { maxAge });
 }
 
 // After an admin edit, so the next visit to a page loads the new content.
@@ -114,3 +114,10 @@ export const getMidrashimRows = cached('midrashim', () => selectAll('midrashim',
 // ---- Map places ----
 
 export const getPlaces = cached('places', () => selectAll('places', 'select=*&order=id'));
+
+// ---- Practice tests ----
+
+// Fixed papers with their questions (see supabase/content_setup.sql, 6b).
+export const getPracticeTests = cached('practice-tests-v2', () =>
+  selectAll('practice_tests', 'select=*&order=sort_order,slug'), 60 * 1000
+);
