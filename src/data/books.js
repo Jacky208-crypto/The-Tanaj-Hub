@@ -75,8 +75,13 @@ export const QUIZ_BOOKS = {
   divreHayamim: ['divre-hayamim-a', 'divre-hayamim-b'],
 };
 
-// Hebrew names for the books offered in QUIZ_BOOKS.
+// Hebrew names of every book, shown instead of the transliterated label when
+// the site is in Hebrew.
 const HEBREW_NAMES = {
+  bereshit: 'בראשית', shemot: 'שמות', vaikra: 'ויקרא', bamidbar: 'במדבר', devarim: 'דברים',
+  yehoshua: 'יהושע', shoftim: 'שופטים', shmuela: 'שמואל א', shmuelb: 'שמואל ב',
+  melajima: 'מלכים א', melajimb: 'מלכים ב',
+  rut: 'רות', iyov: 'איוב', ester: 'אסתר', daniel: 'דניאל', ezra: 'עזרא', nehemia: 'נחמיה',
   yeshayahu: 'ישעיהו', yirmiyahu: 'ירמיהו', yejezkel: 'יחזקאל', hoshea: 'הושע', yoel: 'יואל',
   amosh: 'עמוס', ovadia: 'עובדיה', yona: 'יונה', mija: 'מיכה', nahum: 'נחום', habakuk: 'חבקוק',
   tzefania: 'צפניה', jagai: 'חגי', zejaria: 'זכריה', malaji: 'מלאכי',

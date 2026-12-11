@@ -1,11 +1,11 @@
 import { useNavigate } from 'react-router-dom';
-import { neviimRishonimBooks, neviimAjaranimBooks } from '../data/books';
+import { neviimRishonimBooks, neviimAjaranimBooks, bookLabel } from '../data/books';
 import { useLanguage } from '../context/LanguageContext';
 import styles from './SectionPage.module.css';
 
 export default function Neviim() {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>{t('neviim.title')}</h1>
@@ -15,7 +15,7 @@ export default function Neviim() {
       <div className={styles.btnGroup}>
         {neviimRishonimBooks.map((book) => (
           <button key={book.id} className="nav-btn" onClick={() => navigate(`/book/${book.id}`)}>
-            {book.label}
+            {bookLabel(book.id, language)}
           </button>
         ))}
       </div>
@@ -24,7 +24,7 @@ export default function Neviim() {
       <div className={styles.btnGroup}>
         {neviimAjaranimBooks.map((book) => (
           <button key={book.id} className="nav-btn" onClick={() => navigate(`/book/${book.id}`)}>
-            {book.label}
+            {bookLabel(book.id, language)}
           </button>
         ))}
       </div>

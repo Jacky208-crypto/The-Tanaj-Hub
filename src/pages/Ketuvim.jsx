@@ -1,11 +1,11 @@
 import { useNavigate } from 'react-router-dom';
-import { ketuvimBooks } from '../data/books';
+import { ketuvimBooks, bookLabel } from '../data/books';
 import { useLanguage } from '../context/LanguageContext';
 import styles from './SectionPage.module.css';
 
 export default function Ketuvim() {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>{t('ketuvim.title')}</h1>
@@ -13,7 +13,7 @@ export default function Ketuvim() {
       <div className={styles.btnGroup}>
         {ketuvimBooks.map((book) => (
           <button key={book.id} className="nav-btn" onClick={() => navigate(`/book/${book.id}`)}>
-            {book.label}
+            {bookLabel(book.id, language)}
           </button>
         ))}
       </div>
