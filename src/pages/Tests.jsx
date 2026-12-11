@@ -4,11 +4,15 @@ import { useLanguage } from '../context/LanguageContext';
 import { getPracticeTests, getQuizzes, pick } from '../lib/content';
 import { LANGUAGES } from '../lib/tests';
 import { usePageTitle } from '../lib/pageTitle';
+import { useChapterFilter } from '../components/ChapterFilter';
 import ContentStatus from '../components/ContentStatus';
 import styles from './Tests.module.css';
 
-const COUNTS = [20, 35, 50];
-const TIMES = [30, 60, 0]; // minutes; 0 = untimed
+const COUNT_MIN = 20;
+const COUNT_MAX = 60;
+const TIME_MIN = 10;
+const TIME_MAX = 80;
+const TIME_STEP = 5;
 
 // Ready-made practice papers, plus an exam simulator that draws a full-length
 // multiple-choice exam from the question bank.
@@ -24,6 +28,9 @@ export default function Tests() {
   const [books, setBooks] = useState([]);
   const [count, setCount] = useState(35);
   const [minutes, setMinutes] = useState(60);
+  const [untimed, setUntimed] = useState(false);
+  const [format, setFormat] = useState('mc'); // 'mc' | 'free'
+  const filter = useChapterFilter({ quizzes, selectedKeys: books, language, t });
 
   useEffect(() => {
     let active = true;
@@ -41,8 +48,12 @@ export default function Tests() {
   const langParam = `langs=${langs.join(',')}`;
 
   const startExam = () => {
-    const q = new URLSearchParams({ count: String(count), minutes: String(minutes), langs: langs.join(',') });
+    let picked;
+    try { picked = filter.build(); } catch { return; } // the message shows under the perakim boxes
+    const q = new URLSearchParams({ count: String(count), minutes: String(untimed ? 0 : minutes), langs: langs.join(','), format });
     if (books.length) q.set('quizzes', books.join(','));
+    if (Object.keys(picked.chapters).length) q.set('chapters', JSON.stringify(picked.chapters));
+    if (Object.keys(picked.books).length) q.set('books', JSON.stringify(picked.books));
     navigate(`/tests/exam?${q}`);
   };
 
@@ -92,13 +103,24 @@ export default function Tests() {
           <div className={styles.chips}>
             {quizzes.map((q) => chip(books.includes(q.key), () => toggle(books, setBooks, q.key), pick(q, 'label', language), q.key))}
           </div>
-          <div className={styles.row}>
-            <span className={styles.rowLabel}>{t('tests.numberOfQuestions')}</span>
-            {COUNTS.map((n) => chip(count === n, () => setCount(n), n, n))}
+          {filter.node}
+          <div className={styles.row} role="group" aria-label={t('quiz.printFormat')}>
+            <span className={styles.rowLabel}>{t('quiz.printFormat')}</span>
+            {chip(format === 'mc', () => setFormat('mc'), t('quiz.formatMultipleChoice'), 'mc')}
+            {chip(format === 'free', () => setFormat('free'), t('quiz.formatFreeResponse'), 'free')}
           </div>
-          <div className={styles.row}>
+          <label className={styles.sliderRow}>
+            <span className={styles.rowLabel}>{t('tests.numberOfQuestions')}</span>
+            <input type="range" min={COUNT_MIN} max={COUNT_MAX} step={1} value={count} onChange={(e) => setCount(Number(e.target.value))} />
+            <output className={styles.sliderValue}>{count}</output>
+          </label>
+          <label className={styles.sliderRow}>
             <span className={styles.rowLabel}>{t('tests.timeLimit')}</span>
-            {TIMES.map((m) => chip(minutes === m, () => setMinutes(m), m ? t('tests.minutes', { n: m }) : t('tests.untimed'), m))}
+            <input type="range" min={TIME_MIN} max={TIME_MAX} step={TIME_STEP} value={minutes} disabled={untimed} onChange={(e) => setMinutes(Number(e.target.value))} />
+            <output className={styles.sliderValue}>{untimed ? t('tests.untimed') : t('tests.minutes', { n: minutes })}</output>
+          </label>
+          <div className={styles.row}>
+            {chip(untimed, () => setUntimed((u) => !u), t('tests.untimed'), 'untimed')}
           </div>
           <button className={styles.primary} onClick={startExam}>{t('tests.startExam')}</button>
         </div>

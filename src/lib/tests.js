@@ -18,6 +18,21 @@ export function itemFromQuestion(q) {
   return { ...q, type: 'mc' };
 }
 
+// A free-response item from a quiz_questions row: the correct option becomes
+// the model answer (in each language). Questions that only make sense with the
+// options in front of you ("which of the following…") are not usable this way.
+const NEEDS_OPTIONS = /\b(of|from) (the following|these|them)\b|\bwhich one of\b/i;
+export const usableAsFree = (q) => !NEEDS_OPTIONS.test(q.question_en || '');
+export function freeFromQuestion(q) {
+  const item = { ...q, type: 'free' };
+  for (const code of ['en', 'es', 'he']) {
+    const opts = q[`options_${code}`];
+    if (opts?.[q.correct_index]) item[`answer_${code}`] = opts[q.correct_index];
+  }
+  delete item.options_en; delete item.options_es; delete item.options_he; delete item.correct_index;
+  return item;
+}
+
 // One field of an item in a language, falling back to English.
 export function field(item, name, lang) {
   return item[`${name}_${SUFFIX[lang]}`] || item[`${name}_en`] || '';

@@ -1,0 +1,11 @@
+.box { width: 100%; margin: 6px 0 10px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.group { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.title { margin: 0; font-weight: 700; font-size: 14px; }
+.hint { margin: 0; font-size: 13px; color: var(--text-secondary); }
+.row { display: flex; align-items: center; gap: 12px; }
+.rowLabel { flex: 0 0 130px; font-size: 14px; }
+.input { flex: 1; min-width: 0; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border-field); background: var(--bg-elevated); color: var(--text-primary); font: inherit; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--bg-hover); border: none; border-radius: 20px; color: var(--text-primary); cursor: pointer; font-size: 13px; padding: 5px 14px; }
+.chipOn { background: var(--accent2); color: var(--accent2-text); font-weight: 700; }
+.error { color: var(--danger); font-size: 14px; margin: 0; }

@@ -4,7 +4,7 @@ import TestPlayer from '../components/TestPlayer';
 import ContentStatus from '../components/ContentStatus';
 import { useLanguage } from '../context/LanguageContext';
 import { getPracticeTests, getQuizzes, getRandomQuestions, pick } from '../lib/content';
-import { LANGUAGES, itemFromQuestion } from '../lib/tests';
+import { LANGUAGES, itemFromQuestion, freeFromQuestion, usableAsFree } from '../lib/tests';
 import { usePageTitle } from '../lib/pageTitle';
 import styles from './Tests.module.css';
 
@@ -29,6 +29,10 @@ export default function TestRun() {
   const count = Math.min(Math.max(Number(params.get('count')) || 35, 5), 100);
   const minutes = Number(params.get('minutes')) || null;
   const quizKeys = (params.get('quizzes') || '').split(',').filter(Boolean);
+  const parseJson = (v) => { try { return v ? JSON.parse(v) : undefined; } catch { return undefined; } };
+  const chapters = parseJson(params.get('chapters'));
+  const books = parseJson(params.get('books'));
+  const free = params.get('format') === 'free';
   const storageKey = isExam ? `test:exam:${params.toString()}` : `test:${slug}`;
   usePageTitle(setup ? setup.title : null);
 
@@ -51,9 +55,12 @@ export default function TestRun() {
         done({ title: t('tests.examTitle'), items: savedItems, minutes });
       } else {
         (quizKeys.length ? Promise.resolve(quizKeys) : getQuizzes().then((q) => q.map((x) => x.key)))
-          .then((keys) => getRandomQuestions(keys, count))
+          // Free response drops questions that need the options, so draw extra.
+          .then((keys) => getRandomQuestions(keys, free ? Math.ceil(count * 1.5) + 5 : count, chapters, books))
           .then((rows) => {
-            const items = (rows || []).map(itemFromQuestion);
+            const items = free
+              ? (rows || []).filter(usableAsFree).slice(0, count).map(freeFromQuestion)
+              : (rows || []).map(itemFromQuestion);
             if (!items.length) return fail(new Error(t('tests.noQuestions')));
             try { localStorage.setItem(`${storageKey}:items`, JSON.stringify(items)); } catch { /* ignore */ }
             return done({ title: t('tests.examTitle'), items, minutes });
