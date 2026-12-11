@@ -92,7 +92,7 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
   usePageTitle(view
     ? (selectedVerse
       ? t('a11y.withCommentary', { ref: `${bookName} ${selectedChapter}:${selectedVerse}` })
-      : view.parasha ? `${bookName} · ${view.parasha.label}` : `${bookName} ${chapterNums[0]}`)
+      : view.parasha ? `${bookName} · ${uiLanguage === 'hebrew' ? view.parasha.he : view.parasha.label}` : `${bookName} ${chapterNums[0]}`)
     : null);
 
   // The user's notes on the open chapters: shown in the panel, and any pasuk

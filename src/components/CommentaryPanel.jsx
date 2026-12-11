@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { fetchVerseSources, fetchSourceText, fetchTranslation, passagesToTranslate } from '../lib/sefariaCommentary';
+import { bookLabel } from '../data/books';
 import { getMidrashimForVerse, parseAnchor, localized, useMidrashIndex } from '../lib/midrashim';
 // The rich-text editor behind "My note" is a large download; fetch it only when the panel opens.
 const PassukNotes = lazy(() => import('./notes/PassukNotes'));
@@ -127,7 +128,7 @@ export default function CommentaryPanel({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const refLabel = `${book.label} ${chapter}:${verse}`;
+  const refLabel = `${bookLabel(book.id, language)} ${chapter}:${verse}`;
 
   const renderRow = (g) => (
     <li key={g.id}>
@@ -233,7 +234,7 @@ export default function CommentaryPanel({
                         dir="ltr"
                         to={`/book/${a.book.id}?chapter=${a.chapter}&verse=${a.verse}&lang=${readerLanguage}&midrash=${midrash.id}`}
                       >
-                        {a.label}
+                        {bookLabel(a.book.id, language)} {a.chapter}:{a.verse}
                       </Link>
                     );
                   })}

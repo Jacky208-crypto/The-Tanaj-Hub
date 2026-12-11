@@ -11,7 +11,7 @@ import { PLACE_TYPES, TIME_PERIODS } from '../data/places';
 import { getPlaces, pick, placeName } from '../lib/content';
 import ContentStatus from '../components/ContentStatus';
 import {
-  torahBooks, neviimRishonimBooks, neviimAjaranimBooks, ketuvimBooks, getBookById, parseChapters,
+  torahBooks, neviimRishonimBooks, neviimAjaranimBooks, ketuvimBooks, getBookById, parseChapters, bookLabel,
 } from '../data/books';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -62,10 +62,10 @@ const BASEMAPS = {
 };
 
 const BOOK_GROUPS = [
-  { section: 'Torah', books: torahBooks },
-  { section: 'Neviim Rishonim', books: neviimRishonimBooks },
-  { section: 'Neviim Ajaronim', books: neviimAjaranimBooks },
-  { section: 'Ketuvim', books: ketuvimBooks },
+  { section: 'Torah', title: 'torah.title', books: torahBooks },
+  { section: 'Neviim Rishonim', title: 'neviim.rishonim', books: neviimRishonimBooks },
+  { section: 'Neviim Ajaronim', title: 'neviim.ajaronim', books: neviimAjaranimBooks },
+  { section: 'Ketuvim', title: 'ketuvim.title', books: ketuvimBooks },
 ];
 
 function pinIcon(type) {
@@ -254,9 +254,9 @@ function MapPageInner() {
     try {
       return { chapters: parseChapters(chapterText, max), error: null };
     } catch (e) {
-      return { chapters: null, error: t('quiz.chaptersInvalid', { book: getBookById(book).label, part: e.message, n: max }) };
+      return { chapters: null, error: t('quiz.chaptersInvalid', { book: bookLabel(book, language), part: e.message, n: max }) };
     }
-  }, [book, chapterText, t]);
+  }, [book, chapterText, t, language]);
   const chapterFilter = useMemo(
     () => (chapterParse.chapters ? { book, chapters: chapterParse.chapters } : null),
     [book, chapterParse]
@@ -371,8 +371,8 @@ function MapPageInner() {
             <select className={styles.select} value={book} onChange={e => { setBook(e.target.value); setChapterText(''); }} aria-label={t('map.book')}>
               <option value="">{t('map.allBooks')}</option>
               {BOOK_GROUPS.map(g => (
-                <optgroup key={g.section} label={g.section}>
-                  {g.books.map(b => <option key={b.id} value={b.id}>{b.label}</option>)}
+                <optgroup key={g.section} label={t(g.title)}>
+                  {g.books.map(b => <option key={b.id} value={b.id}>{bookLabel(b.id, language)}</option>)}
                 </optgroup>
               ))}
             </select>
@@ -515,7 +515,7 @@ function PlacePopup({ place, navigate, t, language, chapterFilter }) {
               aria-expanded={n > 1 ? openBook === id : undefined}
               onClick={() => onBook(id)}
             >
-              {b.label}{n > 0 && ` · ${n}`}
+              {bookLabel(id, language)}{n > 0 && ` · ${n}`}
             </button>
           );
         })}

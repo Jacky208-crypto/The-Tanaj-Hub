@@ -5,6 +5,7 @@ import {
   findMatchRanges,
   TRANSLATION_LABELS,
 } from '../lib/tanajSearch';
+import { bookLabel } from '../data/books';
 import { useLanguage } from '../context/LanguageContext';
 import { usePageTitle } from '../lib/pageTitle';
 import styles from './Search.module.css';
@@ -43,7 +44,7 @@ function Highlighted({ text, query, lang, matchWhole }) {
 
 export default function Search() {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language: uiLanguage } = useLanguage();
 
   const [language, setLanguage] = useState('hebrew');
   const [query, setQuery] = useState('');
@@ -194,7 +195,7 @@ export default function Search() {
                 onClick={() => navigate(`/book/${r.bookId}?chapter=${r.chapter}&verse=${r.verse}&lang=${searchedLang}`)}
               >
                 <span className={styles.ref}>
-                  {r.bookLabel} {r.chapter}:{r.verse}
+                  {bookLabel(r.bookId, uiLanguage)} {r.chapter}:{r.verse}
                 </span>
                 <span
                   className={styles.verse}

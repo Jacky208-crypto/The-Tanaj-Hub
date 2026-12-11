@@ -1,5 +1,5 @@
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { getBookById } from '../data/books';
+import { getBookById, bookLabel } from '../data/books';
 import ChapterReader from '../components/ChapterReader';
 import { useLanguage } from '../context/LanguageContext';
 import styles from './BookPage.module.css';
@@ -8,7 +8,7 @@ export default function BookPage() {
   const { bookId } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const book = getBookById(bookId);
   const chapterParam = Number(searchParams.get('chapter'));
   const initialChapter =
@@ -33,7 +33,7 @@ export default function BookPage() {
     <div className={styles.page}>
       <div className={styles.topBar}>
         <button className="back-btn" onClick={() => navigate(-1)}>{t('nav.back')}</button>
-        <h1 className={styles.title}>{book.label}</h1>
+        <h1 className={styles.title}>{bookLabel(book.id, language)}</h1>
       </div>
       <ChapterReader book={book} initialChapter={initialChapter} initialParasha={initialParasha} initialVerse={initialVerse} initialLanguage={initialLanguage} initialMidrash={initialMidrash} />
     </div>

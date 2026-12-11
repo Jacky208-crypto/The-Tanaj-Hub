@@ -1,11 +1,11 @@
 import { useNavigate } from 'react-router-dom';
-import { torahBooks } from '../data/books';
+import { torahBooks, bookLabel } from '../data/books';
 import { useLanguage } from '../context/LanguageContext';
 import styles from './SectionPage.module.css';
 
 export default function Torah() {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>{t('torah.title')}</h1>
@@ -13,7 +13,7 @@ export default function Torah() {
       <div className={styles.btnGroup}>
         {torahBooks.map((book) => (
           <button key={book.id} className="nav-btn" onClick={() => navigate(`/book/${book.id}`)}>
-            {book.label}
+            {bookLabel(book.id, language)}
           </button>
         ))}
       </div>
