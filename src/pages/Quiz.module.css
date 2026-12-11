@@ -126,3 +126,35 @@
 }
 .reviewTitle { font-weight: bold; margin: 0; }
 .reviewHint { color: var(--text-secondary); font-size: 0.9rem; margin: 4px 0 0; }
+
+/* ---- Main menu: the two big ways in ---- */
+.featureRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto 14px;
+}
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: start;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 6px 16px var(--shadow);
+  padding: 26px 24px;
+  cursor: pointer;
+  font: inherit;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.feature:hover { transform: translateY(-2px); box-shadow: 0 10px 22px var(--shadow); }
+.featurePrimary { background: var(--accent); color: var(--accent-text); }
+.featureTitle { font-family: var(--font-title); font-size: 26px; font-weight: 700; }
+.featureText { font-size: 15px; line-height: 1.45; opacity: 0.85; }
+.suggestLine { text-align: center; margin: 0 0 30px; font-size: 14px; }
+@media (max-width: 640px) {
+  .featureRow { grid-template-columns: 1fr; }
+}

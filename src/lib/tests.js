@@ -1,0 +1,81 @@
+// Helpers shared by the test player, the tests library and the printed paper.
+//
+// A test item is {type: 'mc' | 'free', question_en/_es/_he, options_en/_es/_he,
+// correct_index, answer_en/_es/_he, source_en/_es/_he, book?, chapter?}.
+// Practice papers store items like this; the exam simulator turns random
+// quiz_questions rows into them.
+
+const SUFFIX = { english: 'en', spanish: 'es', hebrew: 'he' };
+export const LANGUAGES = [
+  { id: 'english', label: 'English' },
+  { id: 'spanish', label: 'Español' },
+  { id: 'hebrew', label: 'עברית' },
+];
+export const dirOf = (lang) => (lang === 'hebrew' ? 'rtl' : 'ltr');
+
+// A multiple-choice item from a quiz_questions row.
+export function itemFromQuestion(q) {
+  return { ...q, type: 'mc' };
+}
+
+// One field of an item in a language, falling back to English.
+export function field(item, name, lang) {
+  return item[`${name}_${SUFFIX[lang]}`] || item[`${name}_en`] || '';
+}
+
+// The options of an item in a language (English when it isn't translated).
+export function optionsOf(item, lang) {
+  return item[`options_${SUFFIX[lang]}`] || item.options_en || [];
+}
+
+// The same text in each chosen language, without repeating identical text
+// (untranslated items fall back to English).
+export function variants(languages, get) {
+  const seen = new Set();
+  const out = [];
+  for (const lang of languages) {
+    const text = get(lang);
+    if (!text || seen.has(text)) continue;
+    seen.add(text);
+    out.push({ lang, text });
+  }
+  return out;
+}
+
+// What the right answer to an item reads as, in each chosen language.
+export function answerTexts(item, languages) {
+  return variants(languages, (l) => (item.type === 'free'
+    ? field(item, 'answer', l)
+    : optionsOf(item, l)[item.correct_index]));
+}
+
+// Short answers can't be graded by the computer; this is how much of a point
+// the student gave themselves.
+export const MARKS = { right: 1, partly: 0.5, missed: 0 };
+
+export function formatTime(seconds) {
+  const s = Math.max(0, Math.round(seconds));
+  const h = Math.floor(s / 3600);
+  const m = String(Math.floor((s % 3600) / 60)).padStart(h ? 2 : 1, '0');
+  const sec = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${m}:${sec}` : `${m}:${sec}`;
+}
+
+// Items shaped for the printable Worksheet (a free answer becomes its only
+// "option", so the key can print it).
+export function worksheetQuestions(items) {
+  return items.map((item, i) => {
+    const q = { id: i, correct_index: item.type === 'free' ? 0 : item.correct_index };
+    for (const l of ['en', 'es', 'he']) {
+      if (item[`question_${l}`]) q[`question_${l}`] = item[`question_${l}`];
+      if (item.type === 'free') {
+        const answer = item[`answer_${l}`];
+        const source = item[`source_${l}`];
+        if (answer) q[`options_${l}`] = [source ? `${answer} (${source})` : answer];
+      } else if (item[`options_${l}`]) {
+        q[`options_${l}`] = item[`options_${l}`];
+      }
+    }
+    return q;
+  });
+}
