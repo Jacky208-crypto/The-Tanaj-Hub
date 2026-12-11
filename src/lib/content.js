@@ -61,6 +61,13 @@ export function pick(row, field, language) {
   return row[`${field}_${SUFFIX[language]}`] || row[`${field}_en`] || '';
 }
 
+// A map place's name in the site language. `name` is the English one; the
+// Spanish and Hebrew columns are optional, so a missing one falls back to it.
+export function placeName(place, language) {
+  if (!place) return '';
+  return place[`name_${SUFFIX[language]}`] || place.name || '';
+}
+
 // ---- Quizzes ----
 
 export const getQuizzes = cached('quizzes', () =>
