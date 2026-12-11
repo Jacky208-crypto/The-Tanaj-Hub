@@ -218,7 +218,9 @@ create table if not exists public.midrashim (
 -- ============================================================
 create table if not exists public.places (
   id              text primary key,
-  name            text not null,
+  name            text not null,                  -- English; shown when a translation is missing
+  name_es         text,
+  name_he         text,
   lat             double precision not null,
   lng             double precision not null,
   type            text not null check (type in ('city', 'region', 'mountain', 'river', 'water')),
@@ -235,6 +237,9 @@ create table if not exists public.places (
 );
 -- Databases created before `refs` existed:
 alter table public.places add column if not exists refs jsonb not null default '{}'::jsonb;
+-- Databases created before translated names existed:
+alter table public.places add column if not exists name_es text;
+alter table public.places add column if not exists name_he text;
 
 -- ============================================================
 -- 6. updated_at TRIGGERS + ROW-LEVEL SECURITY for every content table

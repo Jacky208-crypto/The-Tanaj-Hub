@@ -8,7 +8,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import 'leaflet.markercluster';
 import { PLACE_TYPES, TIME_PERIODS } from '../data/places';
-import { getPlaces, pick } from '../lib/content';
+import { getPlaces, pick, placeName } from '../lib/content';
 import ContentStatus from '../components/ContentStatus';
 import {
   torahBooks, neviimRishonimBooks, neviimAjaranimBooks, ketuvimBooks, getBookById, parseChapters,
@@ -109,7 +109,7 @@ function ClusterLayer({ places, selected, onSelect, navigate, t, language, chapt
 
     for (const p of places) {
       // title gives each pin a name for screen readers (and a hover tip).
-      const marker = L.marker([p.lat, p.lng], { icon: pinIcon(p.type), title: p.name, alt: p.name });
+      const marker = L.marker([p.lat, p.lng], { icon: pinIcon(p.type), title: placeName(p, language), alt: placeName(p, language) });
       marker.on('click', () => onSelect(p));
 
       // Render the React popup into a detached node, bound lazily on open.
@@ -234,7 +234,7 @@ function MapPageInner() {
   const shownActivity = activityId && !authLoading && !user ? false : activity;
   usePageTitle(shownActivity
     ? t('a11y.mapActivity')
-    : selected ? t('a11y.onMap', { name: selected.name }) : null);
+    : selected ? t('a11y.onMap', { name: placeName(selected, language) }) : null);
 
   useEffect(() => {
     let active = true;
@@ -266,7 +266,9 @@ function MapPageInner() {
     const q = search.trim().toLowerCase();
     return (places ?? []).filter(p => {
       if (q) {
-        const hit = p.name.toLowerCase().includes(q) ||
+        // Matches the name in any language, so searching still works for
+        // someone who knows the English or transliterated spelling.
+        const hit = [p.name, p.name_es, p.name_he].some(n => n && n.toLowerCase().includes(q)) ||
           (p.aliases || []).some(a => a.toLowerCase().includes(q));
         if (!hit) return false;
       }
@@ -317,7 +319,7 @@ function MapPageInner() {
                   const isFound = found.includes(id);
                   return (
                     <li key={id} className={isFound ? styles.activityFound : undefined}>
-                      <span aria-hidden="true">{isFound ? '✓' : '○'}</span> {place?.name ?? id}
+                      <span aria-hidden="true">{isFound ? '✓' : '○'}</span> {place ? placeName(place, language) : id}
                     </li>
                   );
                 })}
@@ -405,7 +407,7 @@ function MapPageInner() {
                   onClick={() => setSelected(p)}
                 >
                   <span className={styles.dot} style={{ background: TYPE_META[p.type].color }} />
-                  <span className={styles.resultName}>{p.name}</span>
+                  <span className={styles.resultName}>{placeName(p, language)}</span>
                   <span className={styles.resultType}>{t(TYPE_META[p.type].labelKey)}</span>
                 </button>
               </li>
@@ -492,7 +494,7 @@ function PlacePopup({ place, navigate, t, language, chapterFilter }) {
     <div className={styles.popup}>
       <div className={styles.popupHead}>
         <span className={styles.dot} style={{ background: meta.color }} />
-        <strong>{place.name}</strong>
+        <strong>{placeName(place, language)}</strong>
         <span className={styles.popupType}>{t(meta.labelKey)}</span>
       </div>
       {place.aliases?.length > 0 && (

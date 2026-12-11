@@ -17,6 +17,8 @@ function toForm(row) {
   return {
     id: row?.id ?? '',
     name: row?.name ?? '',
+    name_es: row?.name_es ?? '',
+    name_he: row?.name_he ?? '',
     lat: row?.lat ?? '',
     lng: row?.lng ?? '',
     type: row?.type ?? 'city',
@@ -39,6 +41,8 @@ function toRow(form) {
   if (!form.books.length) throw new Error('Pick at least one book the place appears in.');
   return {
     name: form.name.trim(),
+    name_es: orNull(form.name_es),
+    name_he: orNull(form.name_he),
     lat,
     lng,
     type: form.type,
@@ -78,6 +82,15 @@ function PlaceEditor({ row, onDone }) {
         </Field>
         <Field label="Id" hint={isNew ? `Leave empty to use “${slugify(form.name) || '…'}”. Can’t be changed later.` : 'Can’t be changed.'}>
           <TextInput value={isNew ? form.id : row.id} onChange={(v) => set('id', v)} disabled={!isNew} />
+        </Field>
+      </div>
+
+      <div className={styles.twoCol}>
+        <Field label="Name (Spanish)" hint="Shown on the map in Spanish. Empty = the English name.">
+          <TextInput value={form.name_es} onChange={(v) => set('name_es', v)} />
+        </Field>
+        <Field label="Name (Hebrew)" hint="Shown on the map in Hebrew. Empty = the English name.">
+          <TextInput value={form.name_he} onChange={(v) => set('name_he', v)} rtl />
         </Field>
       </div>
 
