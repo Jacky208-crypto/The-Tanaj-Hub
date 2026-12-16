@@ -1,0 +1,136 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useLanguage } from '../context/LanguageContext';
+import { feedbackEnabled, sendFeedback } from '../lib/feedback';
+import styles from './Feedback.module.css';
+
+// Only on browsing pages, so it never covers a quiz, test, reader or live game.
+const PAGES = ['/', '/torah', '/neviim', '/ketuvim', '/tests', '/summaries'];
+const HELPED = ['yes', 'somewhat', 'no'];
+const USES = ['olami', 'personal', 'school', 'other'];
+const SEEN_KEY = 'tanaj-feedback'; // 'nudged' or 'sent'
+const NUDGE_AFTER_MS = 20000;
+
+const read = () => { try { return localStorage.getItem(SEEN_KEY); } catch { return null; } };
+const write = (v) => { try { localStorage.setItem(SEEN_KEY, v); } catch { /* private mode */ } };
+
+export default function Feedback() {
+  const { pathname } = useLocation();
+  const { t, language } = useLanguage();
+  const [seen, setSeen] = useState(read);
+  const [open, setOpen] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const [helped, setHelped] = useState(null);
+  const [usedFor, setUsedFor] = useState([]);
+  const [comment, setComment] = useState('');
+  const [status, setStatus] = useState('idle'); // idle | sending | sent
+  const [error, setError] = useState(null);
+  const panel = useRef(null);
+
+  const visible = feedbackEnabled && PAGES.includes(pathname) && (seen !== 'sent' || open);
+
+  // The one-time "tell us" bubble.
+  useEffect(() => {
+    if (!visible || seen) return;
+    const timer = setTimeout(() => setNudge(true), NUDGE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [visible, seen]);
+
+  useEffect(() => { if (open) panel.current?.focus(); }, [open]);
+
+  if (!visible) return null;
+
+  const dismissNudge = () => {
+    setNudge(false);
+    write('nudged');
+    setSeen('nudged');
+  };
+  const openPanel = () => {
+    if (!seen) dismissNudge();
+    setOpen(true);
+  };
+  const toggleUse = (u) => setUsedFor((list) => (list.includes(u) ? list.filter((x) => x !== u) : [...list, u]));
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (!helped) return setError(t('feedback.errPick'));
+    setError(null);
+    setStatus('sending');
+    try {
+      await sendFeedback({ helped, usedFor, comment, language });
+      write('sent');
+      setSeen('sent');
+      setStatus('sent');
+    } catch {
+      setStatus('idle');
+      setError(t('feedback.err'));
+    }
+  }
+
+  return (
+    <div className={styles.dock} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
+      {open ? (
+        <div
+          className={styles.panel}
+          role="dialog"
+          aria-label={t('feedback.title')}
+          tabIndex={-1}
+          ref={panel}
+          onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+        >
+          <div className={styles.head}>
+            <h2 className={styles.title}>{t('feedback.title')}</h2>
+            <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label={t('feedback.close')}>×</button>
+          </div>
+
+          {status === 'sent' ? (
+            <p className={styles.thanks} role="status">{t('feedback.thanks')}</p>
+          ) : (
+            <form onSubmit={onSubmit} className={styles.form}>
+              <div className={styles.chips}>
+                {HELPED.map((h) => (
+                  <button key={h} type="button" className={`${styles.chip} ${helped === h ? styles.on : ''}`} aria-pressed={helped === h} onClick={() => setHelped(h)}>
+                    {t(`feedback.${h}`)}
+                  </button>
+                ))}
+              </div>
+
+              <div className={styles.label}>{t('feedback.usedFor')}</div>
+              <div className={styles.chips}>
+                {USES.map((u) => (
+                  <button key={u} type="button" className={`${styles.chip} ${usedFor.includes(u) ? styles.on : ''}`} aria-pressed={usedFor.includes(u)} onClick={() => toggleUse(u)}>
+                    {t(`feedback.${u}`)}
+                  </button>
+                ))}
+              </div>
+
+              <label className={styles.label}>
+                {t('feedback.how')}
+                <textarea className={styles.input} rows={3} maxLength={1000} value={comment} placeholder={t('feedback.howPh')} onChange={(e) => setComment(e.target.value)} />
+              </label>
+              <p className={styles.anon}>{t('feedback.anon')}</p>
+
+              {error && <div className={styles.error} role="alert">{error}</div>}
+              <button type="submit" className={styles.send} disabled={status === 'sending'}>
+                {status === 'sending' ? t('feedback.sending') : t('feedback.send')}
+              </button>
+            </form>
+          )}
+        </div>
+      ) : (
+        <>
+          {nudge && (
+            <div className={styles.nudge} role="status">
+              <p>{t('feedback.nudge')}</p>
+              <div className={styles.chips}>
+                <button type="button" className={`${styles.chip} ${styles.on}`} onClick={openPanel}>{t('feedback.nudgeYes')}</button>
+                <button type="button" className={styles.chip} onClick={dismissNudge}>{t('feedback.nudgeNo')}</button>
+              </div>
+            </div>
+          )}
+          <button type="button" className={styles.tab} onClick={openPanel}>{t('feedback.tab')}</button>
+        </>
+      )}
+    </div>
+  );
+}

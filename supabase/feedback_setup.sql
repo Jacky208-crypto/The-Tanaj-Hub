@@ -1,0 +1,64 @@
+-- ============================================================
+-- Tanaj Study Hub — "Did Tanaj Hub help you?" feedback
+-- Run this in your Supabase dashboard: SQL Editor → New query → Run
+-- (Run AFTER content_setup.sql, which defines is_admin().)
+--
+-- Anyone can send an answer; only admins can read or delete them
+-- (/admin → Feedback). Nothing ties a row to a person.
+--
+-- Safe to re-run.
+-- ============================================================
+
+create table if not exists public.feedback (
+  id          uuid primary key default gen_random_uuid(),
+  helped      text not null check (helped in ('yes', 'somewhat', 'no')),
+  used_for    text[] not null default '{}'
+                check (used_for <@ array['olami', 'personal', 'school', 'other'] and cardinality(used_for) <= 4),
+  comment     text check (char_length(comment) <= 1000),
+  language    text not null default 'english'
+                check (language in ('english', 'spanish', 'hebrew')),
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists feedback_created_idx on public.feedback (created_at desc);
+
+-- A site-wide cap so nobody can flood the table.
+create or replace function public.limit_feedback()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  new.created_at := now();
+  if (select count(*) from public.feedback where created_at > now() - interval '1 hour') >= 100 then
+    raise exception 'feedback_busy';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists limit_feedback on public.feedback;
+create trigger limit_feedback
+  before insert on public.feedback
+  for each row execute function public.limit_feedback();
+
+alter table public.feedback enable row level security;
+
+drop policy if exists "Anyone sends feedback" on public.feedback;
+create policy "Anyone sends feedback" on public.feedback for insert
+  to anon, authenticated
+  with check (true);
+
+drop policy if exists "Admins read feedback" on public.feedback;
+create policy "Admins read feedback" on public.feedback for select
+  to authenticated
+  using (public.is_admin());
+
+drop policy if exists "Admins delete feedback" on public.feedback;
+create policy "Admins delete feedback" on public.feedback for delete
+  to authenticated
+  using (public.is_admin());
+
+revoke all on public.feedback from anon, authenticated;
+grant insert on public.feedback to anon, authenticated;
+grant select, delete on public.feedback to authenticated;

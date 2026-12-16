@@ -7,12 +7,14 @@ import MidrashimAdmin from '../components/admin/MidrashimAdmin';
 import NotesAdmin from '../components/admin/NotesAdmin';
 import SuggestionsAdmin from '../components/admin/SuggestionsAdmin';
 import TeachersAdmin from '../components/admin/TeachersAdmin';
+import FeedbackAdmin from '../components/admin/FeedbackAdmin';
 import ErrorsAdmin from '../components/admin/ErrorsAdmin';
 import styles from './Admin.module.css';
 
 const TABS = [
   { id: 'questions', label: 'Quiz questions', Component: QuestionsAdmin },
   { id: 'suggestions', label: 'Suggestions', Component: SuggestionsAdmin },
+  { id: 'feedback', label: 'Feedback', Component: FeedbackAdmin },
   { id: 'places', label: 'Map places', Component: PlacesAdmin },
   { id: 'midrashim', label: 'Midrashim', Component: MidrashimAdmin },
   { id: 'notes', label: 'Study notes', Component: NotesAdmin },

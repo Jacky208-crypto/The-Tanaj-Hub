@@ -7,6 +7,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { PageTitle, SkipLink } from './components/A11y';
 import ErrorBoundary from './components/ErrorBoundary';
 import { LogoBar } from './components/HomeLogo';
+import Feedback from './components/Feedback';
 import { startErrorReporting } from './lib/errorReport';
 import { whenIdle } from './lib/cache';
 
@@ -117,6 +118,7 @@ export default function App() {
           </Suspense>
           </ErrorBoundary>
           </main>
+          <Feedback />
         </BrowserRouter>
       </AuthProvider>
       </LanguageProvider>

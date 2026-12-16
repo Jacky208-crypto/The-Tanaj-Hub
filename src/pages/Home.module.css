@@ -200,3 +200,6 @@
 }
 .footerLinks { margin-top: 8px; }
 .footer a { color: inherit; }
+
+/* Room for the floating feedback button, so it never covers the footer links. */
+.footer { padding-bottom: 64px; }
