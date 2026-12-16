@@ -8,7 +8,7 @@ import styles from './Feedback.module.css';
 const PAGES = ['/', '/torah', '/neviim', '/ketuvim', '/tests', '/summaries'];
 const HELPED = ['yes', 'somewhat', 'no'];
 const USES = ['olami', 'personal', 'school', 'other'];
-const SEEN_KEY = 'tanaj-feedback'; // 'nudged' or 'sent'
+const SEEN_KEY = 'tanaj-feedback'; // set once the pop-up bubble has been dealt with
 const NUDGE_AFTER_MS = 20000;
 
 const read = () => { try { return localStorage.getItem(SEEN_KEY); } catch { return null; } };
@@ -27,7 +27,7 @@ export default function Feedback() {
   const [error, setError] = useState(null);
   const panel = useRef(null);
 
-  const visible = feedbackEnabled && PAGES.includes(pathname) && (seen !== 'sent' || open);
+  const visible = feedbackEnabled && PAGES.includes(pathname);
 
   // The one-time "tell us" bubble.
   useEffect(() => {
@@ -45,6 +45,15 @@ export default function Feedback() {
     write('nudged');
     setSeen('nudged');
   };
+  // Closing after sending leaves a fresh form for next time.
+  const closePanel = () => {
+    setOpen(false);
+    if (status !== 'sent') return; // keep a half-written answer
+    setStatus('idle');
+    setHelped(null);
+    setUsedFor([]);
+    setComment('');
+  };
   const openPanel = () => {
     if (!seen) dismissNudge();
     setOpen(true);
@@ -58,8 +67,6 @@ export default function Feedback() {
     setStatus('sending');
     try {
       await sendFeedback({ helped, usedFor, comment, language });
-      write('sent');
-      setSeen('sent');
       setStatus('sent');
     } catch {
       setStatus('idle');
@@ -76,11 +83,11 @@ export default function Feedback() {
           aria-label={t('feedback.title')}
           tabIndex={-1}
           ref={panel}
-          onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+          onKeyDown={(e) => { if (e.key === 'Escape') closePanel(); }}
         >
           <div className={styles.head}>
             <h2 className={styles.title}>{t('feedback.title')}</h2>
-            <button type="button" className={styles.close} onClick={() => setOpen(false)} aria-label={t('feedback.close')}>×</button>
+            <button type="button" className={styles.close} onClick={closePanel} aria-label={t('feedback.close')}>×</button>
           </div>
 
           {status === 'sent' ? (
