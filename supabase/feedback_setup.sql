@@ -20,6 +20,11 @@ create table if not exists public.feedback (
   created_at  timestamptz not null default now()
 );
 
+-- The comment is required (older rows without one are left alone).
+alter table public.feedback drop constraint if exists feedback_comment_required;
+alter table public.feedback add constraint feedback_comment_required
+  check (char_length(btrim(coalesce(comment, ''))) >= 3) not valid;
+
 create index if not exists feedback_created_idx on public.feedback (created_at desc);
 
 -- A site-wide cap so nobody can flood the table.

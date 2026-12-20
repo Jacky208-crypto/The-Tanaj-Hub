@@ -117,6 +117,7 @@ export const translations = {
       sending: 'Sending…',
       thanks: 'Thank you! Your feedback was sent.',
       errPick: 'Choose an answer first.',
+      errComment: 'Please tell us a little about how you did.',
       err: 'Couldn’t send. Please try again later.',
     },
     suggest: {
@@ -966,6 +967,7 @@ export const translations = {
       sending: 'Enviando…',
       thanks: '¡Gracias! Tu opinión fue enviada.',
       errPick: 'Primero elige una respuesta.',
+      errComment: 'Cuéntanos un poco cómo te fue.',
       err: 'No se pudo enviar. Inténtalo más tarde.',
     },
     suggest: {
@@ -1816,6 +1818,7 @@ export const translations = {
       sending: 'שולח…',
       thanks: 'תודה! המשוב נשלח.',
       errPick: 'קודם בחרו תשובה.',
+      errComment: 'ספרו לנו קצת איך הלך.',
       err: 'השליחה נכשלה. נסו שוב מאוחר יותר.',
     },
     suggest: {

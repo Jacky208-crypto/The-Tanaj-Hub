@@ -10,7 +10,7 @@ export async function sendFeedback({ helped, usedFor, comment, language }) {
   const res = await fetch(`${URL_BASE}/rest/v1/feedback`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: KEY, Prefer: 'return=minimal' },
-    body: JSON.stringify({ helped, used_for: usedFor, comment: comment.trim() || null, language }),
+    body: JSON.stringify({ helped, used_for: usedFor, comment: comment.trim(), language }),
   });
   if (!res.ok) throw new Error(`Feedback failed (${res.status})`);
 }

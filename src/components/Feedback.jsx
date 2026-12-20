@@ -9,6 +9,7 @@ const PAGES = ['/', '/torah', '/neviim', '/ketuvim', '/tests', '/summaries'];
 const HELPED = ['yes', 'somewhat', 'no'];
 const USES = ['olami', 'personal', 'school', 'other'];
 const SEEN_KEY = 'tanaj-feedback'; // set once the pop-up bubble has been dealt with
+const MIN_COMMENT = 3; // the comment is required (also checked by the database)
 const NUDGE_AFTER_MS = 20000;
 
 const read = () => { try { return localStorage.getItem(SEEN_KEY); } catch { return null; } };
@@ -63,6 +64,7 @@ export default function Feedback() {
   async function onSubmit(e) {
     e.preventDefault();
     if (!helped) return setError(t('feedback.errPick'));
+    if (comment.trim().length < MIN_COMMENT) return setError(t('feedback.errComment'));
     setError(null);
     setStatus('sending');
     try {
@@ -93,7 +95,7 @@ export default function Feedback() {
           {status === 'sent' ? (
             <p className={styles.thanks} role="status">{t('feedback.thanks')}</p>
           ) : (
-            <form onSubmit={onSubmit} className={styles.form}>
+            <form onSubmit={onSubmit} className={styles.form} noValidate>
               <div className={styles.chips}>
                 {HELPED.map((h) => (
                   <button key={h} type="button" className={`${styles.chip} ${helped === h ? styles.on : ''}`} aria-pressed={helped === h} onClick={() => setHelped(h)}>
@@ -113,7 +115,7 @@ export default function Feedback() {
 
               <label className={styles.label}>
                 {t('feedback.how')}
-                <textarea className={styles.input} rows={3} maxLength={1000} value={comment} placeholder={t('feedback.howPh')} onChange={(e) => setComment(e.target.value)} />
+                <textarea className={styles.input} rows={3} maxLength={1000} required value={comment} placeholder={t('feedback.howPh')} onChange={(e) => setComment(e.target.value)} />
               </label>
               <p className={styles.anon}>{t('feedback.anon')}</p>
 
