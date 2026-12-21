@@ -5,6 +5,9 @@ export const isQuizKind = (a) => !a.kind || a.kind === 'quiz' || a.kind === 'cus
 
 const SUFFIX = { english: 'en', spanish: 'es', hebrew: 'he' };
 
+// A class's language, as its teacher picks it.
+export const LANGUAGE_NAMES = { english: 'English', spanish: 'Español', hebrew: 'עברית' };
+
 // A class question (supabase/classes_setup.sql section 13) in the shape
 // QuizPlayer uses for quiz_questions (one language: the teacher's).
 function asPlayerQuestion(q) {

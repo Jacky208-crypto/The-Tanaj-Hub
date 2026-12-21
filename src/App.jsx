@@ -31,7 +31,7 @@ const Schools = lazy(() => import('./pages/Schools'));
 const Join = lazy(() => import('./pages/Join'));
 const MyClasses = lazy(() => import('./pages/MyClasses'));
 const Teach = lazy(() => import('./pages/Teach'));
-const TeachResults = lazy(() => import('./pages/TeachResults'));
+const TeachClass = lazy(() => import('./pages/TeachClass'));
 const TeachLibrary = lazy(() => import('./pages/TeachLibrary'));
 const TeachSetEditor = lazy(() => import('./pages/TeachSetEditor'));
 const Tests = lazy(() => import('./pages/Tests'));
@@ -105,7 +105,7 @@ export default function App() {
             <Route path="/teach" element={<Teach />} />
             <Route path="/teach/library" element={<TeachLibrary />} />
             <Route path="/teach/library/:setId" element={<TeachSetEditor />} />
-            <Route path="/teach/:classId" element={<TeachResults />} />
+            <Route path="/teach/:classId" element={<TeachClass />} />
             <Route path="/teach/:classId/print" element={<TeachPrint />} />
             <Route path="/teach/:classId/worksheet/:assignmentId" element={<TeachWorksheet />} />
             <Route path="/teach/:classId/live" element={<TeachLive />} />

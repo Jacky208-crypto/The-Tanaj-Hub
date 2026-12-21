@@ -630,3 +630,102 @@ a.secondary {
   margin-bottom: 10px;
   padding: 10px 12px;
 }
+
+/* ---- Class pages: kind picker, tabs, class list ---- */
+.kindCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+.kindCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+}
+.kindCard span { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+.kindCard:hover, .kindCard:focus-visible { border-color: var(--accent2); }
+.kindHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.classHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+.tab {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--text-primary); }
+.tabOn {
+  color: var(--text-primary);
+  font-weight: 700;
+  border-bottom-color: var(--accent2);
+}
+.tabCount {
+  display: inline-block;
+  min-width: 18px;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--bg-hover);
+  font-size: 12px;
+  font-weight: 700;
+}
+.classList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.classTile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: start;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px var(--shadow);
+  cursor: pointer;
+  font: inherit;
+}
+.classTile:hover, .classTile:focus-visible { border-color: var(--accent2); }
+.classTileName { font-size: 18px; font-weight: 700; }
+.progressBar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-hover);
+  overflow: hidden;
+}
+.progressFill { display: block; height: 100%; background: var(--accent2); }

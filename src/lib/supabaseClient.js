@@ -612,12 +612,13 @@ export async function addAssignment({
   return Array.isArray(data) ? data[0] : data;
 }
 
-// Teacher: one class with its students, assignments and every attempt made
-// on those assignments (Row-Level Security only returns those).
+// Teacher: one class with its students, teachers, posts, question bank,
+// assignments and every attempt made on those assignments (Row-Level
+// Security only returns those).
 export async function getClassResults(classId) {
   const { data: rows } = await authed(
     `classes?id=eq.${classId}` +
-    '&select=id,name,join_code,created_at,language,show_leaderboard,class_members(user_id,nickname,joined_at),class_posts(id,body,created_at),assignments(id,quiz_key,due_at,created_at,question_count,chapters,book,mode,allow_retries,kind,prompt,place_ids,test_slug,set_id,teacher_sets(id,kind,title,language,draw,minutes,format))'
+    '&select=id,name,join_code,created_at,teacher_id,language,show_leaderboard,class_teachers(user_id),class_members(user_id,nickname,joined_at),class_posts(id,body,created_at),class_questions(id,question,options,correct_index,created_at),assignments(id,quiz_key,due_at,created_at,question_count,chapters,book,mode,allow_retries,kind,prompt,place_ids,test_slug,set_id,teacher_sets(id,kind,title,language,draw,minutes,format))'
   );
   const cls = rows?.[0];
   if (!cls) return null;

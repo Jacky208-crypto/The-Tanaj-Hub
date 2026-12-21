@@ -5,7 +5,8 @@ import { useLanguage } from '../context/LanguageContext';
 import {
   addAssignment, countSetAssignments, deleteSet, getTeacherClasses, listSets, saveSet,
 } from '../lib/supabaseClient';
-import { setQuiz, setSize } from '../lib/library';
+import { ownQuestion, setQuiz, setSize } from '../lib/library';
+import { ClassQuestions } from '../components/teach/ClassParts';
 import { usePageTitle } from '../lib/pageTitle';
 import QuizPlayer from '../components/QuizPlayer';
 import styles from './Classes.module.css';
@@ -112,6 +113,20 @@ export default function TeachLibrary() {
     if (window.confirm(message)) run(() => deleteSet(set.id));
   };
 
+  // A class's old question bank becomes a library quiz (all its questions).
+  const convertBank = (cls) => run(async () => {
+    const lang = cls.language || language;
+    const own = (cls.class_questions || []).map((q) => ownQuestion(
+      { type: 'mc', question: q.question, options: q.options, correct: q.correct_index }, lang,
+    ));
+    const row = await saveSet({
+      kind: 'quiz', title: t('library.bankQuizTitle', { name: cls.name }).slice(0, 120), language: lang,
+      draw: 'fixed', sources: [], own_questions: own, items: own.map((q) => ({ ...q, own: true })),
+    });
+    setNotice(t('library.converted', { title: row.title }));
+  });
+  const banks = classes.filter((c) => (c.class_questions || []).length > 0);
+
   const preview = (set) => (set.kind === 'test'
     ? navigate(`/tests/custom/${set.id}?langs=${set.language}`)
     : setPlaying(setQuiz(set)));
@@ -204,6 +219,23 @@ export default function TeachLibrary() {
             {error && <div className={styles.error}>{error}</div>}
             {section('test')}
             {section('quiz')}
+            {banks.length > 0 && (
+              <div className={styles.card}>
+                <div className={styles.cardHead}>
+                  <span className={styles.cardTitle}>{t('library.banksTitle')}</span>
+                </div>
+                <p className={styles.hint}>{t('library.banksHint')}</p>
+                {banks.map((cls) => (
+                  <div key={cls.id}>
+                    <div className={styles.kindHead} style={{ marginTop: 12 }}>
+                      <strong>{cls.name}</strong>
+                      <button className={styles.secondary} onClick={() => convertBank(cls)}>{t('library.convertBank')}</button>
+                    </div>
+                    <ClassQuestions cls={cls} onChange={load} />
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>

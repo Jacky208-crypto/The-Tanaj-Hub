@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
@@ -11,7 +11,7 @@ import { formatScore } from '../components/QuizReport';
 import QuizPlayer from '../components/QuizPlayer';
 import { formatDue } from '../lib/dates';
 import { setQuiz } from '../lib/library';
-import { assignmentQuiz, assignmentSummary, assignmentTitle, customQuiz, firstChapter } from '../lib/assignments';
+import { assignmentQuiz, assignmentSummary, assignmentTitle, customQuiz, firstChapter, isQuizKind } from '../lib/assignments';
 import styles from './Classes.module.css';
 
 const POSTS_SHOWN = 2;
@@ -98,6 +98,7 @@ function DiscussionAnswer({ a, response, onSave }) {
 // Student view: the classes I'm in, their announcements and assignments.
 export default function MyClasses() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const { user, loading } = useAuth();
   const { language, t } = useLanguage();
   const [classes, setClasses] = useState(null);
@@ -347,72 +348,153 @@ export default function MyClasses() {
     );
   }
 
+  // Is this assignment finished (a quiz/test try, or marked done / answered)?
+  const isDone = (a) => (isQuizKind(a) ? Boolean(best[a.id]) : Boolean(responseFor[a.id]));
+  const toDoCount = (cls) => (cls.assignments || []).filter((a) => !isDone(a)).length;
+
+  // One class at a time: picked from the list (or the only one).
+  const list = classes || [];
+  const pickedId = params.get('class') || (list.length === 1 ? list[0].classes.id : null);
+  const picked = list.find((m) => m.classes.id === pickedId);
+  const tab = ['todo', 'done', 'announcements', 'leaderboard'].includes(params.get('tab')) ? params.get('tab') : 'todo';
+  const go = (classId, nextTab) => {
+    const next = {};
+    if (classId) next.class = classId;
+    if (nextTab && nextTab !== 'todo') next.tab = nextTab;
+    setParams(next);
+  };
+
+  function classView({ nickname, classes: cls }) {
+    const all = cls.assignments || [];
+    const todo = all.filter((a) => !isDone(a))
+      .sort((a, b) => (a.due_at || '9999').localeCompare(b.due_at || '9999') || a.created_at.localeCompare(b.created_at));
+    const done = all.filter(isDone).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const posts = [...(cls.class_posts || [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const shownPosts = allPosts[cls.id] ? posts : posts.slice(0, POSTS_SHOWN);
+    const tabs = [
+      ['todo', todo.length],
+      ['done', done.length],
+      ['announcements', posts.length],
+      ...(cls.show_leaderboard ? [['leaderboard', 0]] : []),
+    ];
+    const current = tabs.some(([k]) => k === tab) ? tab : 'todo';
+    return (
+      <>
+        <div className={styles.classHeader}>
+          <div>
+            <h1 className={styles.title} style={{ marginBottom: 2 }}>{cls.name}</h1>
+            <p className={styles.sub} style={{ margin: 0 }}>{t('classes.youAre', { name: nickname })}</p>
+          </div>
+          {streak > 0 && <span className={styles.streak}>{t('classes.streak', { n: streak })}</span>}
+        </div>
+        {liveGames[cls.id] && (
+          <div className={styles.liveBanner}>
+            <span>{t('live.bannerText')}</span>
+            <Link className={styles.primary} to={`/live/${liveGames[cls.id]}`}>{t('live.joinGame')}</Link>
+          </div>
+        )}
+        {/* The newest announcement stays in view from any tab. */}
+        {posts[0] && current !== 'announcements' && (
+          <div className={styles.post}>
+            <div className={styles.postBody} dir="auto">{posts[0].body}</div>
+            <div className={styles.meta}>{formatDue(posts[0].created_at, language)}</div>
+          </div>
+        )}
+
+        <div className={styles.tabs} role="tablist" aria-label={cls.name}>
+          {tabs.map(([k, n]) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              aria-selected={current === k}
+              className={`${styles.tab} ${current === k ? styles.tabOn : ''}`}
+              onClick={() => go(params.get('class') ? cls.id : null, k)}
+            >
+              {t(`classes.studentTab_${k}`)}
+              {n > 0 && <span className={styles.tabCount}>{n}</span>}
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.card}>
+          {current === 'todo' && (todo.length === 0
+            ? <p className={styles.empty}>{all.length ? t('classes.allDone') : t('classes.noAssignments')}</p>
+            : <ul className={styles.list}>{todo.map((a) => renderAssignment(a, cls))}</ul>)}
+          {current === 'done' && (done.length === 0
+            ? <p className={styles.empty}>{t('classes.nothingDone')}</p>
+            : <ul className={styles.list}>{done.map((a) => renderAssignment(a, cls))}</ul>)}
+          {current === 'announcements' && (posts.length === 0
+            ? <p className={styles.empty}>{t('classes.noPosts')}</p>
+            : (
+              <>
+                {shownPosts.map((p) => (
+                  <div key={p.id} className={styles.post}>
+                    <div className={styles.postBody} dir="auto">{p.body}</div>
+                    <div className={styles.meta}>{formatDue(p.created_at, language)}</div>
+                  </div>
+                ))}
+                {posts.length > POSTS_SHOWN && !allPosts[cls.id] && (
+                  <button className={styles.textBtn} onClick={() => setAllPosts((x) => ({ ...x, [cls.id]: true }))}>
+                    {t('classes.showAllPosts', { n: posts.length })}
+                  </button>
+                )}
+              </>
+            ))}
+          {current === 'leaderboard' && (boards[cls.id]?.length
+            ? <Leaderboard rows={boards[cls.id]} />
+            : <p className={styles.empty}>{t('classes.noPointsYet')}</p>)}
+        </div>
+
+        <p className={styles.hint}>
+          <button className={`${styles.textBtn} ${styles.danger}`} onClick={() => handleLeave(cls.id)}>
+            {t('classes.leave')}
+          </button>
+        </p>
+      </>
+    );
+  }
+
   return (
     <div className={styles.page} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
       <div className={styles.inner}>
-        <button className={styles.back} onClick={() => navigate('/')}>{t('nav.home')}</button>
-        <h1 className={styles.title}>{t('classes.myTitle')}</h1>
-        {streak > 0 && <span className={styles.streak}>{t('classes.streak', { n: streak })}</span>}
-        <p className={styles.sub}>
+        {picked && list.length > 1
+          ? <button className={styles.back} onClick={() => go(null)}>{t('classes.backToClasses')}</button>
+          : <button className={styles.back} onClick={() => navigate('/')}>{t('nav.home')}</button>}
+        {error && <div className={styles.error}>{error}</div>}
+
+        {picked ? classView(picked) : (
+          <>
+            <h1 className={styles.title}>{t('classes.myTitle')}</h1>
+            {streak > 0 && <span className={styles.streak}>{t('classes.streak', { n: streak })}</span>}
+            {classes === null && !error && <p className={styles.empty}>{t('content.loading')}</p>}
+            {classes && classes.length === 0 && (
+              <div className={styles.card}>
+                <p className={styles.empty}>{t('classes.myEmpty')}</p>
+              </div>
+            )}
+            {list.length > 0 && (
+              <div className={styles.classList}>
+                {list.map(({ nickname, classes: cls }) => {
+                  const n = toDoCount(cls);
+                  return (
+                    <button key={cls.id} type="button" className={styles.classTile} onClick={() => go(cls.id)}>
+                      <span className={styles.classTileName}>{cls.name}</span>
+                      <span className={styles.meta}>{t('classes.youAre', { name: nickname })}</span>
+                      <span className={n ? styles.meta : styles.done}>
+                        {n ? t('classes.toDoCount', { n }) : t('classes.allDone')}
+                      </span>
+                      {liveGames[cls.id] && <span className={styles.done}>{t('live.bannerText')}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
+        <p className={styles.sub} style={{ marginTop: 16 }}>
           <button className={styles.textBtn} onClick={() => navigate('/join')}>{t('classes.joinAnother')}</button>
         </p>
-        {error && <div className={styles.error}>{error}</div>}
-        {classes && classes.length === 0 && (
-          <div className={styles.card}>
-            <p className={styles.empty}>{t('classes.myEmpty')}</p>
-          </div>
-        )}
-        {classes?.map(({ nickname, classes: cls }) => {
-          const assignments = [...(cls.assignments || [])].sort((a, b) =>
-            (a.due_at || '9999').localeCompare(b.due_at || '9999') || a.created_at.localeCompare(b.created_at));
-          const posts = [...(cls.class_posts || [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
-          const shownPosts = allPosts[cls.id] ? posts : posts.slice(0, POSTS_SHOWN);
-          return (
-            <div key={cls.id} className={styles.card}>
-              <div className={styles.cardHead}>
-                <span className={styles.cardTitle}>{cls.name}</span>
-                <span className={styles.meta}>{t('classes.youAre', { name: nickname })}</span>
-              </div>
-              {liveGames[cls.id] && (
-                <div className={styles.liveBanner}>
-                  <span>{t('live.bannerText')}</span>
-                  <Link className={styles.primary} to={`/live/${liveGames[cls.id]}`}>{t('live.joinGame')}</Link>
-                </div>
-              )}
-
-              {posts.length > 0 && (
-                <>
-                  <p className={styles.sectionLabel}>{t('classes.announcements')}</p>
-                  {shownPosts.map((p) => (
-                    <div key={p.id} className={styles.post}>
-                      <div className={styles.postBody} dir="auto">{p.body}</div>
-                      <div className={styles.meta}>{formatDue(p.created_at, language)}</div>
-                    </div>
-                  ))}
-                  {posts.length > POSTS_SHOWN && !allPosts[cls.id] && (
-                    <button className={styles.textBtn} onClick={() => setAllPosts((s) => ({ ...s, [cls.id]: true }))}>
-                      {t('classes.showAllPosts', { n: posts.length })}
-                    </button>
-                  )}
-                </>
-              )}
-
-              <Leaderboard rows={boards[cls.id]} />
-
-              <p className={styles.sectionLabel}>{t('classes.assigned')}</p>
-              {assignments.length === 0 ? (
-                <p className={styles.empty}>{t('classes.noAssignments')}</p>
-              ) : (
-                <ul className={styles.list}>{assignments.map((a) => renderAssignment(a, cls))}</ul>
-              )}
-              <p className={styles.hint}>
-                <button className={`${styles.textBtn} ${styles.danger}`} onClick={() => handleLeave(cls.id)}>
-                  {t('classes.leave')}
-                </button>
-              </p>
-            </div>
-          );
-        })}
       </div>
     </div>
   );

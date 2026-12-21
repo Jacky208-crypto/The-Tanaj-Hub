@@ -1,15 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useLanguage } from '../context/LanguageContext';
-import { getClassResults, getLeaderboard } from '../lib/supabaseClient';
-import { usePageTitle } from '../lib/pageTitle';
-import { getPracticeTests, getQuizzes } from '../lib/content';
-import { formatDue } from '../lib/dates';
-import { assignmentSummary, assignmentTitle, isQuizKind } from '../lib/assignments';
-import { bookLabel } from '../data/books';
-import QuizReport, { RESULT_POINTS, formatScore } from '../components/QuizReport';
-import styles from './Classes.module.css';
+import { useMemo, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
+import { formatDue } from '../../lib/dates';
+import { assignmentSummary, assignmentTitle, isQuizKind } from '../../lib/assignments';
+import { bookLabel } from '../../data/books';
+import QuizReport, { RESULT_POINTS, formatScore } from '../QuizReport';
+import styles from '../../pages/Classes.module.css';
+
 
 const pctOf = (a) => (a.total ? Number(a.score) / a.total : 0);
 const pctText = (p) => `${Math.round(p * 100)}%`;
@@ -125,29 +121,14 @@ function csvCell(v) {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-// Teacher dashboard for one class: who did each assignment (quizzes,
-// readings, discussion questions), scores, the hardest questions, the
-// discussion answers, and each student's full quiz report.
-export default function TeachResults() {
-  const { classId } = useParams();
-  const navigate = useNavigate();
-  const { user, loading, isTeacher, teacherChecked } = useAuth();
+// The Results tab of a class: who did each assignment, scores, progress,
+// weak spots, the leaderboard, and each student's full report.
+//   data   getClassResults(): { cls, attempts, responses }
+export default function ClassResults({ data, quizzes, tests, board }) {
   const { language, t } = useLanguage();
-  const [data, setData] = useState(null);
-  const [quizzes, setQuizzes] = useState([]);
-  const [tests, setTests] = useState([]);
-  const [error, setError] = useState('');
   const [focus, setFocus] = useState(null); // assignment id shown in the detail section
   const [open, setOpen] = useState(null);   // { student, assignment, attempt } quiz report shown
   const [weakFor, setWeakFor] = useState(''); // '' = whole class, else a student id
-  const [board, setBoard] = useState([]);
-
-  const load = useCallback(() => {
-    Promise.all([getClassResults(classId), getQuizzes(), getLeaderboard(classId).catch(() => []), getPracticeTests().catch(() => [])])
-      .then(([d, q, b, tt]) => { setData(d); setQuizzes(q || []); setBoard(b || []); setTests(tt || []); setError(''); })
-      .catch(() => setError(t('classes.errGeneric')));
-  }, [classId, t]);
-  useEffect(() => { if (isTeacher) load(); }, [isTeacher, load]);
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -166,9 +147,6 @@ export default function TeachResults() {
     return { cls, assignments, students, grid, answers, attempts, responses, memberCount: members.size };
   }, [data]);
 
-  usePageTitle(view ? t('a11y.resultsOf', { name: view.cls.name }) : null);
-
-  if (!loading && !user) return <Navigate to="/login" state={{ from: `/teach/${classId}` }} replace />;
 
   const title = (a) => assignmentTitle(a, quizzes, t, language, tests);
   const studentName = (s) => s.name ?? t('classes.leftClass');
@@ -333,177 +311,162 @@ export default function TeachResults() {
   }
 
   return (
-    <div className={styles.page} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
-      <div className={`${styles.inner} ${styles.wide}`}>
-        <button className={styles.back} onClick={() => navigate('/teach')}>{t('classes.backToClasses')}</button>
-        <h1 className={styles.title}>{view ? view.cls.name : t('classes.resultsTitle')}</h1>
-        {error && <div className={styles.error}>{error}</div>}
-        {teacherChecked && !isTeacher && <p className={styles.empty}>{t('classes.notTeacher')}</p>}
-        {data === null && isTeacher && !error && <p className={styles.empty}>{t('content.loading')}</p>}
-        {view && (
-          <>
-            <p className={styles.sub}>
-              {t('classes.students', { n: view.memberCount })} · {t('classes.assignmentsCount', { n: view.assignments.length })}
-            </p>
+    <>
+    {view.assignments.length === 0 ? (
+      <div className={styles.card}><p className={styles.empty}>{t('classes.noResultsYet')}</p></div>
+    ) : (
+      <>
+        <div className={styles.statGrid}>
+          {view.assignments.map((a) => {
+            // Counts and averages cover current students only.
+            const current = view.students.filter((s) => s.name !== null);
+            const isQuiz = isQuizKind(a);
+            const rows = isQuiz
+              ? current.map((s) => summarize(view.grid[s.id]?.[a.id], a)).filter(Boolean)
+              : current.map((s) => view.answers[s.id]?.[a.id]).filter(Boolean);
+            const avg = isQuiz && rows.length ? rows.reduce((sum, r) => sum + r.pct, 0) / rows.length : null;
+            const lateCount = isQuiz ? rows.filter((r) => r.late).length : rows.filter((r) => responseLate(r, a)).length;
+            return (
+              <button
+                key={a.id}
+                className={`${styles.stat} ${focusAssignment?.id === a.id ? styles.statOn : ''}`}
+                onClick={() => setFocus(a.id)}
+              >
+                <span className={`${styles.statTitle} ${styles.clamp}`}>{title(a)}</span>
+                <span className={styles.meta}>{a.due_at ? when(a) : assignmentSummary(a, t, language, tests)}</span>
+                <span className={styles.statNumber}>
+                  {t(isQuiz ? 'classes.finishedOf' : 'classes.doneOf', { done: rows.length, n: view.memberCount })}
+                </span>
+                <span className={styles.meta}>
+                  {isQuiz && (avg === null ? t('classes.noAverage') : t('classes.average', { pct: pctText(avg) }))}
+                  {lateCount > 0 && `${isQuiz ? ' · ' : ''}${t('classes.lateCount', { n: lateCount })}`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-            {view.assignments.length === 0 ? (
-              <div className={styles.card}><p className={styles.empty}>{t('classes.noResultsYet')}</p></div>
-            ) : (
-              <>
-                <div className={styles.statGrid}>
-                  {view.assignments.map((a) => {
-                    // Counts and averages cover current students only.
-                    const current = view.students.filter((s) => s.name !== null);
-                    const isQuiz = isQuizKind(a);
-                    const rows = isQuiz
-                      ? current.map((s) => summarize(view.grid[s.id]?.[a.id], a)).filter(Boolean)
-                      : current.map((s) => view.answers[s.id]?.[a.id]).filter(Boolean);
-                    const avg = isQuiz && rows.length ? rows.reduce((sum, r) => sum + r.pct, 0) / rows.length : null;
-                    const lateCount = isQuiz ? rows.filter((r) => r.late).length : rows.filter((r) => responseLate(r, a)).length;
-                    return (
-                      <button
-                        key={a.id}
-                        className={`${styles.stat} ${focusAssignment?.id === a.id ? styles.statOn : ''}`}
-                        onClick={() => setFocus(a.id)}
-                      >
-                        <span className={`${styles.statTitle} ${styles.clamp}`}>{title(a)}</span>
-                        <span className={styles.meta}>{a.due_at ? when(a) : assignmentSummary(a, t, language, tests)}</span>
-                        <span className={styles.statNumber}>
-                          {t(isQuiz ? 'classes.finishedOf' : 'classes.doneOf', { done: rows.length, n: view.memberCount })}
-                        </span>
-                        <span className={styles.meta}>
-                          {isQuiz && (avg === null ? t('classes.noAverage') : t('classes.average', { pct: pctText(avg) }))}
-                          {lateCount > 0 && `${isQuiz ? ' · ' : ''}${t('classes.lateCount', { n: lateCount })}`}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+        <div className={styles.card}>
+          <div className={styles.cardHead}>
+            <span className={styles.cardTitle}>{t('classes.byStudent')}</span>
+            <button className={styles.secondary} onClick={exportCsv}>{t('classes.exportCsv')}</button>
+          </div>
+          {view.students.length === 0 ? (
+            <p className={styles.empty}>{t('classes.noStudents')}</p>
+          ) : (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>{t('classes.csvStudent')}</th>
+                    {quizAssignments.length > 1 && <th>{t('classes.progress')}</th>}
+                    {view.assignments.map((a) => (
+                      <th key={a.id} className={styles.thTitle}>
+                        <span className={styles.clamp}>{title(a)}</span>
+                        <span className={styles.thMeta}>{when(a)}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {view.students.map((s) => (
+                    <tr key={s.id}>
+                      <th className={s.name === null ? styles.leftClass : undefined}>{studentName(s)}</th>
+                      {quizAssignments.length > 1 && <td><Sparkline points={progressOf(s)} /></td>}
+                      {view.assignments.map((a) => cell(s, a))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
 
-                <div className={styles.card}>
-                  <div className={styles.cardHead}>
-                    <span className={styles.cardTitle}>{t('classes.byStudent')}</span>
-                    <button className={styles.secondary} onClick={exportCsv}>{t('classes.exportCsv')}</button>
-                  </div>
-                  {view.students.length === 0 ? (
-                    <p className={styles.empty}>{t('classes.noStudents')}</p>
-                  ) : (
-                    <div className={styles.tableWrap}>
-                      <table className={styles.table}>
-                        <thead>
-                          <tr>
-                            <th>{t('classes.csvStudent')}</th>
-                            {quizAssignments.length > 1 && <th>{t('classes.progress')}</th>}
-                            {view.assignments.map((a) => (
-                              <th key={a.id} className={styles.thTitle}>
-                                <span className={styles.clamp}>{title(a)}</span>
-                                <span className={styles.thMeta}>{when(a)}</span>
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {view.students.map((s) => (
-                            <tr key={s.id}>
-                              <th className={s.name === null ? styles.leftClass : undefined}>{studentName(s)}</th>
-                              {quizAssignments.length > 1 && <td><Sparkline points={progressOf(s)} /></td>}
-                              {view.assignments.map((a) => cell(s, a))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-
-                {classTrend.length > 1 && (
-                  <div className={styles.card}>
-                    <div className={styles.cardHead}>
-                      <span className={styles.cardTitle}>{t('classes.trendTitle')}</span>
-                    </div>
-                    <TrendChart points={classTrend} label={t('classes.trendTitle')} />
-                    <ol className={styles.trendKey}>
-                      {classTrend.map((p, i) => (
-                        <li key={i}><span className={styles.meta}>{i + 1}.</span> {p.label} · {pctText(p.pct)}</li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-
-                {quizAssignments.length > 0 && (
-                  <div className={styles.card}>
-                    <div className={styles.cardHead}>
-                      <span className={styles.cardTitle}>{t('classes.weakTitle')}</span>
-                      <select className={styles.inputSmall} value={weakFor} onChange={(e) => setWeakFor(e.target.value)}
-                        aria-label={t('classes.weakFor')}>
-                        <option value="">{t('classes.wholeClass')}</option>
-                        {view.students.map((s) => <option key={s.id} value={s.id}>{studentName(s)}</option>)}
-                      </select>
-                    </div>
-                    {weak.length === 0 ? (
-                      <p className={styles.empty}>{t('classes.weakNone')}</p>
-                    ) : (
-                      <ul className={styles.list}>
-                        {weak.map((w) => (
-                          <li key={w.key} className={styles.item}>
-                            <div className={styles.itemMain}>
-                              <div>{w.label}</div>
-                              <div className={styles.barTrack}>
-                                <div className={styles.barFill} style={{ width: `${Math.round((w.missed / w.asked) * 100)}%` }} />
-                              </div>
-                            </div>
-                            <span className={styles.missRate}>
-                              {t('classes.weakRate', { pct: pctText(w.missed / w.asked), n: w.asked })}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-
-                {board.length > 0 && (
-                  <div className={styles.card}>
-                    <div className={styles.cardHead}>
-                      <span className={styles.cardTitle}>{t('classes.leaderboard')}</span>
-                      <span className={styles.meta}>
-                        {view.cls.show_leaderboard ? t('classes.boardVisible') : t('classes.boardHidden')}
-                      </span>
-                    </div>
-                    <div className={styles.board}>
-                      {board.map((r, i) => (
-                        <div key={`${r.nickname}-${i}`} className={styles.boardRow}>
-                          <span><span className={styles.boardRank}>{i + 1}.</span> {r.nickname}</span>
-                          <span>{t('classes.points', { n: r.points })}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <p className={styles.hint}>{t('classes.pointsRule')}</p>
-                  </div>
-                )}
-
-                {open && (
-                  <div className={styles.card}>
-                    <div className={styles.cardHead}>
-                      <span className={styles.cardTitle}>{open.student} · {title(open.assignment)}</span>
-                      <span className={styles.meta}>{formatDue(open.attempt.created_at, language)}</span>
-                    </div>
-                    <QuizReport
-                      details={open.attempt.details}
-                      score={Number(open.attempt.score)}
-                      total={open.attempt.total}
-                      onClose={() => setOpen(null)}
-                      closeLabel={t('classes.closeReport')}
-                    />
-                  </div>
-                )}
-
-                {focusAssignment && <div className={styles.card}>{detail(focusAssignment)}</div>}
-              </>
-            )}
-          </>
+        {classTrend.length > 1 && (
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <span className={styles.cardTitle}>{t('classes.trendTitle')}</span>
+            </div>
+            <TrendChart points={classTrend} label={t('classes.trendTitle')} />
+            <ol className={styles.trendKey}>
+              {classTrend.map((p, i) => (
+                <li key={i}><span className={styles.meta}>{i + 1}.</span> {p.label} · {pctText(p.pct)}</li>
+              ))}
+            </ol>
+          </div>
         )}
-      </div>
-    </div>
+
+        {quizAssignments.length > 0 && (
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <span className={styles.cardTitle}>{t('classes.weakTitle')}</span>
+              <select className={styles.inputSmall} value={weakFor} onChange={(e) => setWeakFor(e.target.value)}
+                aria-label={t('classes.weakFor')}>
+                <option value="">{t('classes.wholeClass')}</option>
+                {view.students.map((s) => <option key={s.id} value={s.id}>{studentName(s)}</option>)}
+              </select>
+            </div>
+            {weak.length === 0 ? (
+              <p className={styles.empty}>{t('classes.weakNone')}</p>
+            ) : (
+              <ul className={styles.list}>
+                {weak.map((w) => (
+                  <li key={w.key} className={styles.item}>
+                    <div className={styles.itemMain}>
+                      <div>{w.label}</div>
+                      <div className={styles.barTrack}>
+                        <div className={styles.barFill} style={{ width: `${Math.round((w.missed / w.asked) * 100)}%` }} />
+                      </div>
+                    </div>
+                    <span className={styles.missRate}>
+                      {t('classes.weakRate', { pct: pctText(w.missed / w.asked), n: w.asked })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {board.length > 0 && (
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <span className={styles.cardTitle}>{t('classes.leaderboard')}</span>
+              <span className={styles.meta}>
+                {view.cls.show_leaderboard ? t('classes.boardVisible') : t('classes.boardHidden')}
+              </span>
+            </div>
+            <div className={styles.board}>
+              {board.map((r, i) => (
+                <div key={`${r.nickname}-${i}`} className={styles.boardRow}>
+                  <span><span className={styles.boardRank}>{i + 1}.</span> {r.nickname}</span>
+                  <span>{t('classes.points', { n: r.points })}</span>
+                </div>
+              ))}
+            </div>
+            <p className={styles.hint}>{t('classes.pointsRule')}</p>
+          </div>
+        )}
+
+        {open && (
+          <div className={styles.card}>
+            <div className={styles.cardHead}>
+              <span className={styles.cardTitle}>{open.student} · {title(open.assignment)}</span>
+              <span className={styles.meta}>{formatDue(open.attempt.created_at, language)}</span>
+            </div>
+            <QuizReport
+              details={open.attempt.details}
+              score={Number(open.attempt.score)}
+              total={open.attempt.total}
+              onClose={() => setOpen(null)}
+              closeLabel={t('classes.closeReport')}
+            />
+          </div>
+        )}
+
+        {focusAssignment && <div className={styles.card}>{detail(focusAssignment)}</div>}
+      </>
+    )}
+    </>
   );
 }
