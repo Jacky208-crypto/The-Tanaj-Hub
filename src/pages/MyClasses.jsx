@@ -4,12 +4,13 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
   getStudentClasses, getMyAssignmentAttempts, getMyResponses, leaveClass, saveResponse, removeResponse,
-  getClassQuestions, getLeaderboards, getMyActivityDates, activeLiveGames,
+  getClassQuestions, getLeaderboards, getMyActivityDates, activeLiveGames, getSet,
 } from '../lib/supabaseClient';
 import { getPracticeTests, getQuizzes, pick } from '../lib/content';
 import { formatScore } from '../components/QuizReport';
 import QuizPlayer from '../components/QuizPlayer';
 import { formatDue } from '../lib/dates';
+import { setQuiz } from '../lib/library';
 import { assignmentQuiz, assignmentSummary, assignmentTitle, customQuiz, firstChapter } from '../lib/assignments';
 import styles from './Classes.module.css';
 
@@ -198,6 +199,16 @@ export default function MyClasses() {
 
   const saveAnswer = (a, text) => changeResponse(a.id, text, () => saveResponse(a.id, text));
 
+  async function startFromLibrary(a) {
+    try {
+      const set = await getSet(a.set_id);
+      if (!set) throw new Error('missing');
+      setPlaying(setQuiz(set, a));
+    } catch {
+      setError(t('classes.errGeneric'));
+    }
+  }
+
   async function startCustom(a, classId) {
     try {
       const questions = await getClassQuestions(classId);
@@ -221,7 +232,10 @@ export default function MyClasses() {
       return (
         <li key={a.id} className={styles.item}>
           <div className={styles.itemMain}>
-            <div>{kind === 'custom' ? t('classes.kindCustom') : quiz ? pick(quiz, 'label', language) : a.quiz_key}</div>
+            <div>
+              {a.set_id ? assignmentTitle(a, quizzes, t, language)
+                : kind === 'custom' ? t('classes.kindCustom') : quiz ? pick(quiz, 'label', language) : a.quiz_key}
+            </div>
             <div className={styles.meta}>{assignmentSummary(a, t, language)}</div>
             <div className={styles.meta}>
               {due && <>{due} · </>}
@@ -233,7 +247,9 @@ export default function MyClasses() {
           {!(result && a.allow_retries === false) && (
             <button
               className={result ? styles.secondary : styles.primary}
-              onClick={() => (kind === 'custom'
+              onClick={() => (a.set_id
+                ? startFromLibrary(a)
+                : kind === 'custom'
                 ? startCustom(a, cls.id)
                 : setPlaying({
                   ...assignmentQuiz(a, quiz ? pick(quiz, 'label', 'english') : a.quiz_key),
@@ -265,7 +281,9 @@ export default function MyClasses() {
           {!(result && a.allow_retries === false) && (
             <Link
               className={result ? styles.secondary : styles.primary}
-              to={`/tests/${a.test_slug}?assignment=${a.id}&langs=${langs}`}
+              to={a.set_id
+                ? `/tests/custom/${a.set_id}?assignment=${a.id}&langs=${a.teacher_sets?.language || langs}`
+                : `/tests/${a.test_slug}?assignment=${a.id}&langs=${langs}`}
             >
               {result ? t('classes.again') : t('classes.start')}
             </Link>

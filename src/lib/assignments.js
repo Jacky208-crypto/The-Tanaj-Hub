@@ -55,6 +55,7 @@ export function assignmentQuiz(a, label) {
 //   quiz → "Bereshit"   reading → "Read Bereshit 12-15"   discussion → the question
 //   test → the paper's title (`tests` = practice_tests rows, when loaded)
 export function assignmentTitle(a, quizzes, t, language, tests = []) {
+  if (a.set_id) return a.teacher_sets?.title || t('library.missingSet');
   if (a.kind === 'test') {
     const test = tests.find((x) => x.slug === a.test_slug);
     return test ? (test[`title_${SUFFIX[language]}`] || test.title_en) : a.test_slug;
@@ -83,6 +84,17 @@ export function firstChapter(a) {
 // "10 questions · Yona · perakim 1-2 · Multiple choice · One try"
 //   test → "Full test · 40 questions · 60 min · One try"
 export function assignmentSummary(a, t, language, tests = []) {
+  if (a.set_id) {
+    const set = a.teacher_sets;
+    return [
+      t(a.kind === 'test' ? 'classes.kindTest' : 'classes.kindQuiz'),
+      t('library.fromLibrary'),
+      a.kind === 'test' && set && (set.minutes ? t('tests.minutes', { n: set.minutes }) : t('tests.untimed')),
+      a.kind === 'quiz' && a.mode === 'choice' && t('quizPlayer.modeChoice'),
+      a.kind === 'quiz' && a.mode === 'free' && t('quizPlayer.modeFree'),
+      a.allow_retries === false && t('classes.oneTry'),
+    ].filter(Boolean).join(' · ');
+  }
   if (a.kind === 'test') {
     const test = tests.find((x) => x.slug === a.test_slug);
     return [

@@ -449,7 +449,7 @@ export async function getStudentClasses() {
   if (!me) return [];
   const { data } = await authed(
     `class_members?user_id=eq.${me.userId}` +
-    '&select=nickname,joined_at,classes(id,name,archived,language,show_leaderboard,class_posts(id,body,created_at),assignments(id,quiz_key,due_at,created_at,question_count,chapters,book,mode,allow_retries,kind,prompt,place_ids,test_slug))' +
+    '&select=nickname,joined_at,classes(id,name,archived,language,show_leaderboard,class_posts(id,body,created_at),assignments(id,quiz_key,due_at,created_at,question_count,chapters,book,mode,allow_retries,kind,prompt,place_ids,test_slug,set_id,teacher_sets(id,kind,title,language,draw,minutes,format)))' +
     '&order=joined_at.desc'
   );
   return (data || []).filter((m) => m.classes && !m.classes.archived);
@@ -480,7 +480,7 @@ export async function getTeacherClasses() {
   // in; keep the ones I teach.
   const { data } = await authed(
     'classes?archived=is.false' +
-    '&select=id,name,join_code,created_at,teacher_id,language,show_leaderboard,class_teachers(user_id),class_members(user_id,nickname,joined_at),class_posts(id,body,created_at),class_questions(id,question,options,correct_index,created_at),assignments(id,quiz_key,due_at,created_at,question_count,chapters,book,mode,allow_retries,kind,prompt,place_ids,test_slug)' +
+    '&select=id,name,join_code,created_at,teacher_id,language,show_leaderboard,class_teachers(user_id),class_members(user_id,nickname,joined_at),class_posts(id,body,created_at),class_questions(id,question,options,correct_index,created_at),assignments(id,quiz_key,due_at,created_at,question_count,chapters,book,mode,allow_retries,kind,prompt,place_ids,test_slug,set_id,teacher_sets(id,kind,title,language,draw,minutes,format))' +
     '&order=created_at.desc'
   );
   return (data || []).filter((c) => teachesIt(c, me.userId));
@@ -588,7 +588,7 @@ export async function getMyActivityDates() {
 }
 
 export async function addAssignment({
-  classId, kind = 'quiz', quizKey, dueAt, questionCount, chapters, book, mode, allowRetries, prompt, placeIds, testSlug,
+  classId, kind = 'quiz', quizKey, dueAt, questionCount, chapters, book, mode, allowRetries, prompt, placeIds, testSlug, setId,
 }) {
   const { data } = await authed('assignments', {
     method: 'POST',
@@ -596,10 +596,11 @@ export async function addAssignment({
     body: JSON.stringify({
       class_id: classId,
       kind,
-      quiz_key: kind === 'quiz' ? quizKey : null,
+      quiz_key: kind === 'quiz' && !setId ? quizKey : null,
+      ...(setId ? { set_id: setId } : {}),
       prompt: kind === 'discussion' || (kind === 'map' && prompt) ? prompt : null,
       place_ids: kind === 'map' ? placeIds : null,
-      ...(kind === 'test' ? { test_slug: testSlug } : {}),
+      ...(kind === 'test' && !setId ? { test_slug: testSlug } : {}),
       due_at: dueAt || null,
       question_count: questionCount || 10,
       chapters: chapters || null,
@@ -616,7 +617,7 @@ export async function addAssignment({
 export async function getClassResults(classId) {
   const { data: rows } = await authed(
     `classes?id=eq.${classId}` +
-    '&select=id,name,join_code,created_at,language,show_leaderboard,class_members(user_id,nickname,joined_at),class_posts(id,body,created_at),assignments(id,quiz_key,due_at,created_at,question_count,chapters,book,mode,allow_retries,kind,prompt,place_ids,test_slug)'
+    '&select=id,name,join_code,created_at,language,show_leaderboard,class_members(user_id,nickname,joined_at),class_posts(id,body,created_at),assignments(id,quiz_key,due_at,created_at,question_count,chapters,book,mode,allow_retries,kind,prompt,place_ids,test_slug,set_id,teacher_sets(id,kind,title,language,draw,minutes,format))'
   );
   const cls = rows?.[0];
   if (!cls) return null;
@@ -684,9 +685,52 @@ export async function deleteClassQuestion(id) {
 // only returns it to that class's teacher and students.
 export async function getAssignment(id) {
   const { data } = await authed(
-    `assignments?id=eq.${id}&select=id,class_id,kind,prompt,place_ids,test_slug,due_at,quiz_key,question_count,chapters,book,mode,allow_retries,classes(name,language)`
+    `assignments?id=eq.${id}&select=id,class_id,kind,prompt,place_ids,test_slug,set_id,teacher_sets(id,kind,title,language,draw,minutes,format),due_at,quiz_key,question_count,chapters,book,mode,allow_retries,classes(name,language)`
   );
   return data?.[0] ?? null;
+}
+
+// ---- Teacher library (section 20) ----
+const SET_FIELDS = 'id,owner_id,kind,title,language,draw,format,minutes,sources,own_questions,items,created_at,updated_at';
+
+// My sets and my co-teachers' (Row-Level Security decides), newest first.
+export async function listSets() {
+  const { data } = await authed(`teacher_sets?select=${SET_FIELDS}&order=updated_at.desc`);
+  return data || [];
+}
+
+export async function getSet(id) {
+  const { data } = await authed(`teacher_sets?id=eq.${id}&select=${SET_FIELDS}`);
+  return data?.[0] ?? null;
+}
+
+const SET_COLUMNS = ['kind', 'title', 'language', 'draw', 'format', 'minutes', 'sources', 'own_questions', 'items'];
+const setBody = (set) => Object.fromEntries(SET_COLUMNS.filter((k) => k in set).map((k) => [k, set[k]]));
+
+// Creates the set (no id) or saves changes to it; returns the saved row.
+export async function saveSet(set) {
+  const { data } = set.id
+    ? await authed(`teacher_sets?id=eq.${set.id}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ ...setBody(set), updated_at: new Date().toISOString() }),
+    })
+    : await authed('teacher_sets', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(setBody(set)),
+    });
+  return Array.isArray(data) ? data[0] : data;
+}
+
+export async function deleteSet(id) {
+  await authed(`teacher_sets?id=eq.${id}`, { method: 'DELETE' });
+}
+
+// How many assignments use a set (deleting the set removes them).
+export async function countSetAssignments(id) {
+  const { data } = await authed(`assignments?set_id=eq.${id}&select=id`);
+  return (data || []).length;
 }
 
 // ---- Announcements (section 11) ----

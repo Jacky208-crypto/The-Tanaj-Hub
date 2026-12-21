@@ -5,7 +5,8 @@ import ContentStatus from '../components/ContentStatus';
 import { useLanguage } from '../context/LanguageContext';
 import { getPracticeTests, getQuizzes, getRandomQuestions, pick } from '../lib/content';
 import { LANGUAGES, itemFromQuestion, freeFromQuestion, usableAsFree, withSefer } from '../lib/tests';
-import { saveQuizAttempt } from '../lib/supabaseClient';
+import { getSet, saveQuizAttempt } from '../lib/supabaseClient';
+import { testItemsFor } from '../lib/library';
 import { usePageTitle } from '../lib/pageTitle';
 import styles from './Tests.module.css';
 
@@ -13,19 +14,20 @@ const readJson = (key) => {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 };
 
-// Runs one test: a ready-made paper (/tests/:slug) or a simulator exam drawn
-// from the question bank (/tests/exam?count=35&minutes=60&quizzes=…).
+// Runs one test: a ready-made paper (/tests/:slug), a teacher's library test
+// (/tests/custom/:setId) or a simulator exam drawn from the question bank
+// (/tests/exam?count=35&minutes=60&quizzes=…).
 // With ?assignment=<id> it is a class assignment: the result is saved for the
 // teacher and "back" returns to My classes.
 export default function TestRun() {
-  const { slug } = useParams();
+  const { slug, setId } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { language, t } = useLanguage();
   const [setup, setSetup] = useState(null); // {title, items, minutes}
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0); // "Try again" draws a new exam
-  const isExam = slug === 'exam';
+  const isExam = !setId && slug === 'exam';
   const assignmentId = isExam ? null : params.get('assignment');
   const [saveState, setSaveState] = useState(null); // saving → saved | error
 
@@ -38,7 +40,9 @@ export default function TestRun() {
   const chapters = parseJson(params.get('chapters'));
   const books = parseJson(params.get('books'));
   const free = params.get('format') === 'free';
-  const storageKey = isExam ? `test:exam:${params.toString()}` : `test:${slug}${assignmentId ? `:${assignmentId}` : ''}`;
+  const storageKey = isExam
+    ? `test:exam:${params.toString()}`
+    : `test:${setId ? `set:${setId}` : slug}${assignmentId ? `:${assignmentId}` : ''}`;
   usePageTitle(setup ? setup.title : null);
 
   useEffect(() => {
@@ -47,7 +51,24 @@ export default function TestRun() {
     setError(null);
     const done = (s) => { if (active) setSetup(s); };
     const fail = (e) => { if (active) setError(e.message || 'error'); };
-    if (!isExam) {
+    if (setId) {
+      getSet(setId).then((set) => {
+        if (!set) return fail(new Error(t('tests.notFound')));
+        const base = { title: set.title, minutes: set.minutes };
+        // Resume the same random draw after a refresh.
+        const savedItems = readJson(`${storageKey}:items`);
+        if (set.draw === 'random' && savedItems && readJson(storageKey)) {
+          return done({ ...base, items: savedItems.map(withSefer) });
+        }
+        return testItemsFor(set).then((items) => {
+          if (!items.length) return fail(new Error(t('tests.noQuestions')));
+          if (set.draw === 'random') {
+            try { localStorage.setItem(`${storageKey}:items`, JSON.stringify(items)); } catch { /* ignore */ }
+          }
+          return done({ ...base, items });
+        });
+      }).catch(fail);
+    } else if (!isExam) {
       getPracticeTests().then((rows) => {
         const row = rows.find((r) => r.slug === slug);
         if (!row) return fail(new Error(t('tests.notFound')));
@@ -80,14 +101,14 @@ export default function TestRun() {
     return () => { active = false; };
     // The settings come from the URL; attempt redraws the exam.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug, params.toString(), attempt]);
+  }, [slug, setId, params.toString(), attempt]);
 
   const restart = () => {
     try { localStorage.removeItem(`${storageKey}:items`); localStorage.removeItem(storageKey); } catch { /* ignore */ }
     setAttempt((a) => a + 1);
   };
 
-  const exit = () => navigate(assignmentId ? '/my-classes' : '/tests');
+  const exit = () => navigate(assignmentId ? '/my-classes' : setId ? '/teach/library' : '/tests');
   const saveResult = ({ score, total, mode, details }) => {
     if (!assignmentId) return;
     setSaveState('saving');

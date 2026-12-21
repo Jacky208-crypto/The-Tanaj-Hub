@@ -48,7 +48,8 @@ function needsOptions(q) {
 //          assignmentId?: set when a student plays a quiz their teacher assigned,
 //          mode?: 'choice' | 'free' fixed by the teacher, noRetry?: hide "Play again",
 //          questionIds?: play exactly these questions ("Review my mistakes"),
-//          fixedQuestions?: questions already loaded (a teacher's class questions) }
+//          fixedQuestions?: questions already loaded (a teacher's class questions),
+//          loadQuestions?: () => Promise<questions> for each run (a library quiz) }
 export default function QuizPlayer({ quiz, onBack }) {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -73,7 +74,9 @@ export default function QuizPlayer({ quiz, onBack }) {
   // Fresh random questions for every run (first play and each "play again").
   useEffect(() => {
     let active = true;
-    const load = quiz.fixedQuestions
+    const load = quiz.loadQuestions
+      ? quiz.loadQuestions().then((rows) => shuffled(rows))
+      : quiz.fixedQuestions
       ? Promise.resolve(shuffled(quiz.fixedQuestions).slice(0, quiz.count || quiz.fixedQuestions.length))
       : quiz.questionIds
         ? getQuestionsByIds(quiz.questionIds).then((rows) => shuffled(rows).slice(0, quiz.count || rows.length))
@@ -87,7 +90,7 @@ export default function QuizPlayer({ quiz, onBack }) {
   const finished = questions !== null && index >= questions.length;
   const current = questions?.[index];
   const score = answers.reduce((sum, a) => sum + (RESULT_POINTS[a.result] ?? 0), 0);
-  const asFree = mode === 'free' && current && !needsOptions(current);
+  const asFree = Boolean(current) && (current.freeOnly || (mode === 'free' && !needsOptions(current)));
 
   // Tab name follows the quiz: playing, results, report.
   const quizName = quiz.displayLabel || quiz.label;

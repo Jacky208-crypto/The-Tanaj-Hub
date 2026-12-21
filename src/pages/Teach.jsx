@@ -5,7 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import {
   getTeacherClasses, createClass, addAssignment, deleteAssignment, removeStudent, archiveClass,
   addClassPost, deleteClassPost, addClassQuestion, deleteClassQuestion,
-  updateClass, listClassTeachers, addCoTeacher, removeCoTeacher,
+  updateClass, listClassTeachers, addCoTeacher, removeCoTeacher, listSets,
 } from '../lib/supabaseClient';
 import { getPlaces, getPracticeTests, getQuizzes, pick } from '../lib/content';
 import { formatDue } from '../lib/dates';
@@ -83,7 +83,7 @@ function PlacePicker({ value, onChange }) {
   );
 }
 
-function AssignForm({ cls, quizzes, tests, onDone }) {
+function AssignForm({ cls, quizzes, tests, sets, onDone }) {
   const { language, t } = useLanguage();
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState('');
@@ -91,10 +91,14 @@ function AssignForm({ cls, quizzes, tests, onDone }) {
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const { kind } = form;
   const isQuiz = kind === 'quiz';
+  // Library sets are picked in the same lists, as "set:<id>".
+  const quizSetId = isQuiz && form.quizKey.startsWith('set:') ? form.quizKey.slice(4) : null;
+  const testSetId = kind === 'test' && form.testSlug.startsWith('set:') ? form.testSlug.slice(4) : null;
+  const librarySets = (k) => sets.filter((x) => x.kind === k);
   const usesQuestions = isQuiz || kind === 'custom';
   const textKind = kind === 'reading' || kind === 'discussion';
   const bankSize = (cls.class_questions || []).length;
-  const books = isQuiz ? QUIZ_BOOKS[form.quizKey] : null;
+  const books = isQuiz && !quizSetId ? QUIZ_BOOKS[form.quizKey] : null;
   // Chapters can be narrowed for single-book quizzes, once a book is picked in
   // a multi-book quiz, and for any book in a reading or discussion.
   const maxChapters = isQuiz
@@ -141,16 +145,17 @@ function AssignForm({ cls, quizzes, tests, onDone }) {
       await addAssignment({
         classId: cls.id,
         kind,
-        quizKey: form.quizKey,
+        quizKey: quizSetId ? null : form.quizKey,
+        setId: quizSetId || testSetId || undefined,
         dueAt: endOfDay(form.due),
-        questionCount: usesQuestions ? count : 10,
+        questionCount: usesQuestions && !quizSetId ? count : 10,
         chapters,
         book: isQuiz ? (books ? form.book : '') : textKind ? form.book : '',
         mode: usesQuestions ? form.mode : '',
         allowRetries: usesQuestions || kind === 'test' ? form.retries : true,
         prompt: form.prompt.trim(),
         placeIds: form.placeIds,
-        testSlug: form.testSlug,
+        testSlug: testSetId ? null : form.testSlug,
       });
       setForm(EMPTY_FORM);
       onDone();
@@ -229,7 +234,7 @@ function AssignForm({ cls, quizzes, tests, onDone }) {
       )}
 
       {kind === 'test' && (
-        <p className={styles.hint}>{tests.length ? t('classes.testHint') : t('classes.testEmpty')}</p>
+        <p className={styles.hint}>{t('classes.testHint')}</p>
       )}
 
       <div className={styles.row}>
@@ -238,11 +243,18 @@ function AssignForm({ cls, quizzes, tests, onDone }) {
             {t('classes.assignTest')}
             <select className={styles.input} value={form.testSlug} onChange={(e) => set('testSlug', e.target.value)}>
               <option value="">—</option>
-              {tests.map((x) => (
-                <option key={x.slug} value={x.slug}>
-                  {pick(x, 'title', language)} ({t('tests.questions', { n: x.questions.length })})
-                </option>
-              ))}
+              {librarySets('test').length > 0 && (
+                <optgroup label={t('library.title')}>
+                  {librarySets('test').map((x) => <option key={x.id} value={`set:${x.id}`}>{x.title}</option>)}
+                </optgroup>
+              )}
+              <optgroup label={t('library.readyMade')}>
+                {tests.map((x) => (
+                  <option key={x.slug} value={x.slug}>
+                    {pick(x, 'title', language)} ({t('tests.questions', { n: x.questions.length })})
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </label>
         )}
@@ -255,7 +267,14 @@ function AssignForm({ cls, quizzes, tests, onDone }) {
               onChange={(e) => setForm({ ...form, quizKey: e.target.value, book: '', chapters: '' })}
             >
               <option value="">—</option>
-              {quizzes.map((q) => <option key={q.key} value={q.key}>{pick(q, 'label', language)}</option>)}
+              {librarySets('quiz').length > 0 && (
+                <optgroup label={t('library.title')}>
+                  {librarySets('quiz').map((x) => <option key={x.id} value={`set:${x.id}`}>{x.title}</option>)}
+                </optgroup>
+              )}
+              <optgroup label={t('library.siteQuizzes')}>
+                {quizzes.map((q) => <option key={q.key} value={q.key}>{pick(q, 'label', language)}</option>)}
+              </optgroup>
             </select>
           </label>
         )}
@@ -268,17 +287,19 @@ function AssignForm({ cls, quizzes, tests, onDone }) {
       {showOptions && (
         <>
           <div className={styles.row}>
-            <label className={styles.label}>
-              {t('classes.questionCount')}
-              <input
-                className={styles.input}
-                type="number"
-                min="1"
-                max="50"
-                value={form.count}
-                onChange={(e) => set('count', e.target.value)}
-              />
-            </label>
+            {!quizSetId && (
+              <label className={styles.label}>
+                {t('classes.questionCount')}
+                <input
+                  className={styles.input}
+                  type="number"
+                  min="1"
+                  max="50"
+                  value={form.count}
+                  onChange={(e) => set('count', e.target.value)}
+                />
+              </label>
+            )}
             <label className={styles.label}>
               {t('classes.answerMode')}
               <select className={styles.input} value={form.mode} onChange={(e) => set('mode', e.target.value)}>
@@ -328,6 +349,11 @@ function AssignForm({ cls, quizzes, tests, onDone }) {
           <input type="checkbox" checked={form.retries} onChange={(e) => set('retries', e.target.checked)} />
           {t('classes.allowRetries')}
         </label>
+      )}
+      {(isQuiz || kind === 'test') && (
+        <p className={styles.hint}>
+          {t('library.makeOwnHint')} <Link to="/teach/library">{t('library.title')}</Link>
+        </p>
       )}
       {error && <div className={styles.error}>{error}</div>}
       <button className={styles.primary} type="submit" disabled={!ready || busy}>
@@ -593,7 +619,7 @@ function ClassTeachers({ cls, isCreator, onChange }) {
   );
 }
 
-function ClassCard({ cls, quizzes, tests, onChange }) {
+function ClassCard({ cls, quizzes, tests, sets, onChange }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { language, t } = useLanguage();
@@ -687,7 +713,7 @@ function ClassCard({ cls, quizzes, tests, onChange }) {
       <ClassQuestions cls={cls} onChange={onChange} />
 
       <p className={styles.sectionLabel}>{t('classes.assignments')}</p>
-      <AssignForm cls={cls} quizzes={quizzes} tests={tests} onDone={onChange} />
+      <AssignForm cls={cls} quizzes={quizzes} tests={tests} sets={sets} onDone={onChange} />
       {assignments.length > 0 && (
         <ul className={styles.list} style={{ marginTop: 10 }}>
           {assignments.map((a) => (
@@ -703,12 +729,14 @@ function ClassCard({ cls, quizzes, tests, onChange }) {
                 {a.kind === 'test' && (
                   <button
                     className={styles.textBtn}
-                    onClick={() => navigate(`/tests/${a.test_slug}/print?langs=${cls.language || language}`)}
+                    onClick={() => navigate(a.set_id
+                      ? `/tests/custom/${a.set_id}/print?langs=${a.teacher_sets?.language || cls.language || language}`
+                      : `/tests/${a.test_slug}/print?langs=${cls.language || language}`)}
                   >
                     {t('tests.print')}
                   </button>
                 )}
-                {isQuizKind(a) && a.kind !== 'test' && (
+                {isQuizKind(a) && a.kind !== 'test' && !a.set_id && (
                   <button className={styles.textBtn} onClick={() => navigate(`/teach/${cls.id}/worksheet/${a.id}`)}>
                     {t('classes.worksheet')}
                   </button>
@@ -761,14 +789,15 @@ export default function Teach() {
   const [classes, setClasses] = useState(null);
   const [quizzes, setQuizzes] = useState([]);
   const [tests, setTests] = useState([]);
+  const [sets, setSets] = useState([]);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   // Errors clear on success, not up front: load() runs inside an effect.
   const load = useCallback(() => {
-    Promise.all([getTeacherClasses(), getQuizzes(), getPracticeTests().catch(() => [])])
-      .then(([c, q, tt]) => { setClasses(c); setQuizzes(q || []); setTests(tt || []); setError(''); })
+    Promise.all([getTeacherClasses(), getQuizzes(), getPracticeTests().catch(() => []), listSets().catch(() => [])])
+      .then(([c, q, tt, ss]) => { setClasses(c); setQuizzes(q || []); setTests(tt || []); setSets(ss || []); setError(''); })
       .catch(() => setError(t('classes.errGeneric')));
   }, [t]);
 
@@ -799,6 +828,11 @@ export default function Teach() {
       <div className={styles.inner}>
         <button className={styles.back} onClick={() => navigate('/')}>{t('nav.home')}</button>
         <h1 className={styles.title}>{t('classes.teachTitle')}</h1>
+        {isTeacher && (
+          <div className={styles.buttonRow} style={{ marginBottom: 16 }}>
+            <button className={styles.secondary} onClick={() => navigate('/teach/library')}>{t('library.open')}</button>
+          </div>
+        )}
 
         {teacherChecked && !isTeacher && (
           <div className={styles.card}>
@@ -838,7 +872,7 @@ export default function Teach() {
               {classes?.length === 0 && <p className={styles.hint}>{t('classes.noClasses')}</p>}
             </div>
             {classes?.map((cls) => (
-              <ClassCard key={cls.id} cls={cls} quizzes={quizzes} tests={tests} onChange={load} />
+              <ClassCard key={cls.id} cls={cls} quizzes={quizzes} tests={tests} sets={sets} onChange={load} />
             ))}
           </>
         )}

@@ -1446,3 +1446,100 @@ alter table public.assignments add constraint assignments_kind_check check (
       and (prompt is null or length(prompt) <= 1000))
   or (kind = 'test' and test_slug is not null)
 );
+
+-- ============================================================
+-- 20. TEACHER LIBRARY  (custom quizzes and tests, reusable)
+-- ============================================================
+-- A teacher's own quiz or full-length test, kept to assign to any class.
+--   kind          'quiz' | 'test'
+--   language      the language the teacher wrote their questions in
+--   draw          'fixed'  → one locked paper (`items`), the same for everyone
+--                 'random' → each student draws fresh bank questions
+--   format        tests only: bank questions as 'mc' or 'free' (short answer)
+--   minutes       tests only: time limit (null = untimed)
+--   sources       bank rules: [{"book":"bereshit","chapters":"1-11","count":10}]
+--   own_questions the teacher's questions, in the test-item shape
+--                 ({"type":"mc"|"free","question_en":…,"options_en":[…],
+--                   "correct_index":0,"answer_en":…,"source_en":…,"book":…})
+--   items         the locked paper when draw = 'fixed' (bank + own, in order)
+-- The owner edits it; the owner's co-teachers can see, assign and copy it;
+-- students see it once it's assigned to a class of theirs.
+create table if not exists public.teacher_sets (
+  id             uuid primary key default gen_random_uuid(),
+  owner_id       uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  kind           text not null check (kind in ('quiz', 'test')),
+  title          text not null check (length(btrim(title)) between 1 and 120),
+  language       text not null default 'english' check (language in ('english', 'spanish', 'hebrew')),
+  draw           text not null default 'fixed' check (draw in ('fixed', 'random')),
+  format         text check (format is null or format in ('mc', 'free')),
+  minutes        smallint check (minutes is null or minutes between 1 and 300),
+  sources        jsonb not null default '[]'::jsonb
+                 check (jsonb_typeof(sources) = 'array' and jsonb_array_length(sources) <= 20),
+  own_questions  jsonb not null default '[]'::jsonb
+                 check (jsonb_typeof(own_questions) = 'array' and jsonb_array_length(own_questions) <= 150),
+  items          jsonb check (items is null or (jsonb_typeof(items) = 'array' and jsonb_array_length(items) <= 200)),
+  created_at     timestamptz not null default now(),
+  updated_at     timestamptz not null default now()
+);
+create index if not exists teacher_sets_owner_idx on public.teacher_sets (owner_id);
+
+-- Do I teach a class together with this teacher (either of us creator or co-teacher)?
+create or replace function public.teaches_with(other uuid)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.classes c
+    where public.owns_class(c.id)
+      and (c.teacher_id = other
+           or exists (select 1 from public.class_teachers ct where ct.class_id = c.id and ct.user_id = other))
+  );
+$$;
+
+alter table public.assignments add column if not exists set_id uuid
+  references public.teacher_sets (id) on delete cascade;
+create index if not exists assignments_set_idx on public.assignments (set_id);
+
+-- Is this set assigned to a class I'm in or teach?
+create or replace function public.set_assigned_to_me(sid uuid)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.assignments a
+    where a.set_id = sid and (public.in_class(a.class_id) or public.owns_class(a.class_id))
+  );
+$$;
+
+grant execute on function public.teaches_with(uuid) to authenticated;
+grant execute on function public.set_assigned_to_me(uuid) to authenticated;
+
+alter table public.teacher_sets enable row level security;
+
+drop policy if exists "Read library sets" on public.teacher_sets;
+create policy "Read library sets" on public.teacher_sets for select
+  using (owner_id = auth.uid() or public.teaches_with(owner_id) or public.set_assigned_to_me(id));
+
+drop policy if exists "Teachers add sets" on public.teacher_sets;
+create policy "Teachers add sets" on public.teacher_sets for insert
+  with check (owner_id = auth.uid() and public.is_teacher());
+
+drop policy if exists "Owners edit sets" on public.teacher_sets;
+create policy "Owners edit sets" on public.teacher_sets for update
+  using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+drop policy if exists "Owners delete sets" on public.teacher_sets;
+create policy "Owners delete sets" on public.teacher_sets for delete
+  using (owner_id = auth.uid());
+
+-- A quiz or test assignment can now come from the library instead.
+alter table public.assignments drop constraint if exists assignments_kind_check;
+alter table public.assignments add constraint assignments_kind_check check (
+  (kind = 'quiz' and (quiz_key is not null or set_id is not null))
+  or kind = 'custom'
+  or (kind = 'reading' and book is not null)
+  or (kind = 'discussion' and length(btrim(coalesce(prompt, ''))) between 1 and 1000)
+  or (kind = 'map' and cardinality(place_ids) between 1 and 20
+      and (prompt is null or length(prompt) <= 1000))
+  or (kind = 'test' and (test_slug is not null or set_id is not null))
+);

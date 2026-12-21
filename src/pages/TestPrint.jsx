@@ -3,6 +3,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Worksheet from '../components/Worksheet';
 import { useLanguage } from '../context/LanguageContext';
 import { getPracticeTests, pick } from '../lib/content';
+import { getSet } from '../lib/supabaseClient';
+import { testItemsFor } from '../lib/library';
 import { LANGUAGES, worksheetQuestions } from '../lib/tests';
 import { usePageTitle } from '../lib/pageTitle';
 import styles from '../components/Worksheet.module.css';
@@ -10,17 +12,21 @@ import styles from '../components/Worksheet.module.css';
 // A ready-made test as a printable A4 paper (answers, with sources, on a
 // separate page). Short-answer tests print with writing lines.
 export default function TestPrint() {
-  const { slug } = useParams();
+  const { slug, setId } = useParams();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const { language, t } = useLanguage();
   const [test, setTest] = useState(undefined); // undefined = loading, null = not found
 
   useEffect(() => {
-    getPracticeTests()
-      .then((rows) => setTest(rows.find((r) => r.slug === slug) ?? null))
-      .catch(() => setTest(null));
-  }, [slug]);
+    // A library test prints its locked paper, or one random draw.
+    const load = setId
+      ? getSet(setId).then((set) => (set
+        ? testItemsFor(set).then((questions) => ({ title_en: set.title, questions }))
+        : null))
+      : getPracticeTests().then((rows) => rows.find((r) => r.slug === slug) ?? null);
+    load.then(setTest).catch(() => setTest(null));
+  }, [slug, setId]);
 
   const langs = useMemo(() => {
     const picked = (params.get('langs') || '').split(',').filter((l) => LANGUAGES.some((x) => x.id === l));
