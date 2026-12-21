@@ -6,7 +6,7 @@ import {
   getStudentClasses, getMyAssignmentAttempts, getMyResponses, leaveClass, saveResponse, removeResponse,
   getClassQuestions, getLeaderboards, getMyActivityDates, activeLiveGames,
 } from '../lib/supabaseClient';
-import { getQuizzes, pick } from '../lib/content';
+import { getPracticeTests, getQuizzes, pick } from '../lib/content';
 import { formatScore } from '../components/QuizReport';
 import QuizPlayer from '../components/QuizPlayer';
 import { formatDue } from '../lib/dates';
@@ -103,6 +103,7 @@ export default function MyClasses() {
   const [attempts, setAttempts] = useState([]);
   const [responses, setResponses] = useState([]);
   const [quizzes, setQuizzes] = useState([]);
+  const [tests, setTests] = useState([]);
   const [error, setError] = useState('');
   const [playing, setPlaying] = useState(null); // the quiz object handed to QuizPlayer
   const [allPosts, setAllPosts] = useState({}); // class id → show every announcement
@@ -112,9 +113,9 @@ export default function MyClasses() {
 
   // Errors clear on success, not up front: load() runs inside an effect.
   const load = useCallback(() => {
-    Promise.all([getStudentClasses(), getMyAssignmentAttempts(), getMyResponses(), getQuizzes()])
-      .then(([c, a, r, q]) => {
-        setClasses(c); setAttempts(a); setResponses(r); setQuizzes(q || []); setError('');
+    Promise.all([getStudentClasses(), getMyAssignmentAttempts(), getMyResponses(), getQuizzes(), getPracticeTests().catch(() => [])])
+      .then(([c, a, r, q, tt]) => {
+        setClasses(c); setAttempts(a); setResponses(r); setQuizzes(q || []); setTests(tt || []); setError('');
         const withBoard = c.filter((m) => m.classes.show_leaderboard);
         return getLeaderboards(withBoard.map((m) => m.classes.id)).then(setBoards);
       })
@@ -241,6 +242,33 @@ export default function MyClasses() {
             >
               {result ? t('classes.again') : t('classes.start')}
             </button>
+          )}
+        </li>
+      );
+    }
+
+    if (kind === 'test') {
+      const result = best[a.id];
+      const langs = cls.language || language;
+      return (
+        <li key={a.id} className={styles.item}>
+          <div className={styles.itemMain}>
+            <div>{assignmentTitle(a, quizzes, t, language, tests)}</div>
+            <div className={styles.meta}>{assignmentSummary(a, t, language, tests)}</div>
+            <div className={styles.meta}>
+              {due && <>{due} · </>}
+              {result
+                ? <span className={styles.done}>{t('classes.done', { score: `${formatScore(Number(result.score))}/${result.total}` })}</span>
+                : t('classes.notStarted')}
+            </div>
+          </div>
+          {!(result && a.allow_retries === false) && (
+            <Link
+              className={result ? styles.secondary : styles.primary}
+              to={`/tests/${a.test_slug}?assignment=${a.id}&langs=${langs}`}
+            >
+              {result ? t('classes.again') : t('classes.start')}
+            </Link>
           )}
         </li>
       );

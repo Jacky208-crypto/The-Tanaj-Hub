@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getClassResults, getLeaderboard } from '../lib/supabaseClient';
 import { usePageTitle } from '../lib/pageTitle';
-import { getQuizzes } from '../lib/content';
+import { getPracticeTests, getQuizzes } from '../lib/content';
 import { formatDue } from '../lib/dates';
 import { assignmentSummary, assignmentTitle, isQuizKind } from '../lib/assignments';
 import { bookLabel } from '../data/books';
@@ -135,6 +135,7 @@ export default function TeachResults() {
   const { language, t } = useLanguage();
   const [data, setData] = useState(null);
   const [quizzes, setQuizzes] = useState([]);
+  const [tests, setTests] = useState([]);
   const [error, setError] = useState('');
   const [focus, setFocus] = useState(null); // assignment id shown in the detail section
   const [open, setOpen] = useState(null);   // { student, assignment, attempt } quiz report shown
@@ -142,8 +143,8 @@ export default function TeachResults() {
   const [board, setBoard] = useState([]);
 
   const load = useCallback(() => {
-    Promise.all([getClassResults(classId), getQuizzes(), getLeaderboard(classId).catch(() => [])])
-      .then(([d, q, b]) => { setData(d); setQuizzes(q || []); setBoard(b || []); setError(''); })
+    Promise.all([getClassResults(classId), getQuizzes(), getLeaderboard(classId).catch(() => []), getPracticeTests().catch(() => [])])
+      .then(([d, q, b, tt]) => { setData(d); setQuizzes(q || []); setBoard(b || []); setTests(tt || []); setError(''); })
       .catch(() => setError(t('classes.errGeneric')));
   }, [classId, t]);
   useEffect(() => { if (isTeacher) load(); }, [isTeacher, load]);
@@ -169,7 +170,7 @@ export default function TeachResults() {
 
   if (!loading && !user) return <Navigate to="/login" state={{ from: `/teach/${classId}` }} replace />;
 
-  const title = (a) => assignmentTitle(a, quizzes, t, language);
+  const title = (a) => assignmentTitle(a, quizzes, t, language, tests);
   const studentName = (s) => s.name ?? t('classes.leftClass');
   const when = (a) => (a.due_at
     ? t('classes.due', { date: formatDue(a.due_at, language) })
@@ -366,7 +367,7 @@ export default function TeachResults() {
                         onClick={() => setFocus(a.id)}
                       >
                         <span className={`${styles.statTitle} ${styles.clamp}`}>{title(a)}</span>
-                        <span className={styles.meta}>{a.due_at ? when(a) : assignmentSummary(a, t, language)}</span>
+                        <span className={styles.meta}>{a.due_at ? when(a) : assignmentSummary(a, t, language, tests)}</span>
                         <span className={styles.statNumber}>
                           {t(isQuiz ? 'classes.finishedOf' : 'classes.doneOf', { done: rows.length, n: view.memberCount })}
                         </span>

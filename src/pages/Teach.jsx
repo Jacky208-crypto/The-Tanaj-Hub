@@ -20,10 +20,10 @@ function endOfDay(dateText) {
   return new Date(y, m - 1, d, 23, 59).toISOString();
 }
 
-const KINDS = ['quiz', 'custom', 'reading', 'discussion', 'map'];
+const KINDS = ['quiz', 'test', 'custom', 'reading', 'discussion', 'map'];
 const MAX_PLACES = 20;
 const EMPTY_FORM = {
-  kind: 'quiz', quizKey: '', due: '', count: '10', book: '', chapters: '', mode: '', retries: true, prompt: '', placeIds: [],
+  kind: 'quiz', quizKey: '', testSlug: '', due: '', count: '10', book: '', chapters: '', mode: '', retries: true, prompt: '', placeIds: [],
 };
 
 // Search the map's places and pick up to MAX_PLACES for a map activity.
@@ -83,7 +83,7 @@ function PlacePicker({ value, onChange }) {
   );
 }
 
-function AssignForm({ cls, quizzes, onDone }) {
+function AssignForm({ cls, quizzes, tests, onDone }) {
   const { language, t } = useLanguage();
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState('');
@@ -106,6 +106,7 @@ function AssignForm({ cls, quizzes, onDone }) {
     reading: Boolean(form.book),
     discussion: Boolean(form.prompt.trim()),
     map: form.placeIds.length > 0,
+    test: Boolean(form.testSlug),
   }[kind];
   const showOptions = (isQuiz && form.quizKey) || (kind === 'custom' && bankSize > 0);
 
@@ -115,7 +116,7 @@ function AssignForm({ cls, quizzes, onDone }) {
     if (!ready) {
       setError(t({
         quiz: 'classes.errGeneric', custom: 'classes.errBank', reading: 'classes.errBook',
-        discussion: 'classes.errPrompt', map: 'classes.errPlaces',
+        discussion: 'classes.errPrompt', map: 'classes.errPlaces', test: 'classes.errTest',
       }[kind]));
       return;
     }
@@ -146,9 +147,10 @@ function AssignForm({ cls, quizzes, onDone }) {
         chapters,
         book: isQuiz ? (books ? form.book : '') : textKind ? form.book : '',
         mode: usesQuestions ? form.mode : '',
-        allowRetries: usesQuestions ? form.retries : true,
+        allowRetries: usesQuestions || kind === 'test' ? form.retries : true,
         prompt: form.prompt.trim(),
         placeIds: form.placeIds,
+        testSlug: form.testSlug,
       });
       setForm(EMPTY_FORM);
       onDone();
@@ -226,7 +228,24 @@ function AssignForm({ cls, quizzes, onDone }) {
         </div>
       )}
 
+      {kind === 'test' && (
+        <p className={styles.hint}>{tests.length ? t('classes.testHint') : t('classes.testEmpty')}</p>
+      )}
+
       <div className={styles.row}>
+        {kind === 'test' && (
+          <label className={styles.label}>
+            {t('classes.assignTest')}
+            <select className={styles.input} value={form.testSlug} onChange={(e) => set('testSlug', e.target.value)}>
+              <option value="">—</option>
+              {tests.map((x) => (
+                <option key={x.slug} value={x.slug}>
+                  {pick(x, 'title', language)} ({t('tests.questions', { n: x.questions.length })})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {isQuiz && (
           <label className={styles.label}>
             {t('classes.assignQuiz')}
@@ -303,6 +322,12 @@ function AssignForm({ cls, quizzes, onDone }) {
             {t('classes.allowRetries')}
           </label>
         </>
+      )}
+      {kind === 'test' && form.testSlug && (
+        <label className={styles.check}>
+          <input type="checkbox" checked={form.retries} onChange={(e) => set('retries', e.target.checked)} />
+          {t('classes.allowRetries')}
+        </label>
       )}
       {error && <div className={styles.error}>{error}</div>}
       <button className={styles.primary} type="submit" disabled={!ready || busy}>
@@ -568,56 +593,7 @@ function ClassTeachers({ cls, isCreator, onChange }) {
   );
 }
 
-// Full-length practice papers for teachers: take one on the site, or print it
-// (answer key on its own page).
-function FullTests() {
-  const navigate = useNavigate();
-  const { language, t } = useLanguage();
-  const [tests, setTests] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    getPracticeTests().then((rows) => { if (active) setTests(rows || []); }).catch(() => { if (active) setTests([]); });
-    return () => { active = false; };
-  }, []);
-
-  return (
-    <div className={styles.card}>
-      <div className={styles.cardHead}>
-        <span className={styles.cardTitle}>{t('tests.teacherTitle')}</span>
-      </div>
-      <p className={styles.hint}>{t('tests.teacherHint')}</p>
-      {tests?.length > 0 && (
-        <ul className={styles.list}>
-          {tests.map((test) => (
-            <li key={test.slug} className={styles.item}>
-              <div className={styles.itemMain}>
-                <div className={styles.clamp}>{pick(test, 'title', language)}</div>
-                <div className={styles.meta}>
-                  {t('tests.questions', { n: test.questions.length })}
-                  {test.minutes ? ` · ${t('tests.minutes', { n: test.minutes })}` : ` · ${t('tests.untimed')}`}
-                </div>
-              </div>
-              <div className={styles.rowActions}>
-                <button className={styles.textBtn} onClick={() => navigate(`/tests/${test.slug}?langs=${language}`)}>
-                  {t('tests.start')}
-                </button>
-                <button className={styles.textBtn} onClick={() => navigate(`/tests/${test.slug}/print?langs=${language}`)}>
-                  {t('tests.print')}
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className={styles.buttonRow}>
-        <button className={styles.secondary} onClick={() => navigate('/tests')}>{t('tests.teacherExam')}</button>
-      </div>
-    </div>
-  );
-}
-
-function ClassCard({ cls, quizzes, onChange }) {
+function ClassCard({ cls, quizzes, tests, onChange }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { language, t } = useLanguage();
@@ -711,20 +687,28 @@ function ClassCard({ cls, quizzes, onChange }) {
       <ClassQuestions cls={cls} onChange={onChange} />
 
       <p className={styles.sectionLabel}>{t('classes.assignments')}</p>
-      <AssignForm cls={cls} quizzes={quizzes} onDone={onChange} />
+      <AssignForm cls={cls} quizzes={quizzes} tests={tests} onDone={onChange} />
       {assignments.length > 0 && (
         <ul className={styles.list} style={{ marginTop: 10 }}>
           {assignments.map((a) => (
             <li key={a.id} className={styles.item}>
               <div className={styles.itemMain}>
-                <div className={styles.clamp}>{assignmentTitle(a, quizzes, t, language)}</div>
+                <div className={styles.clamp}>{assignmentTitle(a, quizzes, t, language, tests)}</div>
                 <div className={styles.meta}>
                   {a.due_at && <>{t('classes.due', { date: formatDue(a.due_at, language) })} · </>}
-                  {assignmentSummary(a, t, language)}
+                  {assignmentSummary(a, t, language, tests)}
                 </div>
               </div>
               <div className={styles.rowActions}>
-                {isQuizKind(a) && (
+                {a.kind === 'test' && (
+                  <button
+                    className={styles.textBtn}
+                    onClick={() => navigate(`/tests/${a.test_slug}/print?langs=${cls.language || language}`)}
+                  >
+                    {t('tests.print')}
+                  </button>
+                )}
+                {isQuizKind(a) && a.kind !== 'test' && (
                   <button className={styles.textBtn} onClick={() => navigate(`/teach/${cls.id}/worksheet/${a.id}`)}>
                     {t('classes.worksheet')}
                   </button>
@@ -776,14 +760,15 @@ export default function Teach() {
   const { language, t } = useLanguage();
   const [classes, setClasses] = useState(null);
   const [quizzes, setQuizzes] = useState([]);
+  const [tests, setTests] = useState([]);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   // Errors clear on success, not up front: load() runs inside an effect.
   const load = useCallback(() => {
-    Promise.all([getTeacherClasses(), getQuizzes()])
-      .then(([c, q]) => { setClasses(c); setQuizzes(q || []); setError(''); })
+    Promise.all([getTeacherClasses(), getQuizzes(), getPracticeTests().catch(() => [])])
+      .then(([c, q, tt]) => { setClasses(c); setQuizzes(q || []); setTests(tt || []); setError(''); })
       .catch(() => setError(t('classes.errGeneric')));
   }, [t]);
 
@@ -852,9 +837,8 @@ export default function Teach() {
               {error && <div className={styles.error} style={{ marginTop: 10 }}>{error}</div>}
               {classes?.length === 0 && <p className={styles.hint}>{t('classes.noClasses')}</p>}
             </div>
-            <FullTests />
             {classes?.map((cls) => (
-              <ClassCard key={cls.id} cls={cls} quizzes={quizzes} onChange={load} />
+              <ClassCard key={cls.id} cls={cls} quizzes={quizzes} tests={tests} onChange={load} />
             ))}
           </>
         )}

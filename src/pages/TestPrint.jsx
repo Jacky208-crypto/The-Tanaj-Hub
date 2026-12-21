@@ -46,7 +46,13 @@ export default function TestPrint() {
     <div className={styles.page} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
       <div className={styles.inner}>
         <div className={`${styles.toolbar} ${styles.noPrint}`}>
-          <button className={styles.back} onClick={() => navigate('/tests')}>{t('tests.backToTests')}</button>
+          <button
+            className={styles.back}
+            // Opened from a class (teacher) or the tests page: go back there.
+            onClick={() => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/tests'))}
+          >
+            {t('nav.back')}
+          </button>
           <div className={styles.toolbarRow} role="group" aria-label={t('quiz.printFormat')}>
             <span className={styles.toolbarLabel}>{t('quiz.printFormat')}</span>
             {['mc', 'free'].map((f) => (

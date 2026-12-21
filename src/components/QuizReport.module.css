@@ -149,3 +149,9 @@
   cursor: pointer;
   font-size: 14px;
 }
+
+/* Same width for every score, so the bars line up. */
+.seferRow strong {
+  flex: 0 0 52px;
+  text-align: end;
+}

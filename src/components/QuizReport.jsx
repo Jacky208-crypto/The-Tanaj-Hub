@@ -20,14 +20,39 @@ function seferLabel(item, quizzes, language) {
   return quiz ? pick(quiz, 'label', language) : item.quiz_key || '—';
 }
 
+// One bar per group (sefer, section…): points out of questions.
+function Breakdown({ title, rows }) {
+  return (
+    <>
+      <h3 className={styles.sectionTitle}>{title}</h3>
+      <div className={styles.seferList}>
+        {rows.map((r) => {
+          const share = r.count ? r.points / r.count : 0;
+          return (
+            <div key={r.key} className={styles.seferRow}>
+              <span className={styles.seferName} title={r.label}>{r.label}</span>
+              <span className={styles.bar} aria-hidden="true">
+                <span className={styles.barFill} style={{ width: `${Math.round(share * 100)}%` }} />
+              </span>
+              <strong>{formatScore(r.points)}/{r.count}</strong>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 // The score, a line of feedback and the per-sefer breakdown. Shared by the
 // quiz report and the full-length tests.
-//   rows  [{ key, label, points, count }]
-export function ReportAnalysis({ rows, score, total, heading }) {
+//   rows    [{ key, label, points, count }] per sefer
+//   extra   more breakdowns after it: [{ title, rows }]
+//   children  shown under the score (counts, time…)
+export function ReportAnalysis({ rows, score, total, extra = [], children }) {
   const { t } = useLanguage();
   const pct = total ? score / total : 0;
 
-  // The row with the lowest share of points, if anything was missed there.
+  // The sefer with the lowest share of points, if anything was missed there.
   const weakest = [...rows]
     .filter((r) => r.points < r.count)
     .sort((a, b) => a.points / a.count - b.points / b.count)[0];
@@ -44,6 +69,7 @@ export function ReportAnalysis({ rows, score, total, heading }) {
         {formatScore(score)} / {total}
         <span className={styles.pct}> ({Math.round(pct * 100)}%)</span>
       </p>
+      {children}
 
       <div className={styles.feedback}>
         <p>{message}</p>
@@ -52,25 +78,8 @@ export function ReportAnalysis({ rows, score, total, heading }) {
         )}
       </div>
 
-      {rows.length > 0 && (
-        <>
-          <h3 className={styles.sectionTitle}>{heading || t('quizReport.bySefer')}</h3>
-          <div className={styles.seferList}>
-            {rows.map((r) => {
-              const share = r.count ? r.points / r.count : 0;
-              return (
-                <div key={r.key} className={styles.seferRow}>
-                  <span className={styles.seferName}>{r.label}</span>
-                  <span className={styles.bar} aria-hidden="true">
-                    <span className={styles.barFill} style={{ width: `${Math.round(share * 100)}%` }} />
-                  </span>
-                  <strong>{formatScore(r.points)}/{r.count}</strong>
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
+      {rows.length > 0 && <Breakdown title={t('quizReport.bySefer')} rows={rows} />}
+      {extra.filter((b) => b.rows.length > 1).map((b) => <Breakdown key={b.title} title={b.title} rows={b.rows} />)}
     </>
   );
 }

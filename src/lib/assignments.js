@@ -1,7 +1,9 @@
 import { QUIZ_BOOKS, QUIZ_CHAPTERS, bookLabel, getBookById, parseChapters } from '../data/books';
 
-// Assignment kinds students answer with a quiz (their results have scores).
-export const isQuizKind = (a) => !a.kind || a.kind === 'quiz' || a.kind === 'custom';
+// Assignment kinds students answer with a quiz or test (their results have scores).
+export const isQuizKind = (a) => !a.kind || a.kind === 'quiz' || a.kind === 'custom' || a.kind === 'test';
+
+const SUFFIX = { english: 'en', spanish: 'es', hebrew: 'he' };
 
 // A class question (supabase/classes_setup.sql section 13) in the shape
 // QuizPlayer uses for quiz_questions (one language: the teacher's).
@@ -51,7 +53,12 @@ export function assignmentQuiz(a, label) {
 
 // The headline for an assignment of any kind.
 //   quiz → "Bereshit"   reading → "Read Bereshit 12-15"   discussion → the question
-export function assignmentTitle(a, quizzes, t, language) {
+//   test → the paper's title (`tests` = practice_tests rows, when loaded)
+export function assignmentTitle(a, quizzes, t, language, tests = []) {
+  if (a.kind === 'test') {
+    const test = tests.find((x) => x.slug === a.test_slug);
+    return test ? (test[`title_${SUFFIX[language]}`] || test.title_en) : a.test_slug;
+  }
   if (a.kind === 'reading') {
     return t('classes.readingTitle', { ref: [bookLabel(a.book, language), a.chapters].filter(Boolean).join(' ') });
   }
@@ -59,7 +66,7 @@ export function assignmentTitle(a, quizzes, t, language) {
   if (a.kind === 'custom') return t('classes.kindCustom');
   if (a.kind === 'map') return t('classes.mapTitle', { n: a.place_ids?.length ?? 0 });
   const quiz = quizzes.find((q) => q.key === a.quiz_key);
-  return quiz ? (quiz[`label_${{ english: 'en', spanish: 'es', hebrew: 'he' }[language]}`] || quiz.label_en) : a.quiz_key;
+  return quiz ? (quiz[`label_${SUFFIX[language]}`] || quiz.label_en) : a.quiz_key;
 }
 
 // The first perek a reading/discussion points at (for "Open the text").
@@ -74,7 +81,17 @@ export function firstChapter(a) {
 }
 
 // "10 questions · Yona · perakim 1-2 · Multiple choice · One try"
-export function assignmentSummary(a, t, language) {
+//   test → "Full test · 40 questions · 60 min · One try"
+export function assignmentSummary(a, t, language, tests = []) {
+  if (a.kind === 'test') {
+    const test = tests.find((x) => x.slug === a.test_slug);
+    return [
+      t('classes.kindTest'),
+      test && t('tests.questions', { n: test.questions.length }),
+      test && (test.minutes ? t('tests.minutes', { n: test.minutes }) : t('tests.untimed')),
+      a.allow_retries === false && t('classes.oneTry'),
+    ].filter(Boolean).join(' · ');
+  }
   if (a.kind === 'reading') return t('classes.kindReading');
   if (a.kind === 'map') return a.prompt ? `${t('classes.kindMap')} · ${a.prompt}` : t('classes.kindMap');
   if (a.kind === 'discussion') {

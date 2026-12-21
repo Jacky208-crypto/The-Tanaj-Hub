@@ -1425,3 +1425,24 @@ revoke all on function public.admin_list_errors() from public, anon;
 revoke all on function public.admin_clear_errors() from public, anon;
 grant execute on function public.admin_list_errors() to authenticated;
 grant execute on function public.admin_clear_errors() to authenticated;
+
+-- ============================================================
+-- 19. FULL-LENGTH TEST ASSIGNMENTS
+-- ============================================================
+-- kind = 'test': a ready-made paper (public.practice_tests.slug) for the
+-- class. Students take it on /tests/<slug>?assignment=<id>; their result is a
+-- quiz_attempts row tied to the assignment (with the per-question report),
+-- so the teacher sees it like a quiz. allow_retries works as for quizzes.
+alter table public.assignments add column if not exists test_slug text
+  references public.practice_tests (slug) on update cascade on delete cascade;
+
+alter table public.assignments drop constraint if exists assignments_kind_check;
+alter table public.assignments add constraint assignments_kind_check check (
+  (kind = 'quiz' and quiz_key is not null)
+  or kind = 'custom'
+  or (kind = 'reading' and book is not null)
+  or (kind = 'discussion' and length(btrim(coalesce(prompt, ''))) between 1 and 1000)
+  or (kind = 'map' and cardinality(place_ids) between 1 and 20
+      and (prompt is null or length(prompt) <= 1000))
+  or (kind = 'test' and test_slug is not null)
+);

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { bookLabel } from '../data/books';
+import { allBooks, bookLabel } from '../data/books';
 import { ReportAnalysis } from './QuizReport';
 import { MARKS, answerTexts, dirOf, field, formatTime, optionsOf, variants } from '../lib/tests';
 import styles from './TestPlayer.module.css';
@@ -24,7 +24,11 @@ const save = (key, value) => {
 //   languages      shown together, e.g. ['english', 'hebrew']
 //   storageKey     where progress is kept in localStorage
 //   onExit         back to wherever the test was started
-export default function TestPlayer({ title, items, minutes, languages, storageKey, onExit, onRestart }) {
+//   onResult       called once with {score, total, mode, details} on the results page
+//   saveNote       a line under the score ("Saved for your class")
+export default function TestPlayer({
+  title, items, minutes, languages, storageKey, onExit, onRestart, exitLabel, onResult, saveNote,
+}) {
   const { t, language } = useLanguage();
   const saved = useMemo(() => load(storageKey), [storageKey]);
   const [index, setIndex] = useState(saved?.index ?? 0);
@@ -100,6 +104,65 @@ export default function TestPlayer({ title, items, minutes, languages, storageKe
   };
   const score = items.reduce((sum, _, i) => sum + points(i), 0);
 
+  // Points per sefer, and per section for papers that have sections.
+  const breakdowns = () => {
+    const group = (keyOf, labelOf) => {
+      const rows = [];
+      items.forEach((item, i) => {
+        const key = keyOf(item);
+        if (!key) return;
+        let row = rows.find((r) => r.key === key);
+        if (!row) {
+          row = { key, label: labelOf(item), points: 0, count: 0 };
+          rows.push(row);
+        }
+        row.points += points(i);
+        row.count += 1;
+      });
+      return rows;
+    };
+    const order = (id) => allBooks.findIndex((b) => b.id === id);
+    return {
+      // In Tanach order.
+      bySefer: group((item) => item.book, (item) => bookLabel(item.book, language))
+        .sort((a, b) => order(a.key) - order(b.key)),
+      bySection: group((item) => field(item, 'section', 'english'), (item) => field(item, 'section', languages[0])),
+    };
+  };
+
+  // The report as QuizReport details (saved with an assignment attempt).
+  const details = () => items.map((item, i) => {
+    const r = result(i);
+    const lang = languages[0];
+    return {
+      quiz_key: null,
+      book: item.book || null,
+      chapter: item.chapter || null,
+      mode: item.type === 'free' ? 'free' : 'choice',
+      lang,
+      question: field(item, 'question', lang),
+      answer: item.type === 'free'
+        ? String(answers[i] ?? '').trim()
+        : answers[i] === undefined ? '' : optionsOf(item, lang)[answers[i]],
+      correct: answerTexts(item, [lang])[0]?.text || '',
+      result: r === 'right' ? 'right' : r === 'partly' ? 'half' : 'wrong',
+    };
+  });
+
+  // Hand the results to the page once (an assignment saves them).
+  const reported = useRef(false);
+  useEffect(() => {
+    if (phase !== 'done' || reported.current || !onResult) return;
+    reported.current = true;
+    onResult({
+      score,
+      total: items.length,
+      mode: items.every((item) => item.type === 'free') ? 'free' : 'choice',
+      details: details(),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
   const questionLines = (item) => variants(languages, (l) => field(item, 'question', l));
   const status = (i) => {
     const a = answered(i);
@@ -161,49 +224,35 @@ export default function TestPlayer({ title, items, minutes, languages, storageKe
 
   // ---- results ----
   if (phase === 'done') {
-    const pct = Math.round((score / items.length) * 100);
     const shown = items.map((item, i) => [item, i]).filter(([, i]) => !onlyMissed || !['right'].includes(result(i)));
     const counts = { right: 0, partly: 0, wrong: 0, blank: 0 };
     items.forEach((_, i) => {
       const r = result(i);
       counts[r === 'missed' ? 'wrong' : r] += 1;
     });
-    // Points per sefer (exam simulator) or per section (ready-made papers).
-    const rows = [];
-    items.forEach((item, i) => {
-      const section = field(item, 'section', languages[0]);
-      const key = item.book || section;
-      if (!key) return;
-      let row = rows.find((r) => r.key === key);
-      if (!row) {
-        row = { key, label: item.book ? bookLabel(item.book, language) : section, points: 0, count: 0 };
-        rows.push(row);
-      }
-      row.points += points(i);
-      row.count += 1;
-    });
-    const hasBooks = items.some((item) => item.book);
+    const { bySefer, bySection } = breakdowns();
     return (
       <div className={styles.wrap}>
         <h1 className={styles.title}>{title}</h1>
-        <h2 className={styles.reportTitle}>{t('tests.reportTitle')}</h2>
-        <ReportAnalysis
-          rows={rows}
-          score={score}
-          total={items.length}
-          heading={hasBooks ? undefined : t('tests.bySection')}
-        />
-        <div className={styles.scoreCard}>
-          <div className={styles.scoreBig}>{Number.isInteger(score) ? score : score.toFixed(1)} / {items.length}</div>
-          <div className={styles.scorePct}>{pct}%</div>
-          <div className={styles.scoreParts}>
-            <span>{t('tests.countRight', { n: counts.right })}</span>
-            {counts.partly > 0 && <span>{t('tests.countPartly', { n: counts.partly })}</span>}
-            <span>{t('tests.countWrong', { n: counts.wrong })}</span>
-            <span>{t('tests.countBlank', { n: counts.blank })}</span>
-            {limit && <span>{t('tests.timeUsed', { time: formatTime(Math.min(elapsed, limit)) })}</span>}
-          </div>
+        <div className={styles.report}>
+          <h2 className={styles.reportTitle}>{t('tests.reportTitle')}</h2>
+          <ReportAnalysis
+            rows={bySefer}
+            score={score}
+            total={items.length}
+            extra={[{ title: t('tests.bySection'), rows: bySection }]}
+          >
+            <div className={styles.scoreParts}>
+              <span>{t('tests.countRight', { n: counts.right })}</span>
+              {counts.partly > 0 && <span>{t('tests.countPartly', { n: counts.partly })}</span>}
+              <span>{t('tests.countWrong', { n: counts.wrong })}</span>
+              <span>{t('tests.countBlank', { n: counts.blank })}</span>
+              {limit && <span>{t('tests.timeUsed', { time: formatTime(Math.min(elapsed, limit)) })}</span>}
+            </div>
+            {saveNote && <p className={styles.saveNote}>{saveNote}</p>}
+          </ReportAnalysis>
         </div>
+        <h2 className={styles.reportTitle}>{t('quizReport.questions')}</h2>
         <label className={styles.check}>
           <input type="checkbox" checked={onlyMissed} onChange={(e) => setOnlyMissed(e.target.checked)} />
           {t('tests.onlyMissed')}
@@ -213,6 +262,12 @@ export default function TestPlayer({ title, items, minutes, languages, storageKe
             const r = result(i);
             return (
               <li key={i} className={`${styles.reviewItem} ${styles[`res_${r}`]}`} value={i + 1}>
+                {item.book && (
+                  <p className={styles.itemMeta}>
+                    {bookLabel(item.book, language)}
+                    {item.chapter ? ` · ${t('quizReport.perek', { n: item.chapter })}` : ''}
+                  </p>
+                )}
                 {questionLines(item).map((v) => (
                   <p key={v.lang} className={styles.qText} dir={dirOf(v.lang)}>{v.text}</p>
                 ))}
@@ -242,7 +297,7 @@ export default function TestPlayer({ title, items, minutes, languages, storageKe
         </ol>
         <div className={styles.actions}>
           {onRestart && <button className={styles.primary} onClick={onRestart}>{t('tests.tryAgain')}</button>}
-          <button className={styles.secondary} onClick={onExit}>{t('tests.backToTests')}</button>
+          <button className={styles.secondary} onClick={onExit}>{exitLabel || t('tests.backToTests')}</button>
         </div>
       </div>
     );

@@ -5,6 +5,8 @@
 // Practice papers store items like this; the exam simulator turns random
 // quiz_questions rows into them.
 
+import { allBooks, getBookById } from '../data/books';
+
 const SUFFIX = { english: 'en', spanish: 'es', hebrew: 'he' };
 export const LANGUAGES = [
   { id: 'english', label: 'English' },
@@ -93,4 +95,24 @@ export function worksheetQuestions(items) {
     }
     return q;
   });
+}
+
+// Book labels, longest first, so "Shmuel Bet" wins over a shorter match.
+const LABELS = [...allBooks].sort((a, b) => b.label.length - a.label.length);
+
+// Single-book quizzes whose key isn't the book id.
+const QUIZ_KEY_BOOK = { shmuelAlef: 'shmuela', shmuelBet: 'shmuelb', melajimAlef: 'melajima', melajimBet: 'melajimb' };
+
+// The sefer (and perek) of an item. Bank questions carry `book` (multi-book
+// quizzes) or are named by their single-book quiz; ready-made papers are
+// classified from their source ("Shmuel Bet 19:14").
+export function withSefer(item) {
+  if (item.book) return item;
+  const fromQuiz = QUIZ_KEY_BOOK[item.quiz_key] || (getBookById(item.quiz_key) && item.quiz_key);
+  if (fromQuiz) return { ...item, book: fromQuiz };
+  const source = (item.source_en || '').trim().toLowerCase();
+  const book = LABELS.find((b) => source.startsWith(b.label.toLowerCase()));
+  if (!book) return item;
+  const chapter = Number(source.slice(book.label.length).match(/\d+/)?.[0]) || null;
+  return { ...item, book: book.id, ...(chapter ? { chapter } : {}) };
 }

@@ -23,7 +23,9 @@
         "answer_es": "David a Amasá",
         "answer_he": "דוד אל עמשא",
         "source_en": "Shmuel Bet 19:14",
-        "source_he": "שמואל ב יט, יד"
+        "source_he": "שמואל ב יט, יד",
+        "book": "shmuelb",
+        "chapter": 19
       },
       {
         "type": "free",
@@ -37,7 +39,9 @@
         "answer_es": "La reina a El rey Belsasar",
         "answer_he": "המלכה אל המלך בלשאצר",
         "source_en": "Daniel 5:10",
-        "source_he": "דניאל ה, י"
+        "source_he": "דניאל ה, י",
+        "book": "daniel",
+        "chapter": 5
       },
       {
         "type": "free",
@@ -51,7 +55,9 @@
         "answer_es": "Yaakov a Yosef",
         "answer_he": "יעקב אל יוסף",
         "source_en": "Bereshit 49:25",
-        "source_he": "בראשית מט, כה"
+        "source_he": "בראשית מט, כה",
+        "book": "bereshit",
+        "chapter": 49
       },
       {
         "type": "free",
@@ -65,7 +71,9 @@
         "answer_es": "Yiftaj a el rey de Amón",
         "answer_he": "יפתח אל מלך בני עמון",
         "source_en": "Shoftim 11:24",
-        "source_he": "שופטים יא, כד"
+        "source_he": "שופטים יא, כד",
+        "book": "shoftim",
+        "chapter": 11
       },
       {
         "type": "free",
@@ -79,7 +87,9 @@
         "answer_es": "H' a Israel",
         "answer_he": "ה׳ אל ישראל",
         "source_en": "Yeshayahu 1:25",
-        "source_he": "ישעיהו א, כה"
+        "source_he": "ישעיהו א, כה",
+        "book": "yeshayahu",
+        "chapter": 1
       },
       {
         "type": "free",
@@ -93,7 +103,9 @@
         "answer_es": "Elisha a Guejazi",
         "answer_he": "אלישע אל גחזי",
         "source_en": "Melajim Bet 5:26",
-        "source_he": "מלכים ב ה, כו"
+        "source_he": "מלכים ב ה, כו",
+        "book": "melajimb",
+        "chapter": 5
       },
       {
         "type": "free",
@@ -107,7 +119,9 @@
         "answer_es": "Moshé a H'",
         "answer_he": "משה אל ה׳",
         "source_en": "Bamidbar 11:11",
-        "source_he": "במדבר יא, יא"
+        "source_he": "במדבר יא, יא",
+        "book": "bamidbar",
+        "chapter": 11
       },
       {
         "type": "free",
@@ -121,7 +135,9 @@
         "answer_es": "El Satán a H'",
         "answer_he": "השטן אל ה׳",
         "source_en": "Iyov 1:10",
-        "source_he": "איוב א, י"
+        "source_he": "איוב א, י",
+        "book": "iyov",
+        "chapter": 1
       },
       {
         "type": "free",
@@ -135,7 +151,9 @@
         "answer_es": "Barzilai a David",
         "answer_he": "ברזילי אל דוד",
         "source_en": "Shmuel Bet 19:38",
-        "source_he": "שמואל ב יט, לח"
+        "source_he": "שמואל ב יט, לח",
+        "book": "shmuelb",
+        "chapter": 19
       },
       {
         "type": "free",
@@ -149,7 +167,9 @@
         "answer_es": "El rey de Nínive a el pueblo de Nínive",
         "answer_he": "מלך נינוה אל אנשי נינוה",
         "source_en": "Yona 3:8",
-        "source_he": "יונה ג, ח"
+        "source_he": "יונה ג, ח",
+        "book": "yona",
+        "chapter": 3
       },
       {
         "type": "free",
@@ -163,7 +183,9 @@
         "answer_es": "Nejemías a Sanbalat",
         "answer_he": "נחמיה אל סנבלט",
         "source_en": "Nehemia 6:8",
-        "source_he": "נחמיה ו, ח"
+        "source_he": "נחמיה ו, ח",
+        "book": "nehemia",
+        "chapter": 6
       },
       {
         "type": "free",
@@ -177,7 +199,9 @@
         "answer_es": "Yitró a Moshé",
         "answer_he": "יתרו אל משה",
         "source_en": "Shemot 18:19",
-        "source_he": "שמות יח, יט"
+        "source_he": "שמות יח, יט",
+        "book": "shemot",
+        "chapter": 18
       },
       {
         "type": "free",
@@ -191,7 +215,9 @@
         "answer_es": "Rav-Shakeh a los mensajeros de Jizkiyahu",
         "answer_he": "רב שקה אל שליחי חזקיהו",
         "source_en": "Melajim Bet 18:24",
-        "source_he": "מלכים ב יח, כד"
+        "source_he": "מלכים ב יח, כד",
+        "book": "melajimb",
+        "chapter": 18
       },
       {
         "type": "free",
@@ -205,7 +231,9 @@
         "answer_es": "Yehonatán a David",
         "answer_he": "יהונתן אל דוד",
         "source_en": "Shmuel Alef 20:21",
-        "source_he": "שמואל א כ, כא"
+        "source_he": "שמואל א כ, כא",
+        "book": "shmuela",
+        "chapter": 20
       },
       {
         "type": "free",
@@ -219,7 +247,9 @@
         "answer_es": "H' a Edom",
         "answer_he": "ה׳ אל אדום",
         "source_en": "Ovadia 1:5",
-        "source_he": "עובדיה א, ה"
+        "source_he": "עובדיה א, ה",
+        "book": "ovadia",
+        "chapter": 1
       },
       {
         "type": "free",
@@ -233,7 +263,9 @@
         "answer_es": "Avimélej a Sará",
         "answer_he": "אבימלך אל שרה",
         "source_en": "Bereshit 20:16",
-        "source_he": "בראשית כ, טז"
+        "source_he": "בראשית כ, טז",
+        "book": "bereshit",
+        "chapter": 20
       },
       {
         "type": "free",
@@ -247,7 +279,9 @@
         "answer_es": "Rut a Boaz",
         "answer_he": "רות אל בועז",
         "source_en": "Rut 2:10",
-        "source_he": "רות ב, י"
+        "source_he": "רות ב, י",
+        "book": "rut",
+        "chapter": 2
       },
       {
         "type": "free",
@@ -261,7 +295,9 @@
         "answer_es": "Moshé a Bnei Israel",
         "answer_he": "משה אל בני ישראל",
         "source_en": "Devarim 33:3",
-        "source_he": "דברים לג, ג"
+        "source_he": "דברים לג, ג",
+        "book": "devarim",
+        "chapter": 33
       },
       {
         "type": "free",
@@ -275,7 +311,9 @@
         "answer_es": "los siervos de Ben-Hadad a Ben-Hadad",
         "answer_he": "עבדי בן הדד אל בן הדד",
         "source_en": "Melajim Alef 20:24",
-        "source_he": "מלכים א כ, כד"
+        "source_he": "מלכים א כ, כד",
+        "book": "melajima",
+        "chapter": 20
       },
       {
         "type": "free",
@@ -289,7 +327,9 @@
         "answer_es": "Ester a Ajashverosh",
         "answer_he": "אסתר אל אחשורוש",
         "source_en": "Ester 7:4",
-        "source_he": "אסתר ז, ד"
+        "source_he": "אסתר ז, ד",
+        "book": "ester",
+        "chapter": 7
       },
       {
         "type": "free",
@@ -303,7 +343,9 @@
         "answer_es": "Asá",
         "answer_he": "אסא",
         "source_en": "Melajim Alef 15:15",
-        "source_he": "מלכים א טו, טו"
+        "source_he": "מלכים א טו, טו",
+        "book": "melajima",
+        "chapter": 15
       },
       {
         "type": "free",
@@ -317,7 +359,9 @@
         "answer_es": "Aharón y sus hijos",
         "answer_he": "אהרן ובניו",
         "source_en": "Vaikra 24:9",
-        "source_he": "ויקרא כד, ט"
+        "source_he": "ויקרא כד, ט",
+        "book": "vaikra",
+        "chapter": 24
       },
       {
         "type": "free",
@@ -331,7 +375,9 @@
         "answer_es": "Ezra",
         "answer_he": "עזרא",
         "source_en": "Ezra 7:6",
-        "source_he": "עזרא ז, ו"
+        "source_he": "עזרא ז, ו",
+        "book": "ezra",
+        "chapter": 7
       },
       {
         "type": "free",
@@ -345,7 +391,9 @@
         "answer_es": "Los marineros",
         "answer_he": "המלחים",
         "source_en": "Yona 1:16",
-        "source_he": "יונה א, טז"
+        "source_he": "יונה א, טז",
+        "book": "yona",
+        "chapter": 1
       },
       {
         "type": "free",
@@ -359,7 +407,9 @@
         "answer_es": "Los amonitas",
         "answer_he": "בני עמון",
         "source_en": "Shmuel Alef 11:11",
-        "source_he": "שמואל א יא, יא"
+        "source_he": "שמואל א יא, יא",
+        "book": "shmuela",
+        "chapter": 11
       },
       {
         "type": "free",
@@ -373,7 +423,9 @@
         "answer_es": "Yaakov",
         "answer_he": "יעקב",
         "source_en": "Bereshit 31:54",
-        "source_he": "בראשית לא, נד"
+        "source_he": "בראשית לא, נד",
+        "book": "bereshit",
+        "chapter": 31
       },
       {
         "type": "free",
@@ -387,7 +439,9 @@
         "answer_es": "Yehoshúa",
         "answer_he": "יהושע",
         "source_en": "Yehoshua 10:40",
-        "source_he": "יהושע י, מ"
+        "source_he": "יהושע י, מ",
+        "book": "yehoshua",
+        "chapter": 10
       },
       {
         "type": "free",
@@ -401,7 +455,9 @@
         "answer_es": "Jéber el Kenita",
         "answer_he": "חבר הקיני",
         "source_en": "Shoftim 4:11",
-        "source_he": "שופטים ד, יא"
+        "source_he": "שופטים ד, יא",
+        "book": "shoftim",
+        "chapter": 4
       },
       {
         "type": "free",
@@ -415,7 +471,9 @@
         "answer_es": "Las aguas de Jericó",
         "answer_he": "מימי יריחו",
         "source_en": "Melajim Bet 2:21",
-        "source_he": "מלכים ב ב, כא"
+        "source_he": "מלכים ב ב, כא",
+        "book": "melajimb",
+        "chapter": 2
       },
       {
         "type": "free",
@@ -429,7 +487,9 @@
         "answer_es": "Bnei Israel",
         "answer_he": "בני ישראל",
         "source_en": "Bamidbar 23:9",
-        "source_he": "במדבר כג, ט"
+        "source_he": "במדבר כג, ט",
+        "book": "bamidbar",
+        "chapter": 23
       },
       {
         "type": "free",
@@ -443,7 +503,9 @@
         "answer_es": "Bnei Israel (sus pecados)",
         "answer_he": "בני ישראל (חטאיהם)",
         "source_en": "Yeshayahu 1:18",
-        "source_he": "ישעיהו א, יח"
+        "source_he": "ישעיהו א, יח",
+        "book": "yeshayahu",
+        "chapter": 1
       },
       {
         "type": "free",
@@ -457,7 +519,9 @@
         "answer_es": "Iyov",
         "answer_he": "איוב",
         "source_en": "Iyov 42:11",
-        "source_he": "איוב מב, יא"
+        "source_he": "איוב מב, יא",
+        "book": "iyov",
+        "chapter": 42
       },
       {
         "type": "free",
@@ -471,7 +535,9 @@
         "answer_es": "Avraham",
         "answer_he": "אברהם",
         "source_en": "Bereshit 23:12",
-        "source_he": "בראשית כג, יב"
+        "source_he": "בראשית כג, יב",
+        "book": "bereshit",
+        "chapter": 23
       },
       {
         "type": "free",
@@ -485,7 +551,9 @@
         "answer_es": "David",
         "answer_he": "דוד",
         "source_en": "Shmuel Bet 23:1",
-        "source_he": "שמואל ב כג, א"
+        "source_he": "שמואל ב כג, א",
+        "book": "shmuelb",
+        "chapter": 23
       },
       {
         "type": "free",
@@ -499,7 +567,9 @@
         "answer_es": "El rey Darío",
         "answer_he": "המלך דריוש",
         "source_en": "Daniel 6:19",
-        "source_he": "דניאל ו, יט"
+        "source_he": "דניאל ו, יט",
+        "book": "daniel",
+        "chapter": 6
       },
       {
         "type": "free",
@@ -513,7 +583,9 @@
         "answer_es": "Shlomó",
         "answer_he": "שלמה",
         "source_en": "Melajim Alef 5:29-30",
-        "source_he": "מלכים א ה, כט-ל"
+        "source_he": "מלכים א ה, כט-ל",
+        "book": "melajima",
+        "chapter": 5
       },
       {
         "type": "free",
@@ -527,7 +599,9 @@
         "answer_es": "Moshé",
         "answer_he": "משה",
         "source_en": "Devarim 34:5",
-        "source_he": "דברים לד, ה"
+        "source_he": "דברים לד, ה",
+        "book": "devarim",
+        "chapter": 34
       },
       {
         "type": "free",
@@ -541,7 +615,9 @@
         "answer_es": "Shimshón",
         "answer_he": "שמשון",
         "source_en": "Shoftim 15:8",
-        "source_he": "שופטים טו, ח"
+        "source_he": "שופטים טו, ח",
+        "book": "shoftim",
+        "chapter": 15
       },
       {
         "type": "free",
@@ -555,7 +631,9 @@
         "answer_es": "Boaz",
         "answer_he": "בועז",
         "source_en": "Rut 3:7",
-        "source_he": "רות ג, ז"
+        "source_he": "רות ג, ז",
+        "book": "rut",
+        "chapter": 3
       },
       {
         "type": "free",
@@ -569,7 +647,9 @@
         "answer_es": "Yehoshúa ben Nun",
         "answer_he": "יהושע בן נון",
         "source_en": "Shemot 33:11",
-        "source_he": "שמות לג, יא"
+        "source_he": "שמות לג, יא",
+        "book": "shemot",
+        "chapter": 33
       }
     ],
     "published": true,
