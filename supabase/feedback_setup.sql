@@ -4,7 +4,8 @@
 -- (Run AFTER content_setup.sql, which defines is_admin().)
 --
 -- Anyone can send an answer; only admins can read or delete them
--- (/admin → Feedback). Nothing ties a row to a person.
+-- (/admin → Feedback). Each answer carries the name the sender typed (not checked, not linked to
+-- their account).
 --
 -- Safe to re-run.
 -- ============================================================
@@ -24,6 +25,12 @@ create table if not exists public.feedback (
 alter table public.feedback drop constraint if exists feedback_comment_required;
 alter table public.feedback add constraint feedback_comment_required
   check (char_length(btrim(coalesce(comment, ''))) >= 3) not valid;
+
+-- The sender's name is required too (added after the first version).
+alter table public.feedback add column if not exists name text;
+alter table public.feedback drop constraint if exists feedback_name_required;
+alter table public.feedback add constraint feedback_name_required
+  check (char_length(btrim(coalesce(name, ''))) between 2 and 80) not valid;
 
 create index if not exists feedback_created_idx on public.feedback (created_at desc);
 

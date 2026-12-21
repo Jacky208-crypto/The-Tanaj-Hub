@@ -22,7 +22,7 @@ export default function FeedbackAdmin() {
         {rows.map((r) => (
           <li key={r.id} className={styles.suggestion}>
             <div className={styles.itemMeta}>
-              {HELPED[r.helped]} · {r.used_for.map((u) => USES[u]).join(', ') || 'no use picked'} · {r.language} · {new Date(r.created_at).toLocaleDateString()}
+              <b dir="auto">{r.name || 'No name'}</b> · {HELPED[r.helped]} · {r.used_for.map((u) => USES[u]).join(', ') || 'no use picked'} · {r.language} · {new Date(r.created_at).toLocaleDateString()}
             </div>
             {r.comment && <p className={styles.suggestionQuestion} dir="auto">{r.comment}</p>}
           </li>

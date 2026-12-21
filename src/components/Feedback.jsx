@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { feedbackEnabled, sendFeedback } from '../lib/feedback';
 import styles from './Feedback.module.css';
@@ -18,6 +19,8 @@ const write = (v) => { try { localStorage.setItem(SEEN_KEY, v); } catch { /* pri
 export default function Feedback() {
   const { pathname } = useLocation();
   const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const [typedName, setTypedName] = useState(null); // null = not edited yet
   const [seen, setSeen] = useState(read);
   const [open, setOpen] = useState(false);
   const [nudge, setNudge] = useState(false);
@@ -27,6 +30,7 @@ export default function Feedback() {
   const [status, setStatus] = useState('idle'); // idle | sending | sent
   const [error, setError] = useState(null);
   const panel = useRef(null);
+  const name = typedName ?? user?.user_metadata?.name ?? '';
 
   const visible = feedbackEnabled && PAGES.includes(pathname);
 
@@ -64,11 +68,12 @@ export default function Feedback() {
   async function onSubmit(e) {
     e.preventDefault();
     if (!helped) return setError(t('feedback.errPick'));
+    if (name.trim().length < 2) return setError(t('feedback.errName'));
     if (comment.trim().length < MIN_COMMENT) return setError(t('feedback.errComment'));
     setError(null);
     setStatus('sending');
     try {
-      await sendFeedback({ helped, usedFor, comment, language });
+      await sendFeedback({ name, helped, usedFor, comment, language });
       setStatus('sent');
     } catch {
       setStatus('idle');
@@ -96,6 +101,11 @@ export default function Feedback() {
             <p className={styles.thanks} role="status">{t('feedback.thanks')}</p>
           ) : (
             <form onSubmit={onSubmit} className={styles.form} noValidate>
+              <label className={styles.label}>
+                {t('feedback.name')}
+                <input className={styles.input} maxLength={80} required autoComplete="name" value={name} onChange={(e) => setTypedName(e.target.value)} />
+              </label>
+
               <div className={styles.chips}>
                 {HELPED.map((h) => (
                   <button key={h} type="button" className={`${styles.chip} ${helped === h ? styles.on : ''}`} aria-pressed={helped === h} onClick={() => setHelped(h)}>
@@ -117,7 +127,7 @@ export default function Feedback() {
                 {t('feedback.how')}
                 <textarea className={styles.input} rows={3} maxLength={1000} required value={comment} placeholder={t('feedback.howPh')} onChange={(e) => setComment(e.target.value)} />
               </label>
-              <p className={styles.anon}>{t('feedback.anon')}</p>
+              <p className={styles.note}>{t('feedback.whoSees')}</p>
 
               {error && <div className={styles.error} role="alert">{error}</div>}
               <button type="submit" className={styles.send} disabled={status === 'sending'}>

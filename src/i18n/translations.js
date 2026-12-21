@@ -112,7 +112,9 @@ export const translations = {
       other: 'Something else',
       how: 'How did you do? Tell us about it',
       howPh: 'Your score, what helped, what was missing…',
-      anon: 'Anonymous. Please don’t include your name or contact details.',
+      name: 'Your name',
+      errName: 'Please write your name.',
+      whoSees: 'Your name and answers are only seen by the site’s admin.',
       send: 'Send',
       sending: 'Sending…',
       thanks: 'Thank you! Your feedback was sent.',
@@ -782,7 +784,7 @@ export const translations = {
     },
     privacy: {
       title: 'Privacy & Terms',
-      updated: 'Last updated: December 16, 2026',
+      updated: 'Last updated: December 21, 2026',
       intro: 'The Tanaj Hub is a free learning site. It collects as little as it can, and this page explains what that is.',
       sections: [
         {
@@ -808,7 +810,7 @@ export const translations = {
         },
         {
           heading: 'Feedback',
-          body: 'If you send feedback about the site, we store your answers, your text, the language and the date. It is not linked to your account, so don’t include your name or contact details. To have it removed, email us.',
+          body: 'If you send feedback about the site, we store the name you type, your answers, your text, the language and the date. Only the site’s admin can read it. To have it removed, email us.',
         },
         {
           heading: 'When something breaks',
@@ -962,7 +964,9 @@ export const translations = {
       other: 'Otra cosa',
       how: '¿Cómo te fue? Cuéntanos',
       howPh: 'Tu puntaje, qué te ayudó, qué faltó…',
-      anon: 'Es anónimo. No incluyas tu nombre ni datos de contacto.',
+      name: 'Tu nombre',
+      errName: 'Escribe tu nombre.',
+      whoSees: 'Solo el administrador del sitio ve tu nombre y tus respuestas.',
       send: 'Enviar',
       sending: 'Enviando…',
       thanks: '¡Gracias! Tu opinión fue enviada.',
@@ -1659,7 +1663,7 @@ export const translations = {
         },
         {
           heading: 'Opiniones',
-          body: 'Si envías tu opinión sobre el sitio, guardamos tus respuestas, tu texto, el idioma y la fecha. No se vincula con tu cuenta, así que no incluyas tu nombre ni datos de contacto. Para eliminarla, escríbenos.',
+          body: 'Si envías tu opinión sobre el sitio, guardamos el nombre que escribes, tus respuestas, tu texto, el idioma y la fecha. Solo el administrador del sitio puede leerlo. Para eliminarlo, escríbenos.',
         },
         {
           heading: 'Cuando algo falla',
@@ -1813,7 +1817,9 @@ export const translations = {
       other: 'משהו אחר',
       how: 'איך הלך? ספרו לנו',
       howPh: 'הציון, מה עזר, מה היה חסר…',
-      anon: 'אנונימי. נא לא לכלול שם או פרטי קשר.',
+      name: 'השם שלך',
+      errName: 'נא לכתוב את שמך.',
+      whoSees: 'רק מנהל האתר רואה את שמך ואת תשובותיך.',
       send: 'שליחה',
       sending: 'שולח…',
       thanks: 'תודה! המשוב נשלח.',
@@ -2510,7 +2516,7 @@ export const translations = {
         },
         {
           heading: 'משוב',
-          body: 'אם שולחים משוב על האתר, אנו שומרים את התשובות, הטקסט, השפה והתאריך. המשוב לא מקושר לחשבון, לכן אין לכלול שם או פרטי קשר. להסרה, כתבו לנו.',
+          body: 'אם שולחים משוב על האתר, אנו שומרים את השם שנכתב, התשובות, הטקסט, השפה והתאריך. רק מנהל האתר יכול לקרוא אותו. להסרה, כתבו לנו.',
         },
         {
           heading: 'כשמשהו מתקלקל',
