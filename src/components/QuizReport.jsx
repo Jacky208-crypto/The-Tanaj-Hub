@@ -20,6 +20,61 @@ function seferLabel(item, quizzes, language) {
   return quiz ? pick(quiz, 'label', language) : item.quiz_key || '—';
 }
 
+// The score, a line of feedback and the per-sefer breakdown. Shared by the
+// quiz report and the full-length tests.
+//   rows  [{ key, label, points, count }]
+export function ReportAnalysis({ rows, score, total, heading }) {
+  const { t } = useLanguage();
+  const pct = total ? score / total : 0;
+
+  // The row with the lowest share of points, if anything was missed there.
+  const weakest = [...rows]
+    .filter((r) => r.points < r.count)
+    .sort((a, b) => a.points / a.count - b.points / b.count)[0];
+
+  const message =
+    pct >= 0.9 ? t('quizReport.feedbackGreat')
+      : pct >= 0.7 ? t('quizReport.feedbackGood')
+      : pct >= 0.5 ? t('quizReport.feedbackOk')
+      : t('quizReport.feedbackLow');
+
+  return (
+    <>
+      <p className={styles.bigScore}>
+        {formatScore(score)} / {total}
+        <span className={styles.pct}> ({Math.round(pct * 100)}%)</span>
+      </p>
+
+      <div className={styles.feedback}>
+        <p>{message}</p>
+        {weakest && rows.length > 1 && (
+          <p>{t('quizReport.reviewSefer', { sefer: weakest.label })}</p>
+        )}
+      </div>
+
+      {rows.length > 0 && (
+        <>
+          <h3 className={styles.sectionTitle}>{heading || t('quizReport.bySefer')}</h3>
+          <div className={styles.seferList}>
+            {rows.map((r) => {
+              const share = r.count ? r.points / r.count : 0;
+              return (
+                <div key={r.key} className={styles.seferRow}>
+                  <span className={styles.seferName}>{r.label}</span>
+                  <span className={styles.bar} aria-hidden="true">
+                    <span className={styles.barFill} style={{ width: `${Math.round(share * 100)}%` }} />
+                  </span>
+                  <strong>{formatScore(r.points)}/{r.count}</strong>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
 // details: [{ quiz_key, book, chapter, mode, question, answer, correct, result, lang }]
 export default function QuizReport({ details, score, total, onClose, closeLabel }) {
   const { t, language } = useLanguage();
@@ -32,68 +87,26 @@ export default function QuizReport({ details, score, total, onClose, closeLabel 
   }, []);
 
   const items = details || [];
-  const pct = total ? score / total : 0;
 
   // Points per sefer, in the order they first appear.
-  const bySefer = [];
+  const rows = [];
   for (const item of items) {
     const key = item.book || item.quiz_key || '?';
-    let row = bySefer.find((r) => r.key === key);
+    let row = rows.find((r) => r.key === key);
     if (!row) {
-      row = { key, item, points: 0, count: 0 };
-      bySefer.push(row);
+      row = { key, label: seferLabel(item, quizzes, language), points: 0, count: 0 };
+      rows.push(row);
     }
     row.points += RESULT_POINTS[item.result] ?? 0;
     row.count += 1;
   }
-
-  // The sefer with the lowest share of points, if anything was missed there.
-  const weakest = [...bySefer]
-    .filter((r) => r.points < r.count)
-    .sort((a, b) => a.points / a.count - b.points / b.count)[0];
-
-  const message =
-    pct >= 0.9 ? t('quizReport.feedbackGreat')
-      : pct >= 0.7 ? t('quizReport.feedbackGood')
-      : pct >= 0.5 ? t('quizReport.feedbackOk')
-      : t('quizReport.feedbackLow');
 
   const rtl = language === 'hebrew';
 
   return (
     <div className={styles.report} dir={rtl ? 'rtl' : 'ltr'}>
       <h2 className={styles.title}>{t('quizReport.title')}</h2>
-      <p className={styles.bigScore}>
-        {formatScore(score)} / {total}
-        <span className={styles.pct}> ({Math.round(pct * 100)}%)</span>
-      </p>
-
-      <div className={styles.feedback}>
-        <p>{message}</p>
-        {weakest && bySefer.length > 1 && (
-          <p>{t('quizReport.reviewSefer', { sefer: seferLabel(weakest.item, quizzes, language) })}</p>
-        )}
-      </div>
-
-      {bySefer.length > 0 && (
-        <>
-          <h3 className={styles.sectionTitle}>{t('quizReport.bySefer')}</h3>
-          <div className={styles.seferList}>
-            {bySefer.map((r) => {
-              const share = r.count ? r.points / r.count : 0;
-              return (
-                <div key={r.key} className={styles.seferRow}>
-                  <span className={styles.seferName}>{seferLabel(r.item, quizzes, language)}</span>
-                  <span className={styles.bar} aria-hidden="true">
-                    <span className={styles.barFill} style={{ width: `${Math.round(share * 100)}%` }} />
-                  </span>
-                  <strong>{formatScore(r.points)}/{r.count}</strong>
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
+      <ReportAnalysis rows={rows} score={score} total={total} />
 
       <h3 className={styles.sectionTitle}>{t('quizReport.questions')}</h3>
       <ol className={styles.list}>

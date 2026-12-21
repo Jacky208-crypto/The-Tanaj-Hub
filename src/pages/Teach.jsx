@@ -7,7 +7,7 @@ import {
   addClassPost, deleteClassPost, addClassQuestion, deleteClassQuestion,
   updateClass, listClassTeachers, addCoTeacher, removeCoTeacher,
 } from '../lib/supabaseClient';
-import { getPlaces, getQuizzes, pick } from '../lib/content';
+import { getPlaces, getPracticeTests, getQuizzes, pick } from '../lib/content';
 import { formatDue } from '../lib/dates';
 import { assignmentSummary, assignmentTitle, isQuizKind } from '../lib/assignments';
 import { QUIZ_BOOKS, QUIZ_CHAPTERS, allBooks, bookLabel, getBookById, parseChapters } from '../data/books';
@@ -568,6 +568,55 @@ function ClassTeachers({ cls, isCreator, onChange }) {
   );
 }
 
+// Full-length practice papers for teachers: take one on the site, or print it
+// (answer key on its own page).
+function FullTests() {
+  const navigate = useNavigate();
+  const { language, t } = useLanguage();
+  const [tests, setTests] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getPracticeTests().then((rows) => { if (active) setTests(rows || []); }).catch(() => { if (active) setTests([]); });
+    return () => { active = false; };
+  }, []);
+
+  return (
+    <div className={styles.card}>
+      <div className={styles.cardHead}>
+        <span className={styles.cardTitle}>{t('tests.teacherTitle')}</span>
+      </div>
+      <p className={styles.hint}>{t('tests.teacherHint')}</p>
+      {tests?.length > 0 && (
+        <ul className={styles.list}>
+          {tests.map((test) => (
+            <li key={test.slug} className={styles.item}>
+              <div className={styles.itemMain}>
+                <div className={styles.clamp}>{pick(test, 'title', language)}</div>
+                <div className={styles.meta}>
+                  {t('tests.questions', { n: test.questions.length })}
+                  {test.minutes ? ` · ${t('tests.minutes', { n: test.minutes })}` : ` · ${t('tests.untimed')}`}
+                </div>
+              </div>
+              <div className={styles.rowActions}>
+                <button className={styles.textBtn} onClick={() => navigate(`/tests/${test.slug}?langs=${language}`)}>
+                  {t('tests.start')}
+                </button>
+                <button className={styles.textBtn} onClick={() => navigate(`/tests/${test.slug}/print?langs=${language}`)}>
+                  {t('tests.print')}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className={styles.buttonRow}>
+        <button className={styles.secondary} onClick={() => navigate('/tests')}>{t('tests.teacherExam')}</button>
+      </div>
+    </div>
+  );
+}
+
 function ClassCard({ cls, quizzes, onChange }) {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -803,6 +852,7 @@ export default function Teach() {
               {error && <div className={styles.error} style={{ marginTop: 10 }}>{error}</div>}
               {classes?.length === 0 && <p className={styles.hint}>{t('classes.noClasses')}</p>}
             </div>
+            <FullTests />
             {classes?.map((cls) => (
               <ClassCard key={cls.id} cls={cls} quizzes={quizzes} onChange={load} />
             ))}

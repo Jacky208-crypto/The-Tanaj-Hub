@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { bookLabel } from '../data/books';
+import { ReportAnalysis } from './QuizReport';
 import { MARKS, answerTexts, dirOf, field, formatTime, optionsOf, variants } from '../lib/tests';
 import styles from './TestPlayer.module.css';
 
@@ -23,7 +25,7 @@ const save = (key, value) => {
 //   storageKey     where progress is kept in localStorage
 //   onExit         back to wherever the test was started
 export default function TestPlayer({ title, items, minutes, languages, storageKey, onExit, onRestart }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const saved = useMemo(() => load(storageKey), [storageKey]);
   const [index, setIndex] = useState(saved?.index ?? 0);
   const [answers, setAnswers] = useState(saved?.answers ?? {}); // item index → option index | typed text
@@ -166,9 +168,31 @@ export default function TestPlayer({ title, items, minutes, languages, storageKe
       const r = result(i);
       counts[r === 'missed' ? 'wrong' : r] += 1;
     });
+    // Points per sefer (exam simulator) or per section (ready-made papers).
+    const rows = [];
+    items.forEach((item, i) => {
+      const section = field(item, 'section', languages[0]);
+      const key = item.book || section;
+      if (!key) return;
+      let row = rows.find((r) => r.key === key);
+      if (!row) {
+        row = { key, label: item.book ? bookLabel(item.book, language) : section, points: 0, count: 0 };
+        rows.push(row);
+      }
+      row.points += points(i);
+      row.count += 1;
+    });
+    const hasBooks = items.some((item) => item.book);
     return (
       <div className={styles.wrap}>
         <h1 className={styles.title}>{title}</h1>
+        <h2 className={styles.reportTitle}>{t('tests.reportTitle')}</h2>
+        <ReportAnalysis
+          rows={rows}
+          score={score}
+          total={items.length}
+          heading={hasBooks ? undefined : t('tests.bySection')}
+        />
         <div className={styles.scoreCard}>
           <div className={styles.scoreBig}>{Number.isInteger(score) ? score : score.toFixed(1)} / {items.length}</div>
           <div className={styles.scorePct}>{pct}%</div>
