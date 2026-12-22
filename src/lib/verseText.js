@@ -4,45 +4,50 @@ import { applySpanishFixes, cleanSpanishNames, unwrapSpanishBrackets } from './s
 // Fetching and cleaning Sefaria verse text, shared by the chapter reader and
 // the "insert a pasuk" picker in My Notes.
 
+// Sefaria's JPS English is HTML: translator footnotes sit inline as
+// <sup class="footnote-marker">a</sup><i class="footnote">Meaning of Heb. uncertain.</i>,
+// the divine name is small caps (L<small>ORD</small>), and poetry lines are
+// split with <br>. Footnotes have to go while they are still tagged: once the
+// tags are stripped their text is indistinguishable from the verse.
+function stripSefariaHtml(text) {
+  return String(text)
+    .replace(/<sup class="footnote-marker">[\s\S]*?<\/sup>/g, '')
+    .replace(/<i class="footnote">[\s\S]*?<\/i>/g, '')
+    .replace(/<sup class="endFootnote">[\s\S]*?<\/sup>/g, '')
+    // Small caps: L<small>ORD</small> → Lord, G<small>OD</small> → God.
+    .replace(/([A-Z])<small>([A-Z]+)<\/small>/g, (_, first, rest) => first + rest.toLowerCase())
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&[#a-z0-9]+;/gi, ' ');
+}
+
 export function cleanVerse(text, lang) {
   if (!text) return '';
 
-  let cleaned = text
-    .replace(/<[^>]+>/g, '')
-    .replace(/&[#a-z0-9]+;/gi, ' ')
-    .replace(/\{[^\}]+\}/g, '')
+  let cleaned = stripSefariaHtml(text)
+    // Ezekiel 24 carries the verse numbers of a reordered text, e.g. "{24}".
+    .replace(/\{[^}]+\}/g, '')
     .replace(/^\d+\./, '');
 
   if (lang === 'english') {
-    cleaned = cleaned
-      .replace(/\bv\.\s*\d+[\d\s;:,cf\.-]*/gi, '')
-      .replace(/\b(cf|see|cp)\.\s*[\d\s;:,v\.-]*/gi, '')
-      .replace(/[a-z]\b(?=\s*(Cf|See|cf|see))/g, '')
-      .replace(/[a-zA-Z](?=Cf\.|See\s)/g, '')
-      .replace(/\b(Cf|cf|See|see|Cp|cp)\.\s*[\w\s\d;:,v\.\-ff]*/g, '')
-      .replace(/\b[a-z]\s+(Num|Lev|Gen|Deut|Exod|Josh|Judg|Sam|Kgs|Isa|Jer|Ezek|Hos|Amos|Ps|Prov|Job|Dan|Ezra|Neh|Chr)\.\s*[\d:.ff\s,]*/g, '')
-      .replace(/\bGreek(\s+and\s+\w+)?\s+(read|reads)[^.]*\./gi, '')
-      .replace(/\bSyriac\s+(read|reads)[^.]*\./gi, '')
-      .replace(/\bHebrew\s+(read|reads)[^.]*\./gi, '')
-      .replace(/\bLXX[^.]*\./gi, '')
-      .replace(/\bsome\s+(mss?|manuscripts?)[^.]*\./gi, '')
-      .replace(/\blit\.\s*[^,;.]*/gi, '')
-      .replace(/\bsee\s+[\d:-]+/gi, '')
-      .replace(/\b[Ee]gyptian for[^.]*\./g, '');
+    // JPS brackets words the translator supplied ("[Abraham] planted a
+    // tamarisk"), and its parentheses are part of the verse: keep both texts,
+    // drop only the bracket marks.
+    cleaned = cleaned.replace(/\[([^\]]*)\]/g, '$1');
   }
   if (lang === 'spanish') {
-    cleaned = cleanSpanishNames(unwrapSpanishBrackets(cleaned));
-  }
-  // Hebrew: keep ketiv (written) / qere (read) pairs exactly as Sefaria shows
-  // them, e.g. "(מלך) [הַמֶּֽלֶךְ]" — stripping them drops words from the pasuk.
-  if (lang !== 'hebrew') {
-    cleaned = cleaned
+    cleaned = cleanSpanishNames(unwrapSpanishBrackets(cleaned))
       .replace(/\([^)]*\)/g, '')
       .replace(/\[[^\]]*\]/g, '');
   }
+  // Hebrew: keep ketiv (written) / qere (read) pairs exactly as Sefaria shows
+  // them, e.g. "(מלך) [הַמֶּֽלֶךְ]" — stripping them drops words from the pasuk.
   return cleaned
     .replace(/\s+/g, ' ')
-    .replace(/\s+([,.;:])/g, '$1')
+    .replace(/\s+([,.;:!?’”])/g, '$1')
+    .replace(/([“‘])\s+/g, '$1')
     .trim();
 }
 
@@ -72,7 +77,7 @@ async function loadSpanish(sefariaBookName, chapterNum) {
 
 // Hebrew + JPS English for a whole chapter.
 export function fetchChapterText(sefariaBookName, chapterNum) {
-  return cached(`text:he-en:${sefariaBookName}.${chapterNum}`, () => loadChapterText(sefariaBookName, chapterNum), { maxAge: TEXT_MAX_AGE });
+  return cached(`text:he-en:v2:${sefariaBookName}.${chapterNum}`, () => loadChapterText(sefariaBookName, chapterNum), { maxAge: TEXT_MAX_AGE });
 }
 
 async function loadChapterText(sefariaBookName, chapterNum) {
@@ -98,7 +103,7 @@ export async function fetchChapterVerses(sefariaBookName, chapterNum, lang) {
 // language being read: Hebrew and English arrive in one request, Spanish is a
 // second one, fetched only when Spanish is the language in use.
 export function prefetchChapter(sefariaBookName, chapterNum, lang) {
-  prefetch(`text:he-en:${sefariaBookName}.${chapterNum}`, () => loadChapterText(sefariaBookName, chapterNum), { maxAge: TEXT_MAX_AGE });
+  prefetch(`text:he-en:v2:${sefariaBookName}.${chapterNum}`, () => loadChapterText(sefariaBookName, chapterNum), { maxAge: TEXT_MAX_AGE });
   if (lang === 'spanish') {
     prefetch(`text:es:${sefariaBookName}.${chapterNum}`, () => loadSpanish(sefariaBookName, chapterNum), { maxAge: TEXT_MAX_AGE });
   }

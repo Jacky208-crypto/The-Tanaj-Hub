@@ -522,12 +522,8 @@ alter table public.assignments add column if not exists kind text not null defau
 alter table public.assignments add column if not exists prompt text;
 alter table public.assignments alter column quiz_key drop not null;
 
-alter table public.assignments drop constraint if exists assignments_kind_check;
-alter table public.assignments add constraint assignments_kind_check check (
-  (kind = 'quiz' and quiz_key is not null)
-  or (kind = 'reading' and book is not null)
-  or (kind = 'discussion' and length(btrim(coalesce(prompt, ''))) between 1 and 1000)
-);
+-- Which fields each kind needs: assignments_kind_check, set once in section 20
+-- (an older, narrower version here would reject rows of newer kinds on a re-run).
 
 -- One row per student per reading/discussion assignment: "done", plus the
 -- written answer for discussions. The student and their teacher can read it.
@@ -646,15 +642,8 @@ create policy "Teachers delete class questions" on public.class_questions for de
 -- (an assignment_responses row, like a reading). prompt = optional instructions.
 alter table public.assignments add column if not exists place_ids text[];
 
-alter table public.assignments drop constraint if exists assignments_kind_check;
-alter table public.assignments add constraint assignments_kind_check check (
-  (kind = 'quiz' and quiz_key is not null)
-  or kind = 'custom'
-  or (kind = 'reading' and book is not null)
-  or (kind = 'discussion' and length(btrim(coalesce(prompt, ''))) between 1 and 1000)
-  or (kind = 'map' and cardinality(place_ids) between 1 and 20
-      and (prompt is null or length(prompt) <= 1000))
-);
+-- Which fields each kind needs: assignments_kind_check, set once in section 20
+-- (an older, narrower version here would reject rows of newer kinds on a re-run).
 
 -- ============================================================
 -- 15. CO-TEACHERS
@@ -1436,16 +1425,8 @@ grant execute on function public.admin_clear_errors() to authenticated;
 alter table public.assignments add column if not exists test_slug text
   references public.practice_tests (slug) on update cascade on delete cascade;
 
-alter table public.assignments drop constraint if exists assignments_kind_check;
-alter table public.assignments add constraint assignments_kind_check check (
-  (kind = 'quiz' and quiz_key is not null)
-  or kind = 'custom'
-  or (kind = 'reading' and book is not null)
-  or (kind = 'discussion' and length(btrim(coalesce(prompt, ''))) between 1 and 1000)
-  or (kind = 'map' and cardinality(place_ids) between 1 and 20
-      and (prompt is null or length(prompt) <= 1000))
-  or (kind = 'test' and test_slug is not null)
-);
+-- Which fields each kind needs: assignments_kind_check, set once in section 20
+-- (an older, narrower version here would reject rows of newer kinds on a re-run).
 
 -- ============================================================
 -- 20. TEACHER LIBRARY  (custom quizzes and tests, reusable)

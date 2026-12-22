@@ -12,7 +12,8 @@
 
 import { allBooks } from '../data/books';
 import { cached, DAY } from './cache';
-import { applySpanishFixes, cleanSpanishNames, unwrapSpanishBrackets } from './spanishText';
+import { applySpanishFixes } from './spanishText';
+import { cleanVerse } from './verseText';
 
 // The exact JPS English edition the reader requests.
 const JPS_VERSION = 'Tanakh: The Holy Scriptures, published by JPS';
@@ -24,43 +25,6 @@ export const TRANSLATION_LABELS = {
   english: 'English',
   spanish: 'Español',
 };
-
-// ---- Text cleaning (mirrors the reader's cleanVerse) ----------------------
-
-function cleanVerse(text, lang) {
-  if (!text) return '';
-  let cleaned = String(text)
-    .replace(/<[^>]+>/g, '')
-    .replace(/&[#a-z0-9]+;/gi, ' ')
-    .replace(/\{[^}]+\}/g, '')
-    .replace(/^\d+\./, '');
-
-  if (lang === 'english') {
-    cleaned = cleaned
-      .replace(/\bv\.\s*\d+[\d\s;:,cf.-]*/gi, '')
-      .replace(/\b(cf|see|cp)\.\s*[\d\s;:,v.-]*/gi, '')
-      .replace(/\bGreek(\s+and\s+\w+)?\s+(read|reads)[^.]*\./gi, '')
-      .replace(/\bSyriac\s+(read|reads)[^.]*\./gi, '')
-      .replace(/\bHebrew\s+(read|reads)[^.]*\./gi, '')
-      .replace(/\bLXX[^.]*\./gi, '')
-      .replace(/\bsome\s+(mss?|manuscripts?)[^.]*\./gi, '')
-      .replace(/\blit\.\s*[^,;.]*/gi, '');
-  }
-  if (lang === 'spanish') {
-    cleaned = cleanSpanishNames(unwrapSpanishBrackets(cleaned));
-  }
-  // Hebrew: keep ketiv (written) / qere (read) pairs exactly as Sefaria shows
-  // them, e.g. "(מלך) [הַמֶּֽלֶךְ]" — stripping them drops words from the pasuk.
-  if (lang !== 'hebrew') {
-    cleaned = cleaned
-      .replace(/\([^)]*\)/g, '')
-      .replace(/\[[^\]]*\]/g, '');
-  }
-  return cleaned
-    .replace(/\s+/g, ' ')
-    .replace(/\s+([,.;:])/g, '$1')
-    .trim();
-}
 
 // Normalise for matching/highlighting: lowercase, and for Hebrew drop vowel
 // points + cantillation marks (U+0591–U+05C7, which also covers the maqaf).
@@ -176,7 +140,7 @@ async function downloadBook(book, signal) {
 // A book's whole text is kept on this device for a month, so searching again
 // (even after closing the tab) doesn't re-download the Tanakh.
 async function fetchBook(book, signal) {
-  bookCache[book.id] = await cached(`search-book:${book.id}`, () => downloadBook(book, signal), { maxAge: 30 * DAY });
+  bookCache[book.id] = await cached(`search-book:v2:${book.id}`, () => downloadBook(book, signal), { maxAge: 30 * DAY });
 }
 
 // Fetch every uncached book, a few at a time. onProgress(loaded, total).
