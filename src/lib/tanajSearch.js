@@ -26,13 +26,27 @@ export const TRANSLATION_LABELS = {
   spanish: 'Español',
 };
 
+// In Hebrew the maqaf (U+05BE) joins words that are still separate words
+// (את־האנשים), and users type it as a plain hyphen or dash. All of these count
+// as a word break, so "את האנשים", "את-האנשים" and the verse's "אֶת־הָאֲנָשִׁים"
+// all match each other.
+const HEBREW_JOINER = /[\u05BE\u002D\u2010-\u2015]/;
+function isHebrewJoiner(code) {
+  return code === 0x05be || code === 0x2d || (code >= 0x2010 && code <= 0x2015);
+}
+
 // Normalise for matching/highlighting: lowercase, and for Hebrew drop vowel
-// points + cantillation marks (U+0591–U+05C7, which also covers the maqaf).
+// points + cantillation marks (U+0591–U+05C7), turn the maqaf/hyphen into a
+// space, and collapse runs of whitespace.
 export function normalizeForMatch(text, lang) {
   if (!text) return '';
   let out = String(text).toLowerCase();
   if (lang === 'hebrew') {
-    out = out.replace(/[֑-ׇ]/g, '');
+    out = out
+      .replace(new RegExp(HEBREW_JOINER.source, 'g'), ' ')
+      .replace(/[\u0591-\u05C7]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
   return out;
 }
@@ -50,9 +64,19 @@ function normalizeWithMap(src, lang) {
   const map = [];
   for (let i = 0; i < src.length; i++) {
     const code = src.charCodeAt(i);
-    // Hebrew vowel points, cantillation and the maqaf carry no letter, and the
-    // matcher ignores them — so does the map.
-    if (hebrew && code >= 0x0591 && code <= 0x05c7) continue;
+    if (hebrew) {
+      // The maqaf / a hyphen is a word break: it becomes a space (collapsed
+      // with any neighbouring whitespace), mirroring normalizeForMatch.
+      if (isHebrewJoiner(code) || /\s/.test(src[i])) {
+        if (norm.length > 0 && norm[norm.length - 1] === ' ') continue;
+        norm += ' ';
+        map.push(i);
+        continue;
+      }
+      // Vowel points and cantillation carry no letter, and the matcher
+      // ignores them — so does the map.
+      if (code >= 0x0591 && code <= 0x05c7) continue;
+    }
     const low = src[i].toLowerCase();
     for (const c of low) {
       norm += c;
