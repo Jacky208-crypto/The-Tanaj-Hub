@@ -83,6 +83,7 @@ export default function App() {
             <Route path="/tests" element={<Tests />} />
             <Route path="/tests/custom/:setId" element={<TestRun />} />
             <Route path="/tests/custom/:setId/print" element={<TestPrint />} />
+            <Route path="/tests/exam/print" element={<QuizPrint exam />} />
             <Route path="/tests/:slug" element={<TestRun />} />
             <Route path="/tests/:slug/print" element={<TestPrint />} />
             <Route path="/summaries" element={<Summaries />} />

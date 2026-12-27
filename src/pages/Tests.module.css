@@ -21,7 +21,7 @@
 .builder { background: var(--bg-card); border-radius: 10px; box-shadow: 0 4px 10px var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
 .primary { background: var(--accent); color: var(--accent-text); border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; padding: 9px 20px; }
 .secondary { background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary); cursor: pointer; font-size: 13px; padding: 8px 14px; }
-.builder .primary { margin-top: 10px; }
+.builder .cardActions { margin-top: 10px; }
 
 .sliderRow { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 520px; margin: 8px 0; }
 .sliderRow .rowLabel { flex: 0 0 130px; }

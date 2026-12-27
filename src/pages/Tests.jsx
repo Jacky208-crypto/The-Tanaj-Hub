@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { getPracticeTests, getQuizzes, pick } from '../lib/content';
 import { LANGUAGES } from '../lib/tests';
+import { QUESTION_TYPES } from '../data/questionTypes';
 import { usePageTitle } from '../lib/pageTitle';
 import { useChapterFilter } from '../components/ChapterFilter';
 import ContentStatus from '../components/ContentStatus';
@@ -26,6 +27,7 @@ export default function Tests() {
   const [reload, setReload] = useState(0);
   const [langs, setLangs] = useState([language]);
   const [books, setBooks] = useState([]);
+  const [types, setTypes] = useState([]); // question type ids (none = all)
   const [count, setCount] = useState(35);
   const [minutes, setMinutes] = useState(60);
   const [untimed, setUntimed] = useState(false);
@@ -47,14 +49,15 @@ export default function Tests() {
   };
   const langParam = `langs=${langs.join(',')}`;
 
-  const startExam = () => {
+  const startExam = (print = false) => {
     let picked;
     try { picked = filter.build(); } catch { return; } // the message shows under the perakim boxes
     const q = new URLSearchParams({ count: String(count), minutes: String(untimed ? 0 : minutes), langs: langs.join(','), format });
     if (books.length) q.set('quizzes', books.join(','));
     if (Object.keys(picked.chapters).length) q.set('chapters', JSON.stringify(picked.chapters));
     if (Object.keys(picked.books).length) q.set('books', JSON.stringify(picked.books));
-    navigate(`/tests/exam?${q}`);
+    if (types.length) q.set('types', types.join(','));
+    navigate(`/tests/exam${print ? '/print' : ''}?${q}`);
   };
 
   const chip = (on, onClick, label, key) => (
@@ -104,6 +107,11 @@ export default function Tests() {
             {quizzes.map((q) => chip(books.includes(q.key), () => toggle(books, setBooks, q.key), pick(q, 'label', language), q.key))}
           </div>
           {filter.node}
+          <p className={styles.rowLabel}>{t('quiz.typesTitle')}</p>
+          <p className={styles.note}>{t('quiz.typesHint')}</p>
+          <div className={styles.chips} role="group" aria-label={t('quiz.typesTitle')}>
+            {QUESTION_TYPES.map((qt) => chip(types.includes(qt.id), () => toggle(types, setTypes, qt.id), pick(qt, 'label', language), qt.id))}
+          </div>
           <div className={styles.row} role="group" aria-label={t('quiz.printFormat')}>
             <span className={styles.rowLabel}>{t('quiz.printFormat')}</span>
             {chip(format === 'mc', () => setFormat('mc'), t('quiz.formatMultipleChoice'), 'mc')}
@@ -122,7 +130,10 @@ export default function Tests() {
           <div className={styles.row}>
             {chip(untimed, () => setUntimed((u) => !u), t('tests.untimed'), 'untimed')}
           </div>
-          <button className={styles.primary} onClick={startExam}>{t('tests.startExam')}</button>
+          <div className={styles.cardActions}>
+            <button className={styles.primary} onClick={() => startExam()}>{t('tests.startExam')}</button>
+            <button className={styles.secondary} onClick={() => startExam(true)}>{t('tests.print')}</button>
+          </div>
         </div>
       </div>
     </div>

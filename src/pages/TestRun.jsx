@@ -5,6 +5,7 @@ import ContentStatus from '../components/ContentStatus';
 import { useLanguage } from '../context/LanguageContext';
 import { getPracticeTests, getQuizzes, getRandomQuestions, pick } from '../lib/content';
 import { LANGUAGES, itemFromQuestion, freeFromQuestion, usableAsFree, withSefer } from '../lib/tests';
+import { QUESTION_TYPE_IDS } from '../data/questionTypes';
 import { getSet, saveQuizAttempt } from '../lib/supabaseClient';
 import { testItemsFor } from '../lib/library';
 import { usePageTitle } from '../lib/pageTitle';
@@ -39,6 +40,7 @@ export default function TestRun() {
   const parseJson = (v) => { try { return v ? JSON.parse(v) : undefined; } catch { return undefined; } };
   const chapters = parseJson(params.get('chapters'));
   const books = parseJson(params.get('books'));
+  const types = (params.get('types') || '').split(',').filter((id) => QUESTION_TYPE_IDS.includes(id));
   const free = params.get('format') === 'free';
   const storageKey = isExam
     ? `test:exam:${params.toString()}`
@@ -87,7 +89,7 @@ export default function TestRun() {
       } else {
         (quizKeys.length ? Promise.resolve(quizKeys) : getQuizzes().then((q) => q.map((x) => x.key)))
           // Free response drops questions that need the options, so draw extra.
-          .then((keys) => getRandomQuestions(keys, free ? Math.ceil(count * 1.5) + 5 : count, chapters, books))
+          .then((keys) => getRandomQuestions(keys, free ? Math.ceil(count * 1.5) + 5 : count, chapters, books, types))
           .then((rows) => {
             const items = free
               ? (rows || []).filter(usableAsFree).slice(0, count).map(freeFromQuestion).map(withSefer)

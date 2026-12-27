@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import Worksheet from '../components/Worksheet';
 import { useLanguage } from '../context/LanguageContext';
 import { getQuizzes, getRandomQuestions, pick } from '../lib/content';
+import { translator } from '../lib/translate';
 import { usePageTitle } from '../lib/pageTitle';
 import styles from '../components/Worksheet.module.css';
 
@@ -22,7 +23,9 @@ const parseJson = (text) => {
 
 // "Print quiz": a printable A4 version of a custom quiz built on /quiz, open
 // to everyone. The quiz settings travel in the URL so a refresh keeps them.
-export default function QuizPrint() {
+// With `exam` it prints an exam simulator paper (/tests/exam/print): longer,
+// no books chosen means all of them, and the time limit is shown on the paper.
+export default function QuizPrint({ exam = false }) {
   const navigate = useNavigate();
   const { language, t } = useLanguage();
   const [params, setParams] = useSearchParams();
@@ -31,8 +34,11 @@ export default function QuizPrint() {
   const [round, setRound] = useState(0); // "New questions"
   const [error, setError] = useState(false);
 
-  const quizKeys = (params.get('quizzes') || '').split(',').filter(Boolean);
-  const count = Math.min(Math.max(Number(params.get('count')) || 10, 1), 50);
+  const pickedKeys = (params.get('quizzes') || '').split(',').filter(Boolean);
+  const quizKeys = exam && !pickedKeys.length ? quizzes.map((q) => q.key) : pickedKeys;
+  const count = Math.min(Math.max(Number(params.get('count')) || (exam ? 35 : 10), 1), exam ? 60 : 50);
+  const spare = exam ? Math.ceil(count / 2) + 5 : SPARE;
+  const minutes = exam ? Number(params.get('minutes')) || 0 : 0;
   const chapters = parseJson(params.get('chapters'));
   const books = parseJson(params.get('books'));
   const types = (params.get('types') || '').split(',').filter(Boolean);
@@ -47,15 +53,17 @@ export default function QuizPrint() {
   const requestKey = JSON.stringify([quizKeys, count, chapters, books, types, round]);
 
   useEffect(() => {
-    getQuizzes().then((q) => setQuizzes(q || [])).catch(() => {});
-  }, []);
+    getQuizzes().then((q) => setQuizzes(q || []))
+      // An exam on every book can't be drawn without the list of quizzes.
+      .catch(() => { if (exam) setError(true); });
+  }, [exam]);
 
   useEffect(() => {
     if (!quizKeys.length) return undefined;
     let active = true;
     setPool(null);
     setError(false);
-    getRandomQuestions(quizKeys, count + SPARE, chapters, books, types)
+    getRandomQuestions(quizKeys, count + spare, chapters, books, types)
       .then((rows) => { if (active) setPool(rows || []); })
       .catch(() => { if (active) setError(true); });
     return () => { active = false; };
@@ -81,16 +89,16 @@ export default function QuizPrint() {
     update({ langs: (on ? langs.filter((l) => l !== id) : [...langs, id]).join(',') });
   };
 
-  const labels = quizKeys.map((k) => quizzes.find((q) => q.key === k)).filter(Boolean)
+  const labels = pickedKeys.map((k) => quizzes.find((q) => q.key === k)).filter(Boolean)
     .map((q) => pick(q, 'label', langs[0]));
-  const title = labels.length ? labels.join(', ') : t('a11y.customQuiz');
+  const title = labels.length ? labels.join(', ') : exam ? translator(langs[0])('tests.examTitle') : t('a11y.customQuiz');
   usePageTitle(t('quiz.printTitle', { name: title }));
 
   return (
     <div className={styles.page} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
       <div className={styles.inner}>
         <div className={`${styles.toolbar} ${styles.noPrint}`}>
-          <button className={styles.back} onClick={() => navigate('/quiz')}>{t('quiz.back')}</button>
+          <button className={styles.back} onClick={() => navigate(exam ? '/tests' : '/quiz')}>{t(exam ? 'tests.backToTests' : 'quiz.back')}</button>
 
           <div className={styles.toolbarRow} role="group" aria-label={t('quiz.printFormat')}>
             <span className={styles.toolbarLabel}>{t('quiz.printFormat')}</span>
@@ -136,12 +144,19 @@ export default function QuizPrint() {
           </div>
         </div>
 
-        {!quizKeys.length && <p className={styles.note}>{t('quiz.printNoQuiz')}</p>}
+        {!exam && !quizKeys.length && <p className={styles.note}>{t('quiz.printNoQuiz')}</p>}
         {error && <div className={styles.error}>{t('classes.errGeneric')}</div>}
-        {quizKeys.length > 0 && !error && !questions && <p className={styles.note}>{t('content.loading')}</p>}
+        {(exam || quizKeys.length > 0) && !error && !questions && <p className={styles.note}>{t('content.loading')}</p>}
         {questions && !questions.length && <p className={styles.note}>{t('quiz.printEmpty')}</p>}
         {questions?.length > 0 && (
-          <Worksheet title={title} questions={questions} languages={langs} format={format} showKey={showKey} />
+          <Worksheet
+            title={title}
+            subtitle={minutes ? translator(langs[0])('tests.minutes', { n: minutes }) : undefined}
+            questions={questions}
+            languages={langs}
+            format={format}
+            showKey={showKey}
+          />
         )}
       </div>
     </div>
