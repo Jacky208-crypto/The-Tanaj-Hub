@@ -729,3 +729,48 @@ a.secondary {
   overflow: hidden;
 }
 .progressFill { display: block; height: 100%; background: var(--accent2); }
+
+/* ---- Teacher tools ---- */
+.kindHead > .buttonRow { flex-shrink: 0; margin-top: 0; }
+@media (max-width: 560px) { .kindHead { flex-wrap: wrap; } }
+.card + .statGrid { margin-top: 16px; }
+.planList { max-height: 320px; overflow-y: auto; margin-top: 8px; }
+.dayOn { background-color: var(--accent2); color: var(--accent2-text); font-weight: bold; }
+.card + .notice { margin-top: 12px; }
+.notice {
+  align-items: center;
+  background-color: var(--success-bg);
+  border-radius: 8px;
+  color: var(--success);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+}
+.later { margin-top: 6px; }
+.later summary { color: var(--text-secondary); cursor: pointer; font-size: 13px; font-weight: bold; padding: 8px 0; }
+.reportPage {
+  background-color: var(--bg-card);
+  border-radius: 12px;
+  box-shadow: 0 4px 10px var(--shadow);
+  margin-bottom: 20px;
+  padding: 28px;
+}
+.reportStats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.reportStat { border: 1px solid var(--border); border-radius: 8px; display: flex; flex: 1 1 120px; flex-direction: column; font-size: 13px; padding: 10px 14px; }
+.reportStat strong { font-size: 22px; }
+.reportLine { font-size: 14px; line-height: 1.6; }
+.reportComment { margin-top: 18px; }
+.table td.wrapCell { white-space: normal; }
+@media print {
+  .screenOnly { display: none; }
+  .reportPage { background: #fff; box-shadow: none; color: #000; padding: 0; }
+  .reportPage + .reportPage { break-before: page; }
+  .reportPage .title { color: #000; }
+  .reportPage .meta, .reportPage .table thead th { color: #333; }
+  .reportPage tr { break-inside: avoid; }
+  .reportComment textarea { background: none; border-color: #999; color: #000; }
+  .reportComment textarea::placeholder { color: transparent; }
+}

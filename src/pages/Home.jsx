@@ -1,14 +1,17 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import HomeLogo from '../components/HomeLogo';
+import ClassStrip from '../components/ClassStrip';
+import { getStudentClasses } from '../lib/supabaseClient';
 import styles from './Home.module.css';
 
 export default function Home() {
   const navigate = useNavigate();
-  const { user, signOut, loading, isAdmin, isTeacher, isAnonymous } = useAuth();
+  const { user, signOut, loading, isAdmin, isTeacher, teacherChecked, isAnonymous } = useAuth();
 
   // A class account has no email or password: logging out loses it for good.
   const handleSignOut = () => {
@@ -16,6 +19,22 @@ export default function Home() {
     signOut();
   };
   const { t } = useLanguage();
+
+  // The classes this account is a student in: { userId, classes }, where null
+  // classes means they couldn't be loaded.
+  const [joined, setJoined] = useState(null);
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return undefined;
+    let active = true;
+    getStudentClasses()
+      .then((list) => list.map((m) => m.classes))
+      .catch(() => null)
+      .then((classes) => { if (active) setJoined({ userId, classes }); });
+    return () => { active = false; };
+  }, [userId]);
+  const mine = userId && joined?.userId === userId ? joined : null;
+  const noClass = teacherChecked && !isTeacher && mine?.classes?.length === 0;
 
   return (
     <div className={styles.page}>
@@ -38,14 +57,11 @@ export default function Home() {
                   {t('home.admin')}
                 </button>
               )}
-              {isTeacher && (
-                <button className={styles.adminBtn} onClick={() => navigate('/teach')}>
-                  {t('classes.navTeach')}
+              {noClass && (
+                <button className={styles.adminBtn} onClick={() => navigate('/join')}>
+                  {t('classes.joinCta')}
                 </button>
               )}
-              <button className={styles.adminBtn} onClick={() => navigate('/my-classes')}>
-                {t('classes.navClasses')}
-              </button>
               <button className={styles.welcome} onClick={() => navigate('/account')} title={t('account.title')}>
                 {t('home.greeting', { name: user.user_metadata?.name || user.email || t('classes.guestName') })}
               </button>
@@ -74,6 +90,8 @@ export default function Home() {
         <h1 className={styles.title}>The Tanaj Study Hub</h1>
         <p className={styles.subtext}>{t('home.subtitle')}</p>
       </header>
+
+      {user && <ClassStrip key={userId} isTeacher={isTeacher} joined={mine} />}
 
       <div className={styles.cards}>
         <div className={styles.featured}>

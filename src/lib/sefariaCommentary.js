@@ -143,6 +143,24 @@ async function loadRef(ref) {
   };
 }
 
+// One commentator on a whole perek, in one request: a passage per pasuk that has
+// a comment, [{ verse, ref, en: [html], he: [html] }].
+export function fetchChapterCommentary(commentator, sefariaBook, chapter) {
+  const ref = `${commentator} on ${sefariaBook} ${chapter}`;
+  return cached(`perek:${ref}`, async () => {
+    const res = await fetch(
+      `https://www.sefaria.org/api/v3/texts/${encodeURIComponent(ref)}?version=english&version=hebrew`
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const segments = (lang, i) => flatten(data.versions?.find((v) => v.language === lang)?.text?.[i]).map(sanitize).filter(Boolean);
+    const count = Math.max(0, ...(data.versions || []).map((v) => v.text?.length || 0));
+    return Array.from({ length: count }, (_, i) => ({
+      verse: i + 1, ref: `${ref}:${i + 1}`, en: segments('en', i), he: segments('he', i),
+    })).filter((p) => p.he.length || p.en.length);
+  }, { maxAge: MAX_AGE });
+}
+
 // Returns an array of passages: [{ ref, heRef, en: [html], he: [html], ... }]
 export async function fetchSourceText(group) {
   const refs = group.refs.slice(0, MAX_REFS_PER_GROUP);

@@ -78,11 +78,12 @@ export function formatTime(seconds) {
   return h ? `${h}:${m}:${sec}` : `${m}:${sec}`;
 }
 
-// Items shaped for the printable Worksheet (a free answer becomes its only
-// "option", so the key can print it).
+// Items shaped for the printable Worksheet. A free answer becomes its only
+// "option", so the key can print it; `free` keeps it off the student's page.
 export function worksheetQuestions(items) {
   return items.map((item, i) => {
-    const q = { id: i, correct_index: item.type === 'free' ? 0 : item.correct_index };
+    const free = item.type === 'free';
+    const q = { id: i, free, correct_index: free ? 0 : item.correct_index };
     for (const l of ['en', 'es', 'he']) {
       if (item[`question_${l}`]) q[`question_${l}`] = item[`question_${l}`];
       if (item.type === 'free') {

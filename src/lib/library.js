@@ -41,7 +41,7 @@ export function sourceError(source) {
 
 // Random bank questions for one rule, as quiz_questions rows (with `book`).
 // Free-response tests drop questions that need their options, so they draw extra.
-async function drawSource(source, { free = false } = {}) {
+export async function drawSource(source, { free = false } = {}) {
   const { quizKey, multi } = bankQuizFor(source.book);
   const book = getBookById(source.book);
   const chapters = source.chapters?.trim() ? parseChapters(source.chapters, book.chapters) : [];
@@ -112,6 +112,21 @@ export function setQuiz(set, a) {
     mode: a?.mode || undefined,
     noRetry: a?.allow_retries === false,
   };
+}
+
+// ---- live games ----
+
+// A live game needs options to tap, so short answers can't be played.
+export const playsLive = (set) => (set.draw === 'fixed' && set.items?.length
+  ? set.items.some((q) => q.type !== 'free')
+  : (set.own_questions || []).some((q) => q.type !== 'free') || (set.format !== 'free' && (set.sources || []).length > 0));
+
+// The multiple-choice questions of a library quiz or test.
+export async function liveQuestionsFor(set) {
+  const items = await testItemsFor(set);
+  return items
+    .filter((q) => q.type !== 'free' && q.options_en?.length > 1)
+    .map((q, i) => ({ ...q, id: q.id ?? `${set.id}-${i}` }));
 }
 
 // ---- writing own questions ----

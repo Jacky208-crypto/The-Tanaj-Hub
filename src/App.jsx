@@ -34,6 +34,11 @@ const Teach = lazy(() => import('./pages/Teach'));
 const TeachClass = lazy(() => import('./pages/TeachClass'));
 const TeachLibrary = lazy(() => import('./pages/TeachLibrary'));
 const TeachSetEditor = lazy(() => import('./pages/TeachSetEditor'));
+const TeachLessons = lazy(() => import('./pages/TeachLessons'));
+const TeachLessonEditor = lazy(() => import('./pages/TeachLessonEditor'));
+const TeachLessonBoard = lazy(() => import('./pages/TeachLessonBoard'));
+const TeachWorksheetMaker = lazy(() => import('./pages/TeachWorksheetMaker'));
+const TeachReport = lazy(() => import('./pages/TeachReport'));
 const Tests = lazy(() => import('./pages/Tests'));
 const TestRun = lazy(() => import('./pages/TestRun'));
 const TestPrint = lazy(() => import('./pages/TestPrint'));
@@ -106,7 +111,13 @@ export default function App() {
             <Route path="/teach" element={<Teach />} />
             <Route path="/teach/library" element={<TeachLibrary />} />
             <Route path="/teach/library/:setId" element={<TeachSetEditor />} />
+            <Route path="/teach/lessons" element={<TeachLessons />} />
+            <Route path="/teach/lessons/:lessonId" element={<TeachLessonEditor />} />
+            <Route path="/teach/lessons/:lessonId/board" element={<TeachLessonBoard />} />
+            <Route path="/teach/lessons/:lessonId/sheet" element={<TeachLessonBoard sheet />} />
+            <Route path="/teach/worksheets" element={<TeachWorksheetMaker />} />
             <Route path="/teach/:classId" element={<TeachClass />} />
+            <Route path="/teach/:classId/report/:studentId" element={<TeachReport />} />
             <Route path="/teach/:classId/print" element={<TeachPrint />} />
             <Route path="/teach/:classId/worksheet/:assignmentId" element={<TeachWorksheet />} />
             <Route path="/teach/:classId/live" element={<TeachLive />} />

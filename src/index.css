@@ -181,6 +181,32 @@
   --focus-ring: #1d4e89;
 }
 
+/* Paper is white whatever the theme: without this, the dark themes print their
+   cream text on it. (After the themes, so it wins over them.) */
+@media print {
+  :root, [data-theme] {
+    --ink: #000;
+    --bg-page: #fff;
+    --bg-card: #fff;
+    --bg-elevated: #fff;
+    --bg-hover: #eee;
+    --text-primary: #000;
+    --text-secondary: #222;
+    --text-muted: #555;
+    --text-faint: #555;
+    --accent2: #000;
+    --accent2-text: #fff;
+    --border: #bbb;
+    --border-field: #777;
+    --border-strong: #333;
+    --shadow: transparent;
+    --success: #1e6b34;
+    --success-bg: #fff;
+    color-scheme: light;
+  }
+  body { transition: none; }
+}
+
 body {
   font-family: Inter, Arial, Helvetica, sans-serif;
   background-color: var(--bg-page);

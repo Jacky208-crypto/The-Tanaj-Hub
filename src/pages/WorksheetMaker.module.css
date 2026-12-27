@@ -1,0 +1,43 @@
+/* The worksheet maker's exercises. The sheet itself (head, key, writing lines)
+   is styled by components/Worksheet.module.css. */
+.version { margin-top: 20px; }
+.exercise { margin-bottom: 26px; }
+.exTitle { font-size: 16px; margin-bottom: 10px; }
+.he { font-family: 'Frank Ruhl Libre', 'Times New Roman', serif; }
+.items { display: grid; gap: 10px; list-style: none; }
+.heLine { font-family: 'Frank Ruhl Libre', 'Times New Roman', serif; font-size: 20px; line-height: 1.7; text-align: right; }
+.heLine sup, .line sup { color: var(--text-muted); font-family: Inter, Arial, sans-serif; font-size: 11px; }
+.line { font-size: 15px; line-height: 1.5; }
+.items > li { break-inside: avoid; }
+.blank { border-bottom: 1.5px solid currentColor; display: inline-block; height: 1em; min-width: 92px; }
+.box {
+  border: 1.5px solid var(--border-field);
+  border-radius: 4px;
+  display: inline-block;
+  height: 24px;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+  width: 30px;
+}
+.bank { background: var(--bg-page); border: 1px solid var(--border); border-radius: 8px; align-items: baseline; display: flex; flex-wrap: wrap; font-size: 14px; gap: 4px 20px; margin-bottom: 12px; padding: 8px 12px; }
+.bank .he { font-size: 19px; }
+.match { display: grid; gap: 28px; grid-template-columns: 1fr 1fr; }
+.questions { display: grid; font-size: 15px; gap: 16px; padding-inline-start: 22px; }
+.questions > li { break-inside: avoid; }
+.options { display: grid; font-size: 14px; gap: 4px 18px; grid-template-columns: 1fr 1fr; list-style: none; margin-top: 6px; }
+.key { font-size: 13px; margin-bottom: 12px; }
+.keyList { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; margin-top: 4px; }
+.wideKey { flex-basis: 100%; }
+
+@media (max-width: 560px) {
+  .match { grid-template-columns: 1fr; }
+  .options { grid-template-columns: 1fr; }
+}
+@media print {
+  .setup { display: none; }
+  .version { margin: 0; }
+  .version + .version { break-before: page; }
+  .sheet { background: #fff; box-shadow: none; color: #000; padding: 0; }
+  .bank { background: none; }
+  .match { grid-template-columns: 1fr 1fr; }
+}

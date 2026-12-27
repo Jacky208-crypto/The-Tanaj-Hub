@@ -5,21 +5,16 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import {
-  addAssignment, addClassPost, deleteClassPost, addClassQuestion, deleteClassQuestion,
+  addAssignments, addClassPost, deleteClassPost, addClassQuestion, deleteClassQuestion,
   listClassTeachers, addCoTeacher, removeCoTeacher,
 } from '../../lib/supabaseClient';
 import { getPlaces, pick } from '../../lib/content';
 import { formatDue } from '../../lib/dates';
+import { endOfDay } from '../../lib/teachPlan';
 import { LANGUAGE_NAMES } from '../../lib/assignments';
 import { QUIZ_BOOKS, QUIZ_CHAPTERS, allBooks, bookLabel, getBookById, parseChapters } from '../../data/books';
+import { teachStrings } from './teachStrings';
 import styles from '../../pages/Classes.module.css';
-
-// A due date picked as YYYY-MM-DD means "by the end of that day" locally.
-function endOfDay(dateText) {
-  if (!dateText) return null;
-  const [y, m, d] = dateText.split('-').map(Number);
-  return new Date(y, m - 1, d, 23, 59).toISOString();
-}
 
 // New assignments pick one of these first. ('custom' — the old class
 // questions — still plays for assignments made before the library.)
@@ -87,9 +82,12 @@ function PlacePicker({ value, onChange }) {
   );
 }
 
-export function AssignForm({ cls, quizzes, tests, sets, onDone, onCancel }) {
+// `others` are the teacher's other classes, which can get the same assignment.
+export function AssignForm({ cls, others = [], quizzes, tests, sets, onDone, onCancel }) {
   const { language, t } = useLanguage();
+  const s = teachStrings(language);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [also, setAlso] = useState([]); // ids of other classes
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
@@ -146,8 +144,7 @@ export function AssignForm({ cls, quizzes, tests, sets, onDone, onCancel }) {
     }
     setBusy(true);
     try {
-      await addAssignment({
-        classId: cls.id,
+      const assignment = {
         kind,
         quizKey: quizSetId ? null : form.quizKey,
         setId: quizSetId || testSetId || undefined,
@@ -160,7 +157,8 @@ export function AssignForm({ cls, quizzes, tests, sets, onDone, onCancel }) {
         prompt: form.prompt.trim(),
         placeIds: form.placeIds,
         testSlug: testSetId ? null : form.testSlug,
-      });
+      };
+      await addAssignments([cls.id, ...also].map((classId) => ({ ...assignment, classId })));
       setForm(EMPTY_FORM);
       onDone();
     } catch {
@@ -374,6 +372,24 @@ export function AssignForm({ cls, quizzes, tests, sets, onDone, onCancel }) {
           {t('library.makeOwnHint')} <Link to="/teach/library">{t('library.title')}</Link>
         </p>
       )}
+      {others.length > 0 && kind !== 'custom' && (
+        <div className={styles.label} role="group" aria-label={s.alsoAssign}>
+          {s.alsoAssign}
+          <div className={styles.kindTabs}>
+            {others.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={also.includes(c.id)}
+                className={`${styles.kindTab} ${also.includes(c.id) ? styles.dayOn : ''}`}
+                onClick={() => setAlso(also.includes(c.id) ? also.filter((x) => x !== c.id) : [...also, c.id])}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {error && <div className={styles.error}>{error}</div>}
       <div className={styles.buttonRow}>
         <button className={styles.primary} type="submit" disabled={!ready || busy}>
@@ -558,7 +574,7 @@ export function Announcements({ cls, onChange }) {
 
 // Everyone teaching this class. The creator adds and removes co-teachers;
 // a co-teacher can remove themselves.
-export function ClassTeachers({ cls, isCreator, onChange }) {
+export function ClassTeachers({ cls, isCreator, onLeave }) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const [teachers, setTeachers] = useState(null);
@@ -592,7 +608,7 @@ export function ClassTeachers({ cls, isCreator, onChange }) {
     if (!window.confirm(self ? t('classes.leaveTeachingConfirm') : t('classes.removeTeacherConfirm', { name: teacher.name || teacher.email }))) return;
     try {
       await removeCoTeacher(cls.id, teacher.user_id);
-      if (self) onChange(); else load();
+      if (self) onLeave(); else load();
     } catch {
       setError(t('classes.errGeneric'));
     }

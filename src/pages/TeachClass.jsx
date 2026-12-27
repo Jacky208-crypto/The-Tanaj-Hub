@@ -3,14 +3,18 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
-  archiveClass, deleteAssignment, getClassResults, getLeaderboard, listSets, removeStudent, updateClass,
+  archiveClass, deleteAssignment, deleteAssignments, getClassResults, getLeaderboard, getTeacherClasses, listSets,
+  removeStudent, updateClass,
 } from '../lib/supabaseClient';
 import { getPracticeTests, getQuizzes } from '../lib/content';
 import { formatDue } from '../lib/dates';
-import { LANGUAGE_NAMES, assignmentSummary, assignmentTitle, isQuizKind } from '../lib/assignments';
+import { LANGUAGE_NAMES, assignmentTitle, isLater, isQuizKind } from '../lib/assignments';
 import { usePageTitle } from '../lib/pageTitle';
 import { AssignForm, Announcements, ClassTeachers } from '../components/teach/ClassParts';
 import ClassResults from '../components/teach/ClassResults';
+import AssignmentRow from '../components/teach/AssignmentRow';
+import PlanForm from '../components/teach/PlanForm';
+import { teachStrings } from '../components/teach/teachStrings';
 import styles from './Classes.module.css';
 
 const TABS = ['assignments', 'announcements', 'students', 'results', 'settings'];
@@ -23,13 +27,15 @@ export default function TeachClass() {
   const navigate = useNavigate();
   const { user, loading, isTeacher, teacherChecked } = useAuth();
   const { language, t } = useLanguage();
-  const [data, setData] = useState(null); // { cls, attempts, responses }
+  const [data, setData] = useState(null); // { cls, attempts, responses }; {} = not found
+  const [myClasses, setMyClasses] = useState([]);
   const [quizzes, setQuizzes] = useState([]);
   const [tests, setTests] = useState([]);
   const [sets, setSets] = useState([]);
   const [board, setBoard] = useState([]);
   const [error, setError] = useState('');
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(null); // 'one' | 'plan'
+  const [planned, setPlanned] = useState([]); // ids the last plan created (for Undo)
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState(null); // the rename field (null = untouched)
   const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'assignments';
@@ -38,14 +44,16 @@ export default function TeachClass() {
     Promise.all([
       getClassResults(classId), getQuizzes(), getPracticeTests().catch(() => []),
       listSets().catch(() => []), getLeaderboard(classId).catch(() => []),
+      getTeacherClasses().catch(() => []),
     ])
-      .then(([d, q, tt, ss, b]) => {
-        setData(d); setQuizzes(q || []); setTests(tt || []); setSets(ss || []); setBoard(b || []); setError('');
+      .then(([d, q, tt, ss, b, mine]) => {
+        setData(d ?? {}); setMyClasses(mine || []); setQuizzes(q || []); setTests(tt || []); setSets(ss || []); setBoard(b || []); setError('');
       })
       .catch(() => setError(t('classes.errGeneric')));
   }, [classId, t]);
   useEffect(() => { if (isTeacher) load(); }, [isTeacher, load]);
 
+  const s = teachStrings(language);
   const cls = data?.cls;
   usePageTitle(cls ? cls.name : t('classes.teachTitle'));
   if (!loading && !user) return <Navigate to="/login" state={{ from: `/teach/${classId}` }} replace />;
@@ -76,10 +84,13 @@ export default function TeachClass() {
   const students = [...(cls.class_members || [])].sort((a, b) => a.nickname.localeCompare(b.nickname));
   const assignments = [...(cls.assignments || [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
   const posts = cls.class_posts || [];
+  // Work due more than a week from now (a planned sefer) is folded away.
+  const later = assignments.filter((a) => isLater(a)).sort((a, b) => a.due_at.localeCompare(b.due_at));
+  const current = assignments.filter((a) => !isLater(a));
   const title = (a) => assignmentTitle(a, quizzes, t, language, tests);
 
   // Current students who finished each assignment.
-  const memberIds = new Set(students.map((s) => s.user_id));
+  const memberIds = new Set(students.map((st) => st.user_id));
   const doneBy = (a) => {
     const rows = isQuizKind(a)
       ? data.attempts.filter((x) => x.assignment_id === a.id)
@@ -96,6 +107,20 @@ export default function TeachClass() {
   };
 
   const counts = { assignments: assignments.length, announcements: posts.length, students: students.length };
+
+  const assignmentRow = (a) => (
+    <AssignmentRow
+      key={a.id}
+      a={a}
+      cls={cls}
+      title={title(a)}
+      done={doneBy(a)}
+      total={students.length}
+      tests={tests}
+      onChange={load}
+      onDelete={() => run(() => deleteAssignment(a.id))}
+    />
+  );
 
   return chrome(
     <>
@@ -135,76 +160,52 @@ export default function TeachClass() {
       {tab === 'assignments' && (
         <>
           <div className={styles.card}>
-            {adding ? (
+            {adding === 'plan' ? (
+              <PlanForm
+                classId={cls.id}
+                onCancel={() => setAdding(null)}
+                onDone={(ids) => { setAdding(null); setPlanned(ids); load(); }}
+              />
+            ) : adding ? (
               <AssignForm
                 cls={cls}
+                others={myClasses.filter((c) => c.id !== cls.id)}
                 quizzes={quizzes}
                 tests={tests}
                 sets={sets}
-                onCancel={() => setAdding(false)}
-                onDone={() => { setAdding(false); load(); }}
+                onCancel={() => setAdding(null)}
+                onDone={() => { setAdding(null); load(); }}
               />
             ) : (
               <div className={styles.kindHead}>
                 <span className={styles.hint} style={{ margin: 0 }}>{t('classes.assignmentsHint')}</span>
-                <button className={styles.primary} onClick={() => setAdding(true)}>{t('classes.newAssignment')}</button>
+                <span className={styles.buttonRow} style={{ marginTop: 0 }}>
+                  <button className={styles.secondary} onClick={() => setAdding('plan')}>{s.planBtn}</button>
+                  <button className={styles.primary} onClick={() => setAdding('one')}>{t('classes.newAssignment')}</button>
+                </span>
               </div>
             )}
           </div>
+          {planned.length > 0 && (
+            <div className={styles.notice} role="status">
+              {s.planCreated(planned.length)}
+              <button className={styles.textBtn} onClick={() => run(() => deleteAssignments(planned)).then(() => setPlanned([]))}>{s.undo}</button>
+            </div>
+          )}
           <div className={styles.card}>
             {assignments.length === 0 ? (
               <p className={styles.empty}>{t('classes.noAssignments')}</p>
             ) : (
               <ul className={styles.list}>
-                {assignments.map((a) => {
-                  const done = doneBy(a);
-                  const share = students.length ? done / students.length : 0;
-                  const overdue = a.due_at && new Date(a.due_at) < new Date();
-                  return (
-                    <li key={a.id} className={styles.item}>
-                      <div className={styles.itemMain}>
-                        <div className={styles.clamp}>{title(a)}</div>
-                        <div className={styles.meta}>
-                          {a.due_at && <>{t(overdue ? 'classes.wasDue' : 'classes.due', { date: formatDue(a.due_at, language) })} · </>}
-                          {assignmentSummary(a, t, language, tests)}
-                        </div>
-                        <div className={styles.meta} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                          <span className={styles.progressBar} style={{ width: 120 }} aria-hidden="true">
-                            <span className={styles.progressFill} style={{ width: `${Math.round(share * 100)}%` }} />
-                          </span>
-                          {t('classes.doneOf', { done, n: students.length })}
-                        </div>
-                      </div>
-                      <div className={styles.rowActions}>
-                        {(done > 0) && (
-                          <button className={styles.textBtn} onClick={() => setTab('results')}>{t('classes.tab_results')}</button>
-                        )}
-                        {a.kind === 'test' && (
-                          <button
-                            className={styles.textBtn}
-                            onClick={() => navigate(a.set_id
-                              ? `/tests/custom/${a.set_id}/print?langs=${a.teacher_sets?.language || cls.language || language}`
-                              : `/tests/${a.test_slug}/print?langs=${cls.language || language}`)}
-                          >
-                            {t('tests.print')}
-                          </button>
-                        )}
-                        {isQuizKind(a) && a.kind !== 'test' && !a.set_id && (
-                          <button className={styles.textBtn} onClick={() => navigate(`/teach/${cls.id}/worksheet/${a.id}`)}>
-                            {t('classes.worksheet')}
-                          </button>
-                        )}
-                        <button
-                          className={`${styles.textBtn} ${styles.danger}`}
-                          onClick={() => window.confirm(t('classes.deleteAssignmentConfirm')) && run(() => deleteAssignment(a.id))}
-                        >
-                          {t('classes.delete')}
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
+                {current.map(assignmentRow)}
               </ul>
+            )}
+            {later.length > 0 && (
+              <details className={styles.later}>
+                <summary>{s.comingUp(later.length)}</summary>
+                <p className={styles.hint} style={{ marginTop: 0 }}>{s.comingUpHint}</p>
+                <ul className={styles.list}>{later.map(assignmentRow)}</ul>
+              </details>
             )}
           </div>
         </>
@@ -233,16 +234,17 @@ export default function TeachClass() {
               <p className={styles.empty}>{t('classes.noStudents')}</p>
             ) : (
               <ul className={styles.list}>
-                {students.map((s) => (
-                  <li key={s.user_id} className={styles.item}>
+                {students.map((st) => (
+                  <li key={st.user_id} className={styles.item}>
                     <div className={styles.itemMain}>
-                      <div>{s.nickname}</div>
-                      <div className={styles.meta}>{t('classes.joined', { date: formatDue(s.joined_at, language) })}</div>
+                      <div>{st.nickname}</div>
+                      <div className={styles.meta}>{t('classes.joined', { date: formatDue(st.joined_at, language) })}</div>
                     </div>
+                    <button className={styles.textBtn} onClick={() => navigate(`/teach/${cls.id}/report/${st.user_id}`)}>{s.studentReport}</button>
                     <button
                       className={`${styles.textBtn} ${styles.danger}`}
-                      onClick={() => window.confirm(t('classes.removeConfirm', { name: s.nickname }))
-                        && run(() => removeStudent(cls.id, s.user_id))}
+                      onClick={() => window.confirm(t('classes.removeConfirm', { name: st.nickname }))
+                        && run(() => removeStudent(cls.id, st.user_id))}
                     >
                       {t('classes.remove')}
                     </button>
@@ -255,7 +257,9 @@ export default function TeachClass() {
       )}
 
       {/* ---- Results ---- */}
-      {tab === 'results' && <ClassResults data={data} quizzes={quizzes} tests={tests} board={board} />}
+      {tab === 'results' && (
+        <ClassResults data={data} quizzes={quizzes} tests={tests} board={board} focusId={params.get('a')} onChange={load} />
+      )}
 
       {/* ---- Settings ---- */}
       {tab === 'settings' && (
@@ -296,7 +300,7 @@ export default function TeachClass() {
               {t('classes.showLeaderboard')}
             </label>
           </div>
-          <ClassTeachers cls={cls} isCreator={isCreator} onChange={load} />
+          <ClassTeachers cls={cls} isCreator={isCreator} onLeave={() => navigate('/teach')} />
           {isCreator && (
             <>
               <p className={styles.sectionLabel}>{t('classes.dangerZone')}</p>

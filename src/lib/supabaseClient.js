@@ -587,29 +587,65 @@ export async function getMyActivityDates() {
   return [...(attempts || []).map((a) => a.created_at), ...(responses || []).map((r) => r.updated_at)];
 }
 
-export async function addAssignment({
+// One assignments row. Every row has the same keys, which PostgREST requires
+// when several are inserted at once.
+function assignmentRow({
   classId, kind = 'quiz', quizKey, dueAt, questionCount, chapters, book, mode, allowRetries, prompt, placeIds, testSlug, setId,
 }) {
+  return {
+    class_id: classId,
+    kind,
+    quiz_key: kind === 'quiz' && !setId ? quizKey : null,
+    set_id: setId || null,
+    test_slug: kind === 'test' && !setId ? testSlug : null,
+    prompt: kind === 'discussion' || (kind === 'map' && prompt) ? prompt : null,
+    place_ids: kind === 'map' ? placeIds : null,
+    due_at: dueAt || null,
+    question_count: questionCount || 10,
+    chapters: chapters || null,
+    book: book || null,
+    mode: mode || null,
+    allow_retries: allowRetries !== false,
+  };
+}
+
+// Creates several assignments in one request: all of them, or none if one is
+// refused. Returns the new rows.
+export async function addAssignments(list) {
   const { data } = await authed('assignments', {
     method: 'POST',
     headers: { Prefer: 'return=representation' },
-    body: JSON.stringify({
-      class_id: classId,
-      kind,
-      quiz_key: kind === 'quiz' && !setId ? quizKey : null,
-      ...(setId ? { set_id: setId } : {}),
-      prompt: kind === 'discussion' || (kind === 'map' && prompt) ? prompt : null,
-      place_ids: kind === 'map' ? placeIds : null,
-      ...(kind === 'test' && !setId ? { test_slug: testSlug } : {}),
-      due_at: dueAt || null,
-      question_count: questionCount || 10,
-      chapters: chapters || null,
-      book: book || null,
-      mode: mode || null,
-      allow_retries: allowRetries !== false,
-    }),
+    body: JSON.stringify(list.map(assignmentRow)),
   });
-  return Array.isArray(data) ? data[0] : data;
+  return data || [];
+}
+
+export async function addAssignment(assignment) {
+  return (await addAssignments([assignment]))[0];
+}
+
+// Changes an assignment already given: { due_at, allow_retries, prompt, … }.
+export async function updateAssignment(id, fields) {
+  await authed(`assignments?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(fields) });
+}
+
+// Every row for a list of assignments. Supabase returns at most 1000 rows per
+// request (a class of 30 passes that in one year), so this pages through them;
+// the ids go in groups to keep the address short.
+async function allForAssignments(ids, query) {
+  const PAGE = 1000;
+  const GROUP = 80;
+  const groups = [];
+  for (let i = 0; i < ids.length; i += GROUP) groups.push(ids.slice(i, i + GROUP));
+  const parts = await Promise.all(groups.map(async (group) => {
+    const rows = [];
+    for (let offset = 0; ; offset += PAGE) {
+      const { data } = await authed(`${query(`assignment_id=in.(${group.join(',')})`)}&limit=${PAGE}&offset=${offset}`);
+      rows.push(...(data || []));
+      if ((data || []).length < PAGE) return rows;
+    }
+  }));
+  return parts.flat();
 }
 
 // Teacher: one class with its students, teachers, posts, question bank,
@@ -625,16 +661,11 @@ export async function getClassResults(classId) {
   const ids = (cls.assignments || []).map((a) => a.id);
   if (!ids.length) return { cls, attempts: [], responses: [] };
   // Both depend only on the assignment ids, so they go out together.
-  const [{ data: attempts }, { data: responses }] = await Promise.all([
-    authed(
-      `quiz_attempts?assignment_id=in.(${ids.join(',')})` +
-      '&select=id,user_id,assignment_id,score,total,mode,details,created_at&order=created_at.asc'
-    ),
-    authed(
-      `assignment_responses?assignment_id=in.(${ids.join(',')})&select=assignment_id,user_id,answer,done_at,updated_at`
-    ),
+  const [attempts, responses] = await Promise.all([
+    allForAssignments(ids, (f) => `quiz_attempts?${f}&select=id,user_id,assignment_id,score,total,mode,details,created_at&order=created_at.asc,id.asc`),
+    allForAssignments(ids, (f) => `assignment_responses?${f}&select=assignment_id,user_id,answer,done_at,updated_at&order=assignment_id,user_id`),
   ]);
-  return { cls, attempts: attempts || [], responses: responses || [] };
+  return { cls, attempts, responses };
 }
 
 // ---- Reading / discussion responses (supabase/classes_setup.sql section 10) ----
@@ -734,6 +765,34 @@ export async function countSetAssignments(id) {
   return (data || []).length;
 }
 
+// ---- Lessons (section 21) ----
+// My lessons and my co-teachers' (Row-Level Security decides), newest first.
+export async function listLessons() {
+  const { data } = await authed('teacher_lessons?select=id,owner_id,title,language,blocks,updated_at&order=updated_at.desc');
+  return data || [];
+}
+
+export async function getLesson(id) {
+  const { data } = await authed(`teacher_lessons?id=eq.${id}&select=id,owner_id,title,language,blocks,updated_at`);
+  return data?.[0] ?? null;
+}
+
+// Creates the lesson (no id) or saves changes to it; returns the saved row.
+export async function saveLesson({ id, title, language, blocks }) {
+  const fields = { title, language, blocks };
+  const { data } = await authed(id ? `teacher_lessons?id=eq.${id}` : 'teacher_lessons', {
+    method: id ? 'PATCH' : 'POST',
+    headers: { Prefer: 'return=representation' },
+    body: JSON.stringify(id ? { ...fields, updated_at: new Date().toISOString() } : fields),
+  });
+  if (!data?.[0]) throw new Error('The lesson was not saved.');
+  return data[0];
+}
+
+export async function deleteLesson(id) {
+  await authed(`teacher_lessons?id=eq.${id}`, { method: 'DELETE' });
+}
+
 // ---- Announcements (section 11) ----
 export async function addClassPost(classId, body) {
   await authed('class_posts', { method: 'POST', body: JSON.stringify({ class_id: classId, body }) });
@@ -780,12 +839,28 @@ export async function deleteAssignment(id) {
   await authed(`assignments?id=eq.${id}`, { method: 'DELETE' });
 }
 
+export async function deleteAssignments(ids) {
+  await authed(`assignments?id=in.(${ids.join(',')})`, { method: 'DELETE' });
+}
+
 export async function removeStudent(classId, userId) {
   await authed(`class_members?class_id=eq.${classId}&user_id=eq.${userId}`, { method: 'DELETE' });
 }
 
 export async function archiveClass(id) {
   await authed(`classes?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ archived: true }) });
+}
+
+// The classes I created and archived (only the creator can bring one back).
+export async function getArchivedClasses() {
+  const me = await currentAuth();
+  if (!me) return [];
+  const { data } = await authed(`classes?archived=is.true&teacher_id=eq.${me.userId}&select=id,name,created_at&order=created_at.desc`);
+  return data || [];
+}
+
+export async function restoreClass(id) {
+  await authed(`classes?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ archived: false }) });
 }
 
 // ---- Account ----

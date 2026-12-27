@@ -4,9 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import {
   activeLiveGame, getClassQuestions, getTeacherClasses, liveAddTime, liveEnd, liveKick, liveNext, livePause, liveReport,
-  liveReveal, startLiveGame,
+  liveReveal, listSets, startLiveGame,
 } from '../lib/supabaseClient';
 import { getQuizzes, getRandomQuestions, pick } from '../lib/content';
+import { liveQuestionsFor, playsLive } from '../lib/library';
 import { QUIZ_BOOKS, QUIZ_CHAPTERS, bookLabel, getBookById, parseChapters } from '../data/books';
 import {
   TEAM_COLORS, TEAM_NAMES, downloadText, optionTexts, pickQuestions, questionText, reportCsv, useLiveGame,
@@ -19,6 +20,7 @@ import TimerRing from '../components/live/TimerRing';
 import Qr from '../components/live/Qr';
 import Leaderboard from '../components/live/Leaderboard';
 import Podium from '../components/live/Podium';
+import { teachStrings } from '../components/teach/teachStrings';
 import styles from './Live.module.css';
 
 // Teacher: pick questions and start a game for the class.
@@ -27,8 +29,9 @@ function LiveSetup({ classId, onStarted }) {
   const { language, t } = useLanguage();
   const [quizzes, setQuizzes] = useState([]);
   const [bank, setBank] = useState([]);
+  const [sets, setSets] = useState([]);
   const [running, setRunning] = useState(null);
-  // sources: quiz keys (and 'custom'), any number. chapters: perakim text per
+  // sources: quiz keys, 'custom' and library sets ('set:<id>'), any number. chapters: perakim text per
   // single-book quiz (key) or per book of a multi-book quiz (`quiz/book`).
   // bookSel: the books picked inside each multi-book quiz.
   const [form, setForm] = useState({ sources: [], chapters: {}, bookSel: {}, count: '10', seconds: '20', teams: 0 });
@@ -38,13 +41,16 @@ function LiveSetup({ classId, onStarted }) {
   useEffect(() => {
     getQuizzes().then((q) => setQuizzes(q || [])).catch(() => {});
     getClassQuestions(classId).then(setBank).catch(() => {});
+    listSets().then((list) => setSets(list.filter(playsLive))).catch(() => {});
     activeLiveGame(classId).then(setRunning).catch(() => {});
   }, [classId]);
 
   const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const setChapters = (key, text) => setForm((f) => ({ ...f, chapters: { ...f.chapters, [key]: text } }));
   const toggleBook = (quiz, b) => setForm((f) => ({ ...f, bookSel: { ...f.bookSel, [quiz]: toggle(f.bookSel[quiz] || [], b) } }));
-  const labelOf = (key) => (key === 'custom' ? t('classes.kindCustom') : quizzes.find((q) => q.key === key)?.label_en ?? key);
+  const setOf = (key) => sets.find((x) => `set:${x.id}` === key);
+  const labelOf = (key) => (key === 'custom' ? t('classes.kindCustom')
+    : setOf(key)?.title ?? (pick(quizzes.find((q) => q.key === key) || {}, 'label', language) || key));
 
   async function start(e) {
     e.preventDefault();
@@ -54,7 +60,9 @@ function LiveSetup({ classId, onStarted }) {
     try {
       const count = Number(form.count);
       const rows = [];
-      const quizKeys = form.sources.filter((k) => k !== 'custom');
+      const quizKeys = form.sources.filter((k) => k !== 'custom' && !setOf(k));
+      const fromLibrary = await Promise.all(form.sources.map(setOf).filter(Boolean).map(liveQuestionsFor));
+      rows.push(...fromLibrary.flat());
       if (form.sources.includes('custom')) {
         rows.push(...bank.map((q) => ({ id: q.id, question_en: q.question, options_en: q.options, correct_index: q.correct_index })));
       }
@@ -106,7 +114,7 @@ function LiveSetup({ classId, onStarted }) {
   return (
     <div className={styles.inner} style={{ maxWidth: 680 }}>
       <div className={styles.topRow}>
-        <button className={styles.back} onClick={() => navigate('/teach')}>{t('classes.backToClasses')}</button>
+        <button className={styles.back} onClick={() => navigate(`/teach/${classId}`)}>{teachStrings(language).backToClass}</button>
       </div>
       <div className={styles.card}>
         <h1 className={styles.title}>{t('live.setupTitle')}</h1>
@@ -126,6 +134,12 @@ function LiveSetup({ classId, onStarted }) {
                   {t('classes.kindCustom')} ({bank.length})
                 </button>
               )}
+              {sets.map((x) => (
+                <button key={x.id} type="button" className={styles.teamOpt} aria-pressed={form.sources.includes(`set:${x.id}`)}
+                  onClick={() => setForm({ ...form, sources: toggle(form.sources, `set:${x.id}`) })}>
+                  {x.title}
+                </button>
+              ))}
               {quizzes.map((q) => (
                 <button key={q.key} type="button" className={styles.teamOpt} aria-pressed={form.sources.includes(q.key)}
                   onClick={() => setForm({ ...form, sources: toggle(form.sources, q.key) })}>
@@ -391,7 +405,7 @@ function LiveHost({ classId, gameId, onNew }) {
   return (
     <div className={styles.stage} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
       <div className={styles.stageBar}>
-        <button className={styles.ghost} onClick={() => navigate('/teach')}>{t('classes.backToClasses')}</button>
+        <button className={styles.ghost} onClick={() => navigate(`/teach/${classId}`)}>{teachStrings(language).backToClass}</button>
         <span className={styles.stageTitle}>{state.title}</span>
         <button className={styles.ghost} onClick={() => setSoundOn(!sound)} aria-pressed={sound} title={t('live.keysHint')}>
           <Icon name={sound ? 'volume' : 'mute'} size={18} /> <span>{sound ? t('live.soundOn') : t('live.soundOff')}</span>
@@ -543,7 +557,7 @@ function LiveHost({ classId, gameId, onNew }) {
             <div className={styles.dock}>
               <button className={styles.go} onClick={() => setShowReport(true)}>{t('live.report')}</button>
               <button className={styles.ghost} onClick={onNew}>{t('live.playAgain')}</button>
-              <button className={styles.ghost} onClick={() => navigate('/teach')}>{t('classes.backToClasses')}</button>
+              <button className={styles.ghost} onClick={() => navigate(`/teach/${classId}`)}>{teachStrings(language).backToClass}</button>
             </div>
             {showReport && <Report gameId={gameId} language={language} t={t} onBack={() => setShowReport(false)} />}
           </>

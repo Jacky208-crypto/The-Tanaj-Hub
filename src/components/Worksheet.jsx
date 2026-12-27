@@ -25,11 +25,12 @@ function variants(languages, getText) {
 
 // A printable A4 quiz sheet. `languages` are shown together (each question
 // and answer in every chosen language); `format` is 'mc' (A–D options, key
-// lists letters) or 'free' (blank lines, key lists the correct answers).
+// lists letters) or 'free' (blank lines, key lists the correct answers). A
+// question marked `free` always gets blank lines.
 export default function Worksheet({ title, subtitle, questions, languages, format = 'mc', showKey = true }) {
   const langs = languages?.length ? languages : ['english'];
   const ts = translator(langs[0]);
-  const free = format === 'free';
+  const isFree = (q) => format === 'free' || Boolean(q.free);
 
   const answerOf = (q) => {
     const letter = LETTERS[q.correct_index];
@@ -56,7 +57,7 @@ export default function Worksheet({ title, subtitle, questions, languages, forma
             {variants(langs, (l) => pick(q, 'question', l)).map((v) => (
               <p key={v.lang} className={styles.wsQuestion} dir={dirOf(v.lang)} lang={SUFFIX[v.lang]}>{v.text}</p>
             ))}
-            {free ? (
+            {isFree(q) ? (
               <div className={styles.wsLines} aria-hidden="true">
                 <span /><span /><span />
               </div>
@@ -83,15 +84,15 @@ export default function Worksheet({ title, subtitle, questions, languages, forma
       {showKey && (
         <div className={styles.wsKey}>
           <h2 className={styles.wsKeyTitle}>{ts('classes.wsAnswerKey')}: {title}</h2>
-          <ol className={free ? styles.wsKeyFree : styles.wsKeyList}>
+          <ol className={questions.every(isFree) ? styles.wsKeyFree : styles.wsKeyList}>
             {questions.map((q) => {
               const { letter, texts } = answerOf(q);
               return (
                 <li key={q.id}>
-                  {!free && <strong>{letter}</strong>}
+                  {!isFree(q) && <strong>{letter}</strong>}
                   {texts.length > 0 && (
                     <span className={styles.wsKeyText}>
-                      {!free && ' · '}
+                      {!isFree(q) && ' · '}
                       {texts.map((v, i) => (
                         <span key={v.lang}>
                           {i > 0 && ' / '}

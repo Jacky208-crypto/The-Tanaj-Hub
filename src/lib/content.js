@@ -74,17 +74,37 @@ export const getQuizzes = cached('quizzes', () =>
   request('quizzes?select=key,label_en,label_es,label_he,description_en,description_es,description_he&order=sort_order')
 );
 
+// The bank often lists the right answer first (most of Bereshit's are "A"), so
+// a drawn question gets its options in a random order: the same order in every
+// language, with correct_index following along. "All of the above" only makes
+// sense last, so those questions keep their order.
+const KEEPS_ORDER = /of the above/i;
+function mixOptions(q) {
+  if (!q.options_en || q.options_en.some((o) => KEEPS_ORDER.test(o || ''))) return q;
+  const order = q.options_en.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const mixed = { ...q, correct_index: order.indexOf(q.correct_index) };
+  for (const key of ['options_en', 'options_es', 'options_he']) {
+    if (q[key]) mixed[key] = order.map((i) => q[key][i]);
+  }
+  return mixed;
+}
+
 // `howMany` random questions drawn from the given quizzes, picked by the database.
 // `chapters` ({ shemot: [1, 2, 24], … }) optionally limits single-book quizzes
 // to those perakim; `books` ({ neviimAjaronim: { yona: [], yeshayahu: [1, 2] } })
 // limits multi-book quizzes to those books ([] = whole book) and perakim.
 // `types` (['who_to_whom', 'places']) keeps only those question types.
-export function getRandomQuestions(quizKeys, howMany, chapters, books, types) {
+export async function getRandomQuestions(quizKeys, howMany, chapters, books, types) {
   const body = { quiz_keys: quizKeys, how_many: howMany };
   if (chapters && Object.keys(chapters).length) body.chapters = chapters;
   if (books && Object.keys(books).length) body.books = books;
   if (types?.length) body.types = types;
-  return request('rpc/random_quiz_questions', { method: 'POST', body: JSON.stringify(body) });
+  const rows = await request('rpc/random_quiz_questions', { method: 'POST', body: JSON.stringify(body) });
+  return (rows || []).map(mixOptions);
 }
 
 // Specific questions by id (for "Review my mistakes"). Unpublished ones are

@@ -11,7 +11,9 @@ import { formatScore } from '../components/QuizReport';
 import QuizPlayer from '../components/QuizPlayer';
 import { formatDue } from '../lib/dates';
 import { setQuiz } from '../lib/library';
-import { assignmentQuiz, assignmentSummary, assignmentTitle, customQuiz, firstChapter, isQuizKind } from '../lib/assignments';
+import {
+  assignmentQuiz, assignmentSummary, assignmentTitle, countToDo, customQuiz, firstChapter, isLater, isQuizKind,
+} from '../lib/assignments';
 import styles from './Classes.module.css';
 
 const POSTS_SHOWN = 2;
@@ -350,7 +352,7 @@ export default function MyClasses() {
 
   // Is this assignment finished (a quiz/test try, or marked done / answered)?
   const isDone = (a) => (isQuizKind(a) ? Boolean(best[a.id]) : Boolean(responseFor[a.id]));
-  const toDoCount = (cls) => (cls.assignments || []).filter((a) => !isDone(a)).length;
+  const toDoCount = (cls) => countToDo(cls.assignments, attempts, responses);
 
   // One class at a time: picked from the list (or the only one).
   const list = classes || [];
@@ -366,8 +368,11 @@ export default function MyClasses() {
 
   function classView({ nickname, classes: cls }) {
     const all = cls.assignments || [];
-    const todo = all.filter((a) => !isDone(a))
+    const open = all.filter((a) => !isDone(a))
       .sort((a, b) => (a.due_at || '9999').localeCompare(b.due_at || '9999') || a.created_at.localeCompare(b.created_at));
+    // Work due more than a week from now is folded away, so it isn't a pile.
+    const todo = open.filter((a) => !isLater(a));
+    const later = open.filter((a) => isLater(a));
     const done = all.filter(isDone).sort((a, b) => b.created_at.localeCompare(a.created_at));
     const posts = [...(cls.class_posts || [])].sort((a, b) => b.created_at.localeCompare(a.created_at));
     const shownPosts = allPosts[cls.id] ? posts : posts.slice(0, POSTS_SHOWN);
@@ -421,6 +426,12 @@ export default function MyClasses() {
           {current === 'todo' && (todo.length === 0
             ? <p className={styles.empty}>{all.length ? t('classes.allDone') : t('classes.noAssignments')}</p>
             : <ul className={styles.list}>{todo.map((a) => renderAssignment(a, cls))}</ul>)}
+          {current === 'todo' && later.length > 0 && (
+            <details className={styles.later}>
+              <summary>{t('classes.laterTitle', { n: later.length })}</summary>
+              <ul className={styles.list}>{later.map((a) => renderAssignment(a, cls))}</ul>
+            </details>
+          )}
           {current === 'done' && (done.length === 0
             ? <p className={styles.empty}>{t('classes.nothingDone')}</p>
             : <ul className={styles.list}>{done.map((a) => renderAssignment(a, cls))}</ul>)}

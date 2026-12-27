@@ -3,6 +3,19 @@ import { QUIZ_BOOKS, QUIZ_CHAPTERS, bookLabel, getBookById, parseChapters } from
 // Assignment kinds students answer with a quiz or test (their results have scores).
 export const isQuizKind = (a) => !a.kind || a.kind === 'quiz' || a.kind === 'custom' || a.kind === 'test';
 
+// Due more than a week from now (most of a planned sefer).
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+export const isLater = (a) => Boolean(a.due_at) && new Date(a.due_at).getTime() - Date.now() > WEEK;
+
+// How many of these assignments a student still has to do now: no try or answer
+// yet, and not due more than a week away.
+export function countToDo(assignments, attempts, responses) {
+  const tried = new Set(attempts.map((x) => x.assignment_id));
+  const answered = new Set(responses.map((x) => x.assignment_id));
+  return (assignments || [])
+    .filter((a) => !(isQuizKind(a) ? tried : answered).has(a.id) && !isLater(a)).length;
+}
+
 const SUFFIX = { english: 'en', spanish: 'es', hebrew: 'he' };
 
 // A class's language, as its teacher picks it.

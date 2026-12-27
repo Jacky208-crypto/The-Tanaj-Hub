@@ -1524,3 +1524,47 @@ alter table public.assignments add constraint assignments_kind_check check (
       and (prompt is null or length(prompt) <= 1000))
   or (kind = 'test' and (test_slug is not null or set_id is not null))
 );
+
+-- ============================================================
+-- 21. LESSONS
+-- ============================================================
+-- What a teacher prepares in /teach/lessons: pesukim, commentary, notes and
+-- questions in order, shown on the board or printed as a source sheet.
+--   language  the translation (and labels) shown next to the Hebrew
+--   blocks    see src/lib/lessons.js; text only, never HTML
+-- The owner edits it; co-teachers can see, present, print and copy it.
+-- Students have no access.
+create table if not exists public.teacher_lessons (
+  id          uuid primary key default gen_random_uuid(),
+  owner_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  title       text not null check (length(btrim(title)) between 1 and 120),
+  language    text not null default 'english' check (language in ('english', 'spanish', 'hebrew')),
+  blocks      jsonb not null default '[]'::jsonb
+              check (jsonb_typeof(blocks) = 'array' and jsonb_array_length(blocks) <= 80
+                     and length(blocks::text) <= 400000),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists teacher_lessons_owner_idx on public.teacher_lessons (owner_id);
+alter table public.teacher_lessons enable row level security;
+
+-- teaches_with() (section 20) only matches people who teach a class together,
+-- so a student never does.
+drop policy if exists "Read lessons" on public.teacher_lessons;
+create policy "Read lessons" on public.teacher_lessons for select
+  using (owner_id = auth.uid() or public.teaches_with(owner_id));
+
+drop policy if exists "Teachers add lessons" on public.teacher_lessons;
+create policy "Teachers add lessons" on public.teacher_lessons for insert
+  with check (owner_id = auth.uid() and public.is_teacher());
+
+drop policy if exists "Owners edit lessons" on public.teacher_lessons;
+create policy "Owners edit lessons" on public.teacher_lessons for update
+  using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+drop policy if exists "Owners delete lessons" on public.teacher_lessons;
+create policy "Owners delete lessons" on public.teacher_lessons for delete
+  using (owner_id = auth.uid());
+
+revoke all on public.teacher_lessons from anon;
+grant select, insert, update, delete on public.teacher_lessons to authenticated;

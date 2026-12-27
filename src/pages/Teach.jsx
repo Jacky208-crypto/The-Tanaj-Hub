@@ -2,18 +2,24 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { createClass, getTeacherClasses, listSets } from '../lib/supabaseClient';
+import {
+  createClass, getArchivedClasses, getTeacherClasses, listSets, restoreClass,
+} from '../lib/supabaseClient';
 import { usePageTitle } from '../lib/pageTitle';
+import { teachStrings } from '../components/teach/teachStrings';
 import styles from './Classes.module.css';
 
-// Teacher home: my classes (each opens its own page) and my library.
+// Teacher home: my classes (each opens its own page), my library and the
+// teaching tools.
 // Teachers are added by email in /admin → Teachers.
 export default function Teach() {
   const navigate = useNavigate();
   const { user, loading, isTeacher, teacherChecked } = useAuth();
   const { language, t } = useLanguage();
+  const s = teachStrings(language);
   usePageTitle(t('classes.teachTitle'));
   const [classes, setClasses] = useState(null);
+  const [archived, setArchived] = useState([]);
   const [sets, setSets] = useState([]);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -21,8 +27,8 @@ export default function Teach() {
 
   // Errors clear on success, not up front: load() runs inside an effect.
   const load = useCallback(() => {
-    Promise.all([getTeacherClasses(), listSets().catch(() => [])])
-      .then(([c, ss]) => { setClasses(c); setSets(ss || []); setError(''); })
+    Promise.all([getTeacherClasses(), listSets().catch(() => []), getArchivedClasses().catch(() => [])])
+      .then(([c, ss, old]) => { setClasses(c); setSets(ss || []); setArchived(old); setError(''); })
       .catch(() => setError(t('classes.errGeneric')));
   }, [t]);
 
@@ -46,6 +52,11 @@ export default function Teach() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function restore(id) {
+    setError('');
+    try { await restoreClass(id); load(); } catch { setError(t('classes.errGeneric')); }
   }
 
   const steps = t('classes.howSteps');
@@ -73,7 +84,7 @@ export default function Teach() {
               <details className={styles.howTo} open={classes.length === 0}>
                 <summary>{t('classes.howTitle')}</summary>
                 <ol>
-                  {steps.map((s) => <li key={s}>{s}</li>)}
+                  {steps.map((step) => <li key={step}>{step}</li>)}
                 </ol>
               </details>
             )}
@@ -117,14 +128,39 @@ export default function Teach() {
               {error && <div className={styles.error} style={{ marginTop: 10 }}>{error}</div>}
               {classes?.length === 0 && <p className={styles.hint}>{t('classes.noClasses')}</p>}
             </div>
+            {archived.length > 0 && (
+              <details className={styles.later}>
+                <summary>{s.archivedTitle(archived.length)}</summary>
+                <ul className={styles.list}>
+                  {archived.map((c) => (
+                    <li key={c.id} className={styles.item}>
+                      <span className={styles.itemMain}><bdi>{c.name}</bdi></span>
+                      <button className={styles.textBtn} onClick={() => restore(c.id)}>{s.restore}</button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+
+            <p className={styles.sectionLabel}>{s.toolsTitle}</p>
+            <div className={styles.classList}>
+              <button type="button" className={styles.classTile} onClick={() => navigate('/teach/lessons')}>
+                <span className={styles.classTileName}>{s.lessons}</span>
+                <span className={styles.meta}>{s.lessonsTile}</span>
+              </button>
+              <button type="button" className={styles.classTile} onClick={() => navigate('/teach/worksheets')}>
+                <span className={styles.classTileName}>{s.worksheets}</span>
+                <span className={styles.meta}>{s.worksheetsTile}</span>
+              </button>
+            </div>
 
             <p className={styles.sectionLabel}>{t('library.title')}</p>
             <button type="button" className={styles.classTile} onClick={() => navigate('/teach/library')}>
               <span className={styles.classTileName}>{t('library.title')}</span>
               <span className={styles.meta}>
                 {t('library.tileSummary', {
-                  tests: sets.filter((s) => s.kind === 'test').length,
-                  quizzes: sets.filter((s) => s.kind === 'quiz').length,
+                  tests: sets.filter((x) => x.kind === 'test').length,
+                  quizzes: sets.filter((x) => x.kind === 'quiz').length,
                 })}
               </span>
               <span className={styles.meta}>{t('library.tileHint')}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getAssignment, getClassQuestions } from '../lib/supabaseClient';
@@ -8,6 +8,7 @@ import { assignmentQuiz } from '../lib/assignments';
 import { translator } from '../lib/translate';
 import { usePageTitle } from '../lib/pageTitle';
 import Worksheet from '../components/Worksheet';
+import { teachStrings } from '../components/teach/teachStrings';
 import styles from './Classes.module.css';
 
 
@@ -23,9 +24,9 @@ function shuffled(list) {
 // A printable worksheet for a quiz assignment: fresh random questions in the
 // chosen language, with the answer key on its own page.
 export default function TeachWorksheet() {
-  const { assignmentId } = useParams();
+  const { classId, assignmentId } = useParams();
   const navigate = useNavigate();
-  const { isTeacher } = useAuth();
+  const { user, loading, isTeacher } = useAuth();
   const { language, t } = useLanguage();
   const [assignment, setAssignment] = useState(null);
   const [quizzes, setQuizzes] = useState([]);
@@ -59,11 +60,13 @@ export default function TeachWorksheet() {
   const title = assignment?.kind === 'custom' ? ts('classes.kindCustom') : quiz ? pick(quiz, 'label', lang) : '';
   usePageTitle(title ? t('a11y.worksheetOf', { name: title }) : null);
 
+  if (!loading && !user) return <Navigate to="/login" state={{ from: `/teach/${classId}/worksheet/${assignmentId}` }} replace />;
+
   return (
     <div className={`${styles.page} ${styles.printPage}`} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
       <div className={styles.inner}>
         <div className={styles.noPrint}>
-          <button className={styles.back} onClick={() => navigate('/teach')}>{t('classes.backToClasses')}</button>
+          <button className={styles.back} onClick={() => navigate(`/teach/${classId}`)}>{teachStrings(language).backToClass}</button>
           <div className={styles.buttonRow} style={{ marginTop: 0 }}>
             <select
               className={styles.inputSmall}

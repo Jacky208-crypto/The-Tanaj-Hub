@@ -6,17 +6,11 @@ import {
   addAssignment, countSetAssignments, deleteSet, getTeacherClasses, listSets, saveSet,
 } from '../lib/supabaseClient';
 import { ownQuestion, setQuiz, setSize } from '../lib/library';
+import { endOfDay } from '../lib/teachPlan';
 import { ClassQuestions } from '../components/teach/ClassParts';
 import { usePageTitle } from '../lib/pageTitle';
 import QuizPlayer from '../components/QuizPlayer';
 import styles from './Classes.module.css';
-
-// A due date picked as YYYY-MM-DD means "by the end of that day" locally.
-function endOfDay(dateText) {
-  if (!dateText) return null;
-  const [y, m, d] = dateText.split('-').map(Number);
-  return new Date(y, m - 1, d, 23, 59).toISOString();
-}
 
 // "Assign to class…": pick a class and a due date.
 function AssignBox({ set, classes, onDone, onCancel }) {
@@ -166,11 +160,9 @@ export default function TeachLibrary() {
                       {t('library.assign')}
                     </button>
                     <button className={styles.textBtn} onClick={() => preview(set)}>{t('library.preview')}</button>
-                    {kind === 'test' && (
-                      <button className={styles.textBtn} onClick={() => navigate(`/tests/custom/${set.id}/print?langs=${set.language}`)}>
-                        {t('tests.print')}
-                      </button>
-                    )}
+                    <button className={styles.textBtn} onClick={() => navigate(`/tests/custom/${set.id}/print?langs=${set.language}`)}>
+                      {t('tests.print')}
+                    </button>
                     {mine && (
                       <button className={styles.textBtn} onClick={() => navigate(`/teach/library/${set.id}`)}>{t('library.edit')}</button>
                     )}

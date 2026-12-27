@@ -96,7 +96,10 @@ export const TEAM_NAMES = {
 
 // ---- Results ----
 export function csvCell(v) {
-  const s = String(v ?? '');
+  let s = String(v ?? '');
+  // Students choose their nicknames, and Excel runs a cell that starts with one
+  // of these as a formula; a leading apostrophe keeps it as text.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
