@@ -114,7 +114,7 @@ export const translations = {
       howPh: 'Your score, what helped, what was missing…',
       name: 'Your name',
       errName: 'Please write your name.',
-      whoSees: 'Your name and answers are only seen by the site’s admin.',
+      whoSees: 'Your name, answers and, if you’re logged in, your email are only seen by the site’s admin.',
       send: 'Send',
       sending: 'Sending…',
       thanks: 'Thank you! Your feedback was sent.',
@@ -922,7 +922,7 @@ export const translations = {
     },
     privacy: {
       title: 'Privacy & Terms',
-      updated: 'Last updated: December 21, 2026',
+      updated: 'Last updated: December 27, 2026',
       intro: 'The Tanaj Hub is a free learning site. It collects as little as it can, and this page explains what that is.',
       sections: [
         {
@@ -940,7 +940,7 @@ export const translations = {
         },
         {
           heading: 'How it is used',
-          body: 'Only to run the site: keeping you logged in, saving your notes and quiz results, and emailing you if a question you suggested is published. Your information is never sold, and the site has no ads.',
+          body: 'Only to run the site: keeping you logged in, saving your notes and quiz results, and emailing you about your account, your feedback, or a question you suggested that is published. Your information is never sold, and the site has no ads.',
         },
         {
           heading: 'Cookies and your browser',
@@ -948,7 +948,7 @@ export const translations = {
         },
         {
           heading: 'Feedback',
-          body: 'If you send feedback about the site, we store the name you type, your answers, your text, the language and the date. Only the site’s admin can read it. To have it removed, email us.',
+          body: 'If you send feedback about the site, we store the name you type, your account’s email if you’re logged in, your answers, your text, the language and the date. Only the site’s admin can read it. To have it removed, email us.',
         },
         {
           heading: 'When something breaks',
@@ -1104,7 +1104,7 @@ export const translations = {
       howPh: 'Tu puntaje, qué te ayudó, qué faltó…',
       name: 'Tu nombre',
       errName: 'Escribe tu nombre.',
-      whoSees: 'Solo el administrador del sitio ve tu nombre y tus respuestas.',
+      whoSees: 'Solo el administrador del sitio ve tu nombre, tus respuestas y, si iniciaste sesión, tu correo.',
       send: 'Enviar',
       sending: 'Enviando…',
       thanks: '¡Gracias! Tu opinión fue enviada.',
@@ -1913,7 +1913,7 @@ export const translations = {
     },
     privacy: {
       title: 'Privacidad y términos',
-      updated: 'Última actualización: 9 de noviembre de 2026',
+      updated: 'Última actualización: 27 de diciembre de 2026',
       intro: 'The Tanaj Hub es un sitio gratuito para aprender. Recopila lo mínimo posible, y esta página explica qué es.',
       sections: [
         {
@@ -1931,7 +1931,7 @@ export const translations = {
         },
         {
           heading: 'Cómo se usa',
-          body: 'Solo para hacer funcionar el sitio: mantener tu sesión iniciada, guardar tus notas y resultados, y enviarte un correo si se publica una pregunta que sugeriste. Tu información nunca se vende y el sitio no tiene anuncios.',
+          body: 'Solo para hacer funcionar el sitio: mantener tu sesión iniciada, guardar tus notas y resultados, y enviarte correos sobre tu cuenta, tu opinión o una pregunta que sugeriste y se publicó. Tu información nunca se vende y el sitio no tiene anuncios.',
         },
         {
           heading: 'Cookies y tu navegador',
@@ -1939,7 +1939,7 @@ export const translations = {
         },
         {
           heading: 'Opiniones',
-          body: 'Si envías tu opinión sobre el sitio, guardamos el nombre que escribes, tus respuestas, tu texto, el idioma y la fecha. Solo el administrador del sitio puede leerlo. Para eliminarlo, escríbenos.',
+          body: 'Si envías tu opinión sobre el sitio, guardamos el nombre que escribes, el correo de tu cuenta si iniciaste sesión, tus respuestas, tu texto, el idioma y la fecha. Solo el administrador del sitio puede leerlo. Para eliminarlo, escríbenos.',
         },
         {
           heading: 'Cuando algo falla',
@@ -2095,7 +2095,7 @@ export const translations = {
       howPh: 'הציון, מה עזר, מה היה חסר…',
       name: 'השם שלך',
       errName: 'נא לכתוב את שמך.',
-      whoSees: 'רק מנהל האתר רואה את שמך ואת תשובותיך.',
+      whoSees: 'רק מנהל האתר רואה את שמך, את תשובותיך ואת המייל שלך אם התחברת.',
       send: 'שליחה',
       sending: 'שולח…',
       thanks: 'תודה! המשוב נשלח.',
@@ -2904,7 +2904,7 @@ export const translations = {
     },
     privacy: {
       title: 'פרטיות ותנאים',
-      updated: 'עדכון אחרון: 9 בנובמבר 2026',
+      updated: 'עדכון אחרון: 27 בדצמבר 2026',
       intro: 'The Tanaj Hub הוא אתר לימוד חינמי. האתר אוסף כמה שפחות מידע, והעמוד הזה מסביר איזה מידע.',
       sections: [
         {
@@ -2922,7 +2922,7 @@ export const translations = {
         },
         {
           heading: 'איך המידע משמש',
-          body: 'רק להפעלת האתר: כדי להשאיר אתכם מחוברים, לשמור את ההערות והתוצאות שלכם, ולשלוח לכם מייל אם שאלה שהצעתם מתפרסמת. המידע שלכם אף פעם לא נמכר, ואין באתר פרסומות.',
+          body: 'רק להפעלת האתר: כדי להשאיר אתכם מחוברים, לשמור את ההערות והתוצאות שלכם, ולשלוח לכם מיילים על החשבון, על משוב ששלחתם או על שאלה שהצעתם ופורסמה. המידע שלכם אף פעם לא נמכר, ואין באתר פרסומות.',
         },
         {
           heading: 'עוגיות והדפדפן שלכם',
@@ -2930,7 +2930,7 @@ export const translations = {
         },
         {
           heading: 'משוב',
-          body: 'אם שולחים משוב על האתר, אנו שומרים את השם שנכתב, התשובות, הטקסט, השפה והתאריך. רק מנהל האתר יכול לקרוא אותו. להסרה, כתבו לנו.',
+          body: 'אם שולחים משוב על האתר, אנו שומרים את השם שנכתב, המייל של החשבון אם התחברתם, התשובות, הטקסט, השפה והתאריך. רק מנהל האתר יכול לקרוא אותו. להסרה, כתבו לנו.',
         },
         {
           heading: 'כשמשהו מתקלקל',

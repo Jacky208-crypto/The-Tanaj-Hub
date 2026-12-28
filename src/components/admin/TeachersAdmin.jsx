@@ -1,19 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminRpc } from '../../lib/adminApi';
 import styles from '../../pages/Admin.module.css';
-import { Field, Loading, TextInput } from './AdminKit';
+import { ChipPicker, Field, Loading, TextInput } from './AdminKit';
 
 // Who may create classes (supabase/classes_setup.sql). Teachers are added by
 // email, so it works before they sign up: they get the Teach page as soon as
-// they log in with that email.
+// they log in with that email. Adding someone emails them how to start, in the
+// language picked here (supabase/emails_setup.sql).
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const LANGS = [
+  { value: 'spanish', label: 'Spanish' },
+  { value: 'english', label: 'English' },
+  { value: 'hebrew', label: 'Hebrew' },
+];
 
 export default function TeachersAdmin({ notify }) {
   const [rows, setRows] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [email, setEmail] = useState('');
   const [school, setSchool] = useState('');
+  const [language, setLanguage] = useState('spanish');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -31,13 +39,14 @@ export default function TeachersAdmin({ notify }) {
       setError('Enter a valid email address.');
       return;
     }
+    const already = rows?.some((r) => r.email === clean);
     setBusy(true);
     setError('');
     try {
-      await adminRpc('admin_add_teacher', { teacher_email: clean, school_name: school.trim() || null });
+      await adminRpc('admin_add_teacher', { teacher_email: clean, school_name: school.trim() || null, teacher_language: language });
       setEmail('');
       setSchool('');
-      notify(`${clean} is now a teacher.`);
+      notify(already ? `${clean} was already a teacher; no email sent.` : `${clean} is now a teacher. We're emailing them how to start.`);
       load();
     } catch (err) {
       setError(err.message);
@@ -68,6 +77,9 @@ export default function TeachersAdmin({ notify }) {
             <TextInput value={school} onChange={setSchool} placeholder="School name" />
           </Field>
         </div>
+        <Field label="Language of their email" hint="They get an email saying their account is ready, with a link to build their class.">
+          <ChipPicker options={LANGS} value={[language]} onChange={(v) => setLanguage(v.at(-1) ?? language)} />
+        </Field>
         {error && <div className={styles.error}>{error}</div>}
         <div className={styles.actions}>
           <button type="submit" className={styles.primaryBtn} disabled={busy}>

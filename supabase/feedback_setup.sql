@@ -4,8 +4,8 @@
 -- (Run AFTER content_setup.sql, which defines is_admin().)
 --
 -- Anyone can send an answer; only admins can read or delete them
--- (/admin → Feedback). Each answer carries the name the sender typed (not checked, not linked to
--- their account).
+-- (/admin → Feedback). Each answer carries the name the sender typed
+-- (not checked) and, if they were logged in, their account's email.
 --
 -- Safe to re-run.
 -- ============================================================
@@ -32,9 +32,13 @@ alter table public.feedback drop constraint if exists feedback_name_required;
 alter table public.feedback add constraint feedback_name_required
   check (char_length(btrim(coalesce(name, ''))) between 2 and 80) not valid;
 
+-- The account's email if the sender was logged in, for the thank-you
+-- (emails_setup.sql). Filled in by the trigger below, never by the browser.
+alter table public.feedback add column if not exists email text;
+
 create index if not exists feedback_created_idx on public.feedback (created_at desc);
 
--- A site-wide cap so nobody can flood the table.
+-- Sets the date and email, and caps the site so nobody can flood the table.
 create or replace function public.limit_feedback()
 returns trigger
 language plpgsql
@@ -42,6 +46,8 @@ security definer set search_path = public
 as $$
 begin
   new.created_at := now();
+  new.email := (select u.email from auth.users u
+                 where u.id = auth.uid() and u.email_confirmed_at is not null);
   if (select count(*) from public.feedback where created_at > now() - interval '1 hour') >= 100 then
     raise exception 'feedback_busy';
   end if;

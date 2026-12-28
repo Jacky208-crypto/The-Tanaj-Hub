@@ -11,6 +11,8 @@ Run them in this order. Each is safe to run again.
    table. Anyone can read published content; only admins can change it.
 4. `submissions_setup.sql` — quiz questions suggested by visitors (see
    *Suggested questions* below).
+5. `feedback_setup.sql`, `classes_setup.sql`, then `emails_setup.sql` — the
+   last one sends the automatic emails (see *Automatic emails* below).
 
 ## Site content
 
@@ -101,6 +103,23 @@ editor, "Publish all", or the Table Editor. Each person is emailed once.
 
 Sends are queued through `pg_net`; if an email doesn't arrive, check
 Resend's *Logs* page, or `select * from net._http_response order by created desc limit 5;`
+
+## Automatic emails
+
+`emails_setup.sql` sends these through the same Resend setup as above:
+
+| Email | When | Language |
+| --- | --- | --- |
+| Welcome | a new account's first visit, once (password or Google) | the site's, at that moment |
+| Teacher account ready | you add them in /admin → Teachers | the one you pick there |
+| Feedback thank-you | feedback sent while logged in (to the account's email) | the site's |
+
+Changing the school of a teacher already on the list sends nothing; to email
+them again, remove and re-add them. The thank-you goes to an account at most
+once a day, 30 a day in total.
+
+*Confirm your email* and *reset your password* come from Supabase Auth instead
+(Dashboard → Authentication → Emails).
 
 ## Translated commentary (Rashi, Ramban, Metzudat Zion, midrash…)
 

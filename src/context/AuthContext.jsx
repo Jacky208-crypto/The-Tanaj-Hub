@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import * as auth from '../lib/supabaseClient';
+import { useLanguage } from './LanguageContext';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const { language } = useLanguage();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   // { userId, isAdmin } from the last admin check, so a stale answer for a
@@ -25,6 +27,11 @@ export function AuthProvider({ children }) {
       active = false;
     };
   }, []);
+
+  // A new account's first visit: send the welcome email, in the site's language.
+  useEffect(() => {
+    if (user) auth.requestWelcomeEmail(user, language).catch(() => {});
+  }, [user, language]);
 
   // Ask Supabase whether this account is in public.admins.
   useEffect(() => {

@@ -46,6 +46,9 @@ create table if not exists public.teacher_emails (
   created_at  timestamptz default now()
 );
 alter table public.teacher_emails enable row level security;
+-- The language of the "your teacher account is ready" email (emails_setup.sql).
+alter table public.teacher_emails add column if not exists language text not null default 'english'
+  check (language in ('english', 'spanish', 'hebrew'));
 
 insert into public.teacher_emails (email, school)
 select lower(u.email), t.school
@@ -90,7 +93,11 @@ begin
 end;
 $$;
 
-create or replace function public.admin_add_teacher(teacher_email text, school_name text default null)
+-- The older two-argument version would make calls ambiguous.
+drop function if exists public.admin_add_teacher(text, text);
+create or replace function public.admin_add_teacher(
+  teacher_email text, school_name text default null, teacher_language text default 'english'
+)
 returns void
 language plpgsql security definer set search_path = public
 as $$
@@ -98,8 +105,8 @@ begin
   if not public.is_admin() then
     raise exception 'Only admins can do this.' using errcode = '42501';
   end if;
-  insert into public.teacher_emails (email, school)
-  values (lower(btrim(teacher_email)), nullif(btrim(school_name), ''))
+  insert into public.teacher_emails (email, school, language)
+  values (lower(btrim(teacher_email)), nullif(btrim(school_name), ''), coalesce(teacher_language, 'english'))
   on conflict (email) do update set school = coalesce(excluded.school, public.teacher_emails.school);
 end;
 $$;
@@ -121,10 +128,10 @@ end;
 $$;
 
 revoke all on function public.admin_list_teachers() from public, anon;
-revoke all on function public.admin_add_teacher(text, text) from public, anon;
+revoke all on function public.admin_add_teacher(text, text, text) from public, anon;
 revoke all on function public.admin_remove_teacher(text) from public, anon;
 grant execute on function public.admin_list_teachers() to authenticated;
-grant execute on function public.admin_add_teacher(text, text) to authenticated;
+grant execute on function public.admin_add_teacher(text, text, text) to authenticated;
 grant execute on function public.admin_remove_teacher(text) to authenticated;
 
 -- ============================================================

@@ -250,6 +250,25 @@ export async function checkIsAdmin() {
   return (await parse(res)) === true;
 }
 
+// Asks for the one-time welcome email (supabase/emails_setup.sql). The database
+// decides whether it's due; this only avoids asking for older accounts.
+const WELCOME_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+let welcomeAskedFor = null; // one request per account per page load
+export async function requestWelcomeEmail(user, language) {
+  if (user.is_anonymous || !user.email) return;
+  if (!(Date.now() - Date.parse(user.created_at) < WELCOME_WINDOW_MS)) return;
+  if (welcomeAskedFor === user.id) return;
+  welcomeAskedFor = user.id;
+  const me = await currentAuth();
+  if (!me) return;
+  const res = await fetch(`${REST_URL}/rpc/send_welcome_email`, {
+    method: 'POST',
+    headers: dataHeaders(me.token),
+    body: JSON.stringify({ site_language: language }),
+  });
+  await parse(res);
+}
+
 function dataHeaders(token, extra = {}) {
   return {
     'Content-Type': 'application/json',
