@@ -732,7 +732,7 @@ export async function deleteClassQuestion(id) {
   await authed(`class_questions?id=eq.${id}`, { method: 'DELETE' });
 }
 
-// One assignment (a map activity opened from My classes). Row-Level Security
+// One assignment (a map activity opened from Your classes). Row-Level Security
 // only returns it to that class's teacher and students.
 export async function getAssignment(id) {
   const { data } = await authed(

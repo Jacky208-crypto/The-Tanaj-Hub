@@ -19,7 +19,7 @@ const readJson = (key) => {
 // (/tests/custom/:setId) or a simulator exam drawn from the question bank
 // (/tests/exam?count=35&minutes=60&quizzes=…).
 // With ?assignment=<id> it is a class assignment: the result is saved for the
-// teacher and "back" returns to My classes.
+// teacher and "back" returns to Your classes.
 export default function TestRun() {
   const { slug, setId } = useParams();
   const [params] = useSearchParams();

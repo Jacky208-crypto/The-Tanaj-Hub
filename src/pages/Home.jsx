@@ -11,7 +11,7 @@ import styles from './Home.module.css';
 
 export default function Home() {
   const navigate = useNavigate();
-  const { user, signOut, loading, isAdmin, isTeacher, teacherChecked, isAnonymous } = useAuth();
+  const { user, signOut, loading, isAdmin, isTeacher, isAnonymous } = useAuth();
 
   // A class account has no email or password: logging out loses it for good.
   const handleSignOut = () => {
@@ -34,7 +34,6 @@ export default function Home() {
     return () => { active = false; };
   }, [userId]);
   const mine = userId && joined?.userId === userId ? joined : null;
-  const noClass = teacherChecked && !isTeacher && mine?.classes?.length === 0;
 
   return (
     <div className={styles.page}>
@@ -55,11 +54,6 @@ export default function Home() {
                     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
                   </svg>
                   {t('home.admin')}
-                </button>
-              )}
-              {noClass && (
-                <button className={styles.adminBtn} onClick={() => navigate('/join')}>
-                  {t('classes.joinCta')}
                 </button>
               )}
               <button className={styles.welcome} onClick={() => navigate('/account')} title={t('account.title')}>

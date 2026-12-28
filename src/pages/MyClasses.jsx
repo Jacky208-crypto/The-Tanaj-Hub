@@ -159,6 +159,7 @@ export default function MyClasses() {
     if (!window.confirm(t('classes.leaveConfirm'))) return;
     try {
       await leaveClass(classId);
+      go(null);
       load();
     } catch {
       setError(t('classes.errGeneric'));
@@ -354,9 +355,9 @@ export default function MyClasses() {
   const isDone = (a) => (isQuizKind(a) ? Boolean(best[a.id]) : Boolean(responseFor[a.id]));
   const toDoCount = (cls) => countToDo(cls.assignments, attempts, responses);
 
-  // One class at a time: picked from the list (or the only one).
+  // One class at a time, opened from the list (?class=).
   const list = classes || [];
-  const pickedId = params.get('class') || (list.length === 1 ? list[0].classes.id : null);
+  const pickedId = params.get('class');
   const picked = list.find((m) => m.classes.id === pickedId);
   const tab = ['todo', 'done', 'announcements', 'leaderboard'].includes(params.get('tab')) ? params.get('tab') : 'todo';
   const go = (classId, nextTab) => {
@@ -414,7 +415,7 @@ export default function MyClasses() {
               role="tab"
               aria-selected={current === k}
               className={`${styles.tab} ${current === k ? styles.tabOn : ''}`}
-              onClick={() => go(params.get('class') ? cls.id : null, k)}
+              onClick={() => go(cls.id, k)}
             >
               {t(`classes.studentTab_${k}`)}
               {n > 0 && <span className={styles.tabCount}>{n}</span>}
@@ -469,7 +470,7 @@ export default function MyClasses() {
   return (
     <div className={styles.page} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
       <div className={styles.inner}>
-        {picked && list.length > 1
+        {picked
           ? <button className={styles.back} onClick={() => go(null)}>{t('classes.backToClasses')}</button>
           : <button className={styles.back} onClick={() => navigate('/')}>{t('nav.home')}</button>}
         {error && <div className={styles.error}>{error}</div>}
@@ -477,6 +478,7 @@ export default function MyClasses() {
         {picked ? classView(picked) : (
           <>
             <h1 className={styles.title}>{t('classes.myTitle')}</h1>
+            <p className={styles.sub}>{t('classes.mySubtitle')}</p>
             {streak > 0 && <span className={styles.streak}>{t('classes.streak', { n: streak })}</span>}
             {classes === null && !error && <p className={styles.empty}>{t('content.loading')}</p>}
             {classes && classes.length === 0 && (
@@ -501,11 +503,12 @@ export default function MyClasses() {
                 })}
               </div>
             )}
+            {/* Always here: anyone can be in several classes, teachers too. */}
+            <p style={{ marginTop: 16 }}>
+              <Link className={styles.primary} to="/join">{t('classes.joinAnother')}</Link>
+            </p>
           </>
         )}
-        <p className={styles.sub} style={{ marginTop: 16 }}>
-          <button className={styles.textBtn} onClick={() => navigate('/join')}>{t('classes.joinAnother')}</button>
-        </p>
       </div>
     </div>
   );
