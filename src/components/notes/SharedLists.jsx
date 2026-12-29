@@ -111,7 +111,6 @@ export function CommunityNotes({ language }) {
 
   return (
     <div className={styles.list}>
-      <p className={`${styles.hint} ${styles.center}`}>{s.communityIntro}</p>
       {!notes && !error && <p className={styles.center}>{s.loading}</p>}
       {notes?.length === 0 && <p className={`${styles.hint} ${styles.center}`}>{s.communityEmpty}</p>}
       {notes?.map((n) => (
