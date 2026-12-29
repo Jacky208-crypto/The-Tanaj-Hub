@@ -1035,7 +1035,7 @@ export const translations = {
       notesBtn: "Apuntes",
       searchBtn: "Buscar",
       mapBtn: "Mapa",
-      games: "Tanaj Games",
+      games: "Juegos del Tanaj",
       gamesDesc: "Cuatro juegos de Tanaj. Nuevos cada día.",
       gamesBtn: "Jugar",
       schoolsCta: "¿Eres profesor? Crea una clase en Tanaj Hub con códigos de acceso y preguntas.",
