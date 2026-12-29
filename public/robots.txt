@@ -4,5 +4,6 @@ Disallow: /admin
 Disallow: /account
 Disallow: /teach
 Disallow: /live
+Disallow: /shared
 
 Sitemap: https://thetanajhub.com/sitemap.xml

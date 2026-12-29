@@ -9,7 +9,7 @@ import { Placeholder } from '@tiptap/extensions';
 import { PassukQuote, Callout, Sketch } from './noteExtensions';
 import PassukPicker from './PassukPicker';
 import { noteStrings } from './noteStrings';
-import { noteToHtml } from './noteUtils';
+import { safeNoteHtml } from './noteUtils';
 import styles from './RichNote.module.css';
 import {
   UndoIcon, RedoIcon, BulletListIcon, OrderedListIcon, ChecklistIcon, QuoteIcon, PlusIcon, ChevronDownIcon,
@@ -193,7 +193,7 @@ export default function RichNoteEditor({
 
   const editor = useEditor({
     extensions: noteExtensions(s, placeholder),
-    content: noteToHtml(content),
+    content: safeNoteHtml(content),
     textDirection: 'auto',
     autofocus: autofocus ? 'end' : false,
     shouldRerenderOnTransaction: false,
@@ -235,7 +235,7 @@ export function RichNoteView({ content, language = 'english' }) {
   const s = noteStrings(language);
   const editor = useEditor({
     extensions: noteExtensions(s),
-    content: noteToHtml(content),
+    content: safeNoteHtml(content),
     editable: false,
     textDirection: 'auto',
     shouldRerenderOnTransaction: false,

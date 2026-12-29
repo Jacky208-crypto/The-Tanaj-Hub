@@ -44,9 +44,31 @@ export function readerLink(bookId, chapter, verse, lang) {
   return `/book/${bookId}?${params}`;
 }
 
+const CALLOUT_KINDS = ['question', 'insight', 'important'];
+const MAX_QUOTE = 200; // pesukim; the longest perek has 176
+
+// Notes can be written by other people, so tidy what a crafted one could
+// abuse: links that could take over this tab, box types that don't exist, and
+// quotes "covering" a billion pesukim (which would freeze the reader).
 function parse(html) {
-  return new DOMParser().parseFromString(noteToHtml(html), 'text/html');
+  const doc = new DOMParser().parseFromString(noteToHtml(html), 'text/html');
+  for (const a of doc.querySelectorAll('a')) {
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener noreferrer nofollow');
+  }
+  for (const el of doc.querySelectorAll('[data-callout]')) {
+    if (!CALLOUT_KINDS.includes(el.getAttribute('data-kind'))) el.setAttribute('data-kind', 'question');
+  }
+  for (const el of doc.querySelectorAll('[data-verse-to]')) {
+    const from = Number(el.getAttribute('data-verse'));
+    const to = Number(el.getAttribute('data-verse-to'));
+    if (!(to >= from && to - from <= MAX_QUOTE)) el.removeAttribute('data-verse-to');
+  }
+  return doc;
 }
+
+// A note's HTML, ready for the editor or the read-only view.
+export const safeNoteHtml = (body) => parse(body).body.innerHTML;
 
 // Every Question block in a note: { index, text, ref, answered }.
 export function extractQuestions(note) {

@@ -354,17 +354,34 @@ export async function createUserNote({ title, body, anchor }) {
   return Array.isArray(data) ? data[0] : data;
 }
 
+// Thrown when someone else saved the note first. `latest` is what's saved now.
+export class NoteConflictError extends Error {
+  constructor(latest) {
+    super('This note was changed by someone else.');
+    this.name = 'NoteConflictError';
+    this.latest = latest;
+  }
+}
+
 // Only the fields passed are changed (e.g. just `body`, or an anchor's verse_to).
-export async function updateUserNote(id, fields) {
+// `revision` is the version the edit started from: if the saved note has moved
+// on since (someone it's shared with edited it), nothing is overwritten and a
+// NoteConflictError is thrown. See supabase/note_sharing_setup.sql.
+export async function updateUserNote(id, fields, revision) {
   const me = await currentAuth();
   if (!me) throw new Error('Please log in to save notes.');
-  const res = await fetch(`${REST_URL}/user_notes?id=eq.${id}`, {
+  const onlyIf = revision == null ? '' : `&revision=eq.${revision}`;
+  const res = await fetch(`${REST_URL}/user_notes?id=eq.${id}${onlyIf}`, {
     method: 'PATCH',
     headers: dataHeaders(me.token, { Prefer: 'return=representation' }),
     body: JSON.stringify({ ...fields, updated_at: new Date().toISOString() }),
   });
-  const data = await parse(res);
-  return Array.isArray(data) ? data[0] : data;
+  const [saved] = (await parse(res)) || [];
+  if (saved) return saved;
+  const check = await fetch(`${REST_URL}/user_notes?id=eq.${id}`, { headers: dataHeaders(me.token) });
+  const [latest] = (await parse(check)) || [];
+  if (latest) throw new NoteConflictError(latest);
+  throw new Error('This note no longer exists.');
 }
 
 export async function deleteUserNote(id) {
@@ -424,9 +441,20 @@ async function authed(path, init = {}) {
   return { me, data: await parse(res) };
 }
 
-async function rpc(name, args = {}) {
+export async function rpc(name, args = {}) {
   const { data } = await authed(`rpc/${name}`, { method: 'POST', body: JSON.stringify(args) });
   return data;
+}
+
+// Same, for functions logged-out visitors may call too.
+export async function publicRpc(name, args = {}) {
+  const me = await currentAuth();
+  const res = await fetch(`${REST_URL}/rpc/${name}`, {
+    method: 'POST',
+    headers: me ? dataHeaders(me.token) : headers(),
+    body: JSON.stringify(args),
+  });
+  return parse(res);
 }
 
 // Whether the signed-in account is in public.teachers.

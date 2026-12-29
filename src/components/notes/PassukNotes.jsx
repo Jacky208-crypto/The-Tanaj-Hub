@@ -3,10 +3,14 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { bookLabel } from '../../data/books';
-import { createUserNote, updateUserNote, deleteUserNote } from '../../lib/supabaseClient';
+import { createUserNote, updateUserNote, NoteConflictError } from '../../lib/supabaseClient';
+import { discardEmptyNote } from '../../lib/noteSharing';
 // The editor is the biggest dependency on the page, so it downloads only for signed-in users.
 const RichNoteEditor = lazy(() => import('./RichNoteEditor'));
 import { noteStrings } from './noteStrings';
+import { shareStrings } from './shareStrings';
+import ConflictNotice from './ConflictNotice';
+import { useUnsavedWarning } from './useUnsavedWarning';
 import { PASSUK_COLORS, anchorRef, isEmptyHtml } from './noteUtils';
 import styles from './PassukNotes.module.css';
 import { EditIcon, CheckIcon, ContinueIcon, QuoteIcon, QuestionIcon, ArrowRightIcon } from './icons';
@@ -24,7 +28,7 @@ const covers = (note, verse) => note.verse_from && note.verse_from <= verse && v
 // Saves automatically. `notes` are the user's notes on this chapter (owned by
 // the reader so it can highlight quoted pesukim).
 export default function PassukNotes({
-  book, chapter, verse, verseText, readerLanguage, notes, setNotes, notesError, pendingAction, onActionDone,
+  book, chapter, verse, verseText, readerLanguage, notes, setNotes, notesReady, notesError, pendingAction, onActionDone,
 }) {
   const { user } = useAuth();
   const { language } = useLanguage();
@@ -37,6 +41,18 @@ export default function PassukNotes({
   const [editor, setEditor] = useState(null);
   const slotIds = useRef({}); // editor slot → note id (bridges the gap before `notes` updates)
   const chains = useRef({}); // editor slot → promise of its last save, so saves run in order
+  // One session per slot, kept while the panel is open:
+  //   revision  the version of the note the editor started from, so a save
+  //             never overwrites what someone it's shared with wrote meanwhile
+  //   html      text not saved yet (null = all saved); reopening the slot
+  //             shows this instead of the saved note
+  //   conflict  the version someone else saved, until the user chooses
+  const [sessions] = useState(() => new Map());
+  const session = useRef(null); // the open editor's
+  const [conflicts, setConflicts] = useState({}); // slot → their version, for display
+  const mounted = useRef(true);
+  const [copying, setCopying] = useState(false);
+  const [reloads, setReloads] = useState(0); // bumped to reopen the editor with their version
   const pending = useRef(null); // { timer, run } — debounced save not sent yet
 
   const perekNote = notes.find((n) => !n.verse_from);
@@ -57,27 +73,51 @@ export default function PassukNotes({
 
   const upsert = (note) => setNotes((prev) => [note, ...prev.filter((n) => n.id !== note.id)]);
 
-  function persist(key, noteAnchor, html) {
+  // Sends a session's newest text, after any save of the same slot still running.
+  function persist(from) {
+    const { key } = from;
+    if (from.conflict) return; // from.html waits until they choose
     setStatus('saving');
     const run = async () => {
+      const html = from.html;
+      if (from.conflict || html === null) return;
       const id = slotIds.current[key];
-      if (id && isEmptyHtml(html)) {
-        await deleteUserNote(id);
-        delete slotIds.current[key];
-        setNotes((prev) => prev.filter((n) => n.id !== id));
-      } else if (id) {
-        upsert(await updateUserNote(id, { body: html }));
+      // Revisions start at 1, so 0 = "opened before this note was known": asks
+      // instead of overwriting it.
+      const revision = from.revision ?? 0;
+      if (id) {
+        const empty = isEmptyHtml(html);
+        const saved = await updateUserNote(id, { body: empty ? '' : html }, revision);
+        from.revision = saved.revision;
+        if (empty && await discardEmptyNote(id)) {
+          delete slotIds.current[key];
+          from.revision = undefined;
+          setNotes((prev) => prev.filter((n) => n.id !== id));
+        } else {
+          upsert(saved);
+        }
       } else if (!isEmptyHtml(html)) {
-        const created = await createUserNote({ title: '', body: html, anchor: noteAnchor });
+        const created = await createUserNote({ title: '', body: html, anchor: from.anchor });
         slotIds.current[key] = created.id;
+        from.revision = created.revision;
         upsert(created);
       }
+      from.failed = false;
+      if (from.html === html) from.html = null; // nothing typed since
     };
     const next = (chains.current[key] || Promise.resolve()).then(run);
     chains.current[key] = next.catch(() => {});
     next
-      .then(() => setStatus('saved'))
+      .then(() => { if (!from.conflict) setStatus('saved'); })
       .catch((e) => {
+        if (e instanceof NoteConflictError) {
+          from.conflict = e.latest;
+          if (!mounted.current) { saveCopy(from).catch(() => {}); return; }
+          setStatus(null);
+          setConflicts((c) => ({ ...c, [key]: e.latest }));
+          return;
+        }
+        from.failed = true;
         setStatus('error');
         setError(/book_id|verse_from|column/i.test(e.message) ? s.migrationNeeded : e.message || s.saveError);
       });
@@ -93,14 +133,75 @@ export default function PassukNotes({
 
   function onChange(html) {
     if (pending.current) clearTimeout(pending.current.timer);
-    const key = slotKey;
-    const noteAnchor = anchor;
-    const run = () => persist(key, noteAnchor, html);
+    const from = session.current;
+    from.html = html;
+    from.anchor = anchor;
+    const run = () => persist(from);
     pending.current = { run, timer: setTimeout(() => { pending.current = null; run(); }, SAVE_DELAY) };
   }
 
-  // Save right away when switching pasuk/perek, or when the panel closes.
-  useEffect(() => flush, [slotKey]);
+  // Opening a slot: carry on with its unsaved text if there is any. Leaving it
+  // (or closing the panel) saves right away.
+  useEffect(() => {
+    if (sessions.get(slotKey)?.html == null) {
+      sessions.set(slotKey, { key: slotKey, revision: activeNote?.revision, html: null, conflict: null });
+    }
+    session.current = sessions.get(slotKey);
+    return flush;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slotKey, reloads, notesReady]);
+
+  // My text as a note of its own (not tied to the pasuk, where theirs stays).
+  async function saveCopy({ html, conflict }) {
+    if (isEmptyHtml(html)) return;
+    const name = conflict.title || anchorRef(conflict, language) || s.myNote;
+    await createUserNote({ title: shareStrings(language).copyOf(name), body: html });
+  }
+
+  // The panel closed: keep both versions of anything still unanswered, and
+  // try failed saves once more.
+  const onClose = useRef(null);
+  useEffect(() => {
+    onClose.current = () => {
+      for (const from of sessions.values()) {
+        if (from.conflict) saveCopy(from).catch(() => {});
+        else if (from.failed) persist(from);
+      }
+    };
+  });
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      onClose.current();
+    };
+  }, []);
+
+  useUnsavedWarning(() => [...sessions.values()].some((from) => from.html !== null));
+
+  function loadTheirs(from = session.current) {
+    if (from === session.current && pending.current) {
+      clearTimeout(pending.current.timer);
+      pending.current = null;
+    }
+    sessions.delete(from.key);
+    upsert(from.conflict);
+    setConflicts((c) => ({ ...c, [from.key]: undefined }));
+    setReloads((n) => n + 1);
+  }
+
+  async function keepCopy() {
+    const from = session.current;
+    setCopying(true);
+    try {
+      await saveCopy(from);
+      loadTheirs(from);
+    } catch (e) {
+      setStatus('error');
+      setError(e.message || s.saveError);
+    }
+    setCopying(false);
+  }
 
   async function continueNote() {
     flush();
@@ -228,20 +329,24 @@ export default function PassukNotes({
             </p>
           )}
 
-          <Suspense fallback={null}>
+          {/* Not before the notes load: typing would start a second note. */}
+          {notesReady && <Suspense fallback={null}>
           <RichNoteEditor
-            key={slotKey}
-            content={activeNote?.body || ''}
+            key={`${slotKey}:${reloads}`}
+            content={sessions.get(slotKey)?.html ?? activeNote?.body ?? ''}
             onChange={onChange}
             language={language}
             placeholder={scope === 'perek' ? s.perekPh : s.passukPh}
             onReady={setEditor}
             compact
           />
-          </Suspense>
+          </Suspense>}
         </>
       )}
 
+      {conflicts[slotKey] && (
+        <ConflictNotice language={language} onLoadTheirs={() => loadTheirs()} onKeepCopy={keepCopy} busy={copying} />
+      )}
       {status === 'error' && <p className={styles.error}>{error}</p>}
 
       {activeNote && (

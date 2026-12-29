@@ -190,3 +190,10 @@ export const TallerIcon = (p) => (
 export const ShorterIcon = (p) => (
   <Icon {...p}><path d="m7 20 5-5 5 5" /><path d="m7 4 5 5 5-5" /></Icon>
 );
+
+export const ShareIcon = (p) => (
+  <Icon {...p}>
+    <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
+    <line x1="8.6" y1="10.5" x2="15.4" y2="6.5" /><line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+  </Icon>
+);

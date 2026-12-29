@@ -35,10 +35,41 @@
 }
 
 .topicBar {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
   margin-bottom: 2rem;
+}
+
+.topicRow {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  align-items: start;
+  gap: 0.5rem 1rem;
+  padding: 0.85rem 0;
+}
+
+.topicRow + .topicRow {
+  border-top: 1px solid var(--border);
+}
+
+.topicLabel {
+  padding-top: 0.5rem; /* lines up with the first row of buttons */
+  color: var(--text-muted);
+  font-weight: bold;
+}
+
+.topicBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+@media (max-width: 600px) {
+  .topicRow {
+    grid-template-columns: 1fr;
+  }
+
+  .topicLabel {
+    padding-top: 0;
+  }
 }
 
 .topicBtn {

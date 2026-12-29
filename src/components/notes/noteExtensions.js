@@ -132,6 +132,19 @@ export const Callout = Node.create({
   },
 });
 
+// Notes can come from other people, so keep only shapes the board can draw:
+// one malformed shape would otherwise crash the page showing the note.
+const SHAPE_TYPES = ['rect', 'ellipse', 'diamond', 'arrow', 'line', 'pen', 'text'];
+const isNum = Number.isFinite;
+function validShapes(shapes) {
+  if (!Array.isArray(shapes)) return [];
+  return shapes.filter((sh) => sh && SHAPE_TYPES.includes(sh.type)
+    && (sh.label == null || typeof sh.label === 'string')
+    && (sh.type === 'pen'
+      ? Array.isArray(sh.points) && sh.points.length > 0 && sh.points.every((p) => Array.isArray(p) && isNum(p[0]) && isNum(p[1]))
+      : [sh.x1, sh.y1, sh.x2, sh.y2].every(isNum)));
+}
+
 // A small drawing board (boxes, circles, arrows, lines, pen, text) for
 // diagrams. The shapes are kept as JSON in the node.
 export const Sketch = Node.create({
@@ -149,7 +162,7 @@ export const Sketch = Node.create({
       shapes: {
         default: [],
         parseHTML: (el) => {
-          try { return JSON.parse(el.getAttribute('data-shapes') || '[]'); } catch { return []; }
+          try { return validShapes(JSON.parse(el.getAttribute('data-shapes') || '[]')); } catch { return []; }
         },
         renderHTML: (attrs) => ({ 'data-shapes': JSON.stringify(attrs.shapes || []) }),
       },

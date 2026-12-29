@@ -12,7 +12,7 @@ I participated in the International Chidon HaTanach, the Bible Competition for J
 - **Texts and commentary:** read every book of Torah, Nevi'im and Ketuvim chapter by chapter, with classical commentaries.
 - **Search:** search across the Tanach in all three languages.
 - **Practice questions, quizzes and tests:** by book and topic, with printable versions.
-- **Notes and summaries:** study notes for each topic, plus your own notes on any verse.
+- **Notes and summaries:** study notes for each topic, plus your own notes on any verse. Share them by link or email, or publish them (after review) for everyone.
 - **Biblical map:** places linked to the verses that mention them.
 - **Midrash highlights:** shown on the verses that have an interesting midrash.
 - **Tools for teachers:** classes with join codes, assignments with due dates, results per student, live quiz games, and printable worksheets.

@@ -23,6 +23,8 @@ const BookPage = lazy(() => import('./pages/BookPage'));
 const Quiz = lazy(() => import('./pages/Quiz'));
 const Summaries = lazy(() => import('./pages/Summaries'));
 const Notes = lazy(() => import('./pages/Notes'));
+const SharedNote = lazy(() => import('./pages/SharedNote'));
+const CommunityNote = lazy(() => import('./pages/CommunityNote'));
 const Search = lazy(() => import('./pages/Search'));
 const Login = lazy(() => import('./pages/Login'));
 const Suggest = lazy(() => import('./pages/Suggest'));
@@ -55,6 +57,9 @@ const MapPage = lazy(() => import('./pages/MapPage'));
 // Admin-only content editor; lazy so visitors never download it.
 const Admin = lazy(() => import('./pages/Admin'));
 
+
+// A share link is the key to a private note, so visit statistics never see it.
+const hideShareLinks = (event) => ({ ...event, url: event.url.replace(/\/shared\/.*$/, '/shared') });
 
 // Once the first page is up, quietly download the pages people go to next so
 // clicking through feels instant.
@@ -93,6 +98,9 @@ export default function App() {
             <Route path="/tests/:slug/print" element={<TestPrint />} />
             <Route path="/summaries" element={<Summaries />} />
             <Route path="/notes" element={<Notes />} />
+            <Route path="/shared/note/:noteId" element={<SharedNote />} />
+            <Route path="/shared/:token" element={<SharedNote />} />
+            <Route path="/community/:id" element={<CommunityNote />} />
             <Route path="/search" element={<Search />} />
             <Route
               path="/map"
@@ -142,7 +150,7 @@ export default function App() {
       </LanguageProvider>
       </ThemeProvider>
 
-      <Analytics />
+      <Analytics beforeSend={hideShareLinks} />
     </>
   );
 }

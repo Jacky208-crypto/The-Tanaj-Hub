@@ -24,7 +24,7 @@ const MIDRASH_PREFIX = 'midrash:';
 // open commentator (e.g. Rashi) follows them from verse to verse.
 export default function CommentaryPanel({
   book, chapter, verse, verseText, verseRTL, readerLanguage, initialSelected = null, onClose,
-  notes, setNotes, notesError, pendingAction, onActionDone, width, onResize,
+  notes, setNotes, notesReady, notesError, pendingAction, onActionDone, width, onResize,
 }) {
   const { t, language } = useLanguage();
   const midrashIndex = useMidrashIndex();
@@ -423,6 +423,7 @@ export default function CommentaryPanel({
           readerLanguage={readerLanguage}
           notes={notes}
           setNotes={setNotes}
+          notesReady={notesReady}
           notesError={notesError}
           pendingAction={pendingAction}
           onActionDone={onActionDone}

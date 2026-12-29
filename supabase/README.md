@@ -13,6 +13,7 @@ Run them in this order. Each is safe to run again.
    *Suggested questions* below).
 5. `feedback_setup.sql`, `classes_setup.sql`, then `emails_setup.sql` — the
    last one sends the automatic emails (see *Automatic emails* below).
+6. `note_sharing_setup.sql` — sharing personal notes (see *Shared notes* below).
 
 ## Site content
 
@@ -104,6 +105,22 @@ editor, "Publish all", or the Table Editor. Each person is emailed once.
 Sends are queued through `pg_net`; if an email doesn't arrive, check
 Resend's *Logs* page, or `select * from net._http_response order by created desc limit 5;`
 
+## Shared notes
+
+The **Share** button on a personal note (`/notes` → My Notes) offers a link, an
+invitation by account email, or the public **Community notes** list. For the first two
+the owner picks *read*, *comment* or *edit*.
+
+**Review:** /admin → **Community notes**. Nothing appears there until it's
+approved. When a published note is edited, the new text waits there too and
+visitors keep seeing the approved version. *Take down* removes a live note from
+the list; its owner keeps the note.
+
+`user_notes` stays readable only by its owner. Everyone else goes through the
+functions in `note_sharing_setup.sql`, which check access on every call.
+`user_notes.revision` counts edits, so two people saving at once get a warning
+instead of overwriting each other.
+
 ## Automatic emails
 
 `emails_setup.sql` sends these through the same Resend setup as above:
@@ -112,11 +129,14 @@ Resend's *Logs* page, or `select * from net._http_response order by created desc
 | --- | --- | --- |
 | Welcome | a new account's first visit, once (password or Google) | the site's, at that moment |
 | Teacher account ready | you add them in /admin → Teachers | the one you pick there |
+| A note was shared with you | someone shares a note with your account's email | the sharer's |
 | Feedback thank-you | feedback sent while logged in (to the account's email) | the site's |
 
 Changing the school of a teacher already on the list sends nothing; to email
 them again, remove and re-add them. The thank-you goes to an account at most
-once a day, 30 a day in total.
+once a day, 30 a day in total. The shared-note email goes only to existing
+accounts, once per note and person: at most 20 a day from one account, 5 a day
+to one person, 60 a day in total.
 
 *Confirm your email* and *reset your password* come from Supabase Auth instead
 (Dashboard → Authentication → Emails).

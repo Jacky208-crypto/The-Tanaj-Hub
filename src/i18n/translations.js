@@ -923,7 +923,7 @@ export const translations = {
     },
     privacy: {
       title: 'Privacy & Terms',
-      updated: 'Last updated: December 27, 2026',
+      updated: 'Last updated: December 28, 2026',
       intro: 'The Tanaj Hub is a free learning site. It collects as little as it can, and this page explains what that is.',
       sections: [
         {
@@ -932,7 +932,9 @@ export const translations = {
           items: [
             'Your name and email, and your password or Google sign-in. Passwords are stored securely by Supabase, never as plain text.',
             'Your quiz results.',
-            'Your personal notes. Other visitors can\'t see them.',
+            'Your personal notes. Other visitors can\'t see them unless you share them.',
+            'If you share a note: who you shared it with and the comments on it. People who can open it see your name, and the names of people who comment or edit. Anyone who has a share link can open it until you turn it off.',
+            'If you publish a note in Community notes: everyone can read it, with the name you choose or as Anonymous. The site\'s admin reads it first and sees your name and email.',
             'Questions you suggest, along with your name and email.',
           'If you join a class with a code: your nickname, and your results, answers and progress on the work your teacher assigns. Your teacher can see these. No name or email.',
           'If you use class features: your points and streak, and your scores in live games. Other students only see nicknames, and class points only if your teacher turns them on.',
@@ -941,7 +943,7 @@ export const translations = {
         },
         {
           heading: 'How it is used',
-          body: 'Only to run the site: keeping you logged in, saving your notes and quiz results, and emailing you about your account, your feedback, or a question you suggested that is published. Your information is never sold, and the site has no ads.',
+          body: 'Only to run the site: keeping you logged in, saving your notes and quiz results, and emailing you about your account, your feedback, a note someone shares with you, or a question you suggested that is published. Your information is never sold, and the site has no ads.',
         },
         {
           heading: 'Cookies and your browser',
@@ -970,7 +972,7 @@ export const translations = {
         },
         {
           heading: 'Your data',
-          body: 'You can delete your notes at any time. You can download your data or delete your account on your account page, which you open by clicking your name on the home page. You can also email the address below. Deleting your account removes your notes, quiz results and suggestions. Questions that were already published stay in the quizzes, without your name. If you are a teacher and delete your account, the classes you created are deleted with it. Class accounts with no activity for 12 months are deleted automatically.',
+          body: 'You can delete your notes at any time. You can download your data or delete your account on your account page, which you open by clicking your name on the home page. You can also email the address below. Deleting your account removes your notes (shared and published ones too), comments, quiz results and suggestions. Questions that were already published stay in the quizzes, without your name. If you are a teacher and delete your account, the classes you created are deleted with it. Class accounts with no activity for 12 months are deleted automatically.',
         },
         {
           heading: 'Terms of use',
@@ -1915,7 +1917,7 @@ export const translations = {
     },
     privacy: {
       title: 'Privacidad y términos',
-      updated: 'Última actualización: 27 de diciembre de 2026',
+      updated: 'Última actualización: 28 de diciembre de 2026',
       intro: 'The Tanaj Hub es un sitio gratuito para aprender. Recopila lo mínimo posible, y esta página explica qué es.',
       sections: [
         {
@@ -1924,7 +1926,9 @@ export const translations = {
           items: [
             'Tu nombre y correo, y tu contraseña o inicio de sesión con Google. Supabase guarda las contraseñas de forma segura, nunca como texto simple.',
             'Tus resultados de los cuestionarios.',
-            'Tus notas personales. Los demás visitantes no pueden verlas.',
+            'Tus notas personales. Los demás visitantes no pueden verlas, salvo que las compartas.',
+            'Si compartes un apunte: con quién lo compartes y sus comentarios. Quienes puedan abrirlo ven tu nombre y el de quienes comentan o editan. Cualquiera que tenga el enlace puede abrirlo hasta que lo desactives.',
+            'Si publicas un apunte en Apuntes de la comunidad: todos pueden leerlo, con el nombre que elijas o como Anónimo. El administrador del sitio lo lee antes y ve tu nombre y correo.',
             'Las preguntas que sugieres, junto con tu nombre y correo.',
           'Si te unes a una clase con un código: tu apodo, y tus resultados, respuestas y avances en el trabajo que asigna tu docente. Tu docente puede verlos. Sin nombre ni correo.',
           'Si usas las funciones de clase: tus puntos y tu racha, y tus puntajes en los juegos en vivo. Los demás estudiantes solo ven apodos, y los puntos de la clase solo si tu docente los activa.',
@@ -1933,7 +1937,7 @@ export const translations = {
         },
         {
           heading: 'Cómo se usa',
-          body: 'Solo para hacer funcionar el sitio: mantener tu sesión iniciada, guardar tus notas y resultados, y enviarte correos sobre tu cuenta, tu opinión o una pregunta que sugeriste y se publicó. Tu información nunca se vende y el sitio no tiene anuncios.',
+          body: 'Solo para hacer funcionar el sitio: mantener tu sesión iniciada, guardar tus notas y resultados, y enviarte correos sobre tu cuenta, tu opinión, un apunte que compartan contigo o una pregunta que sugeriste y se publicó. Tu información nunca se vende y el sitio no tiene anuncios.',
         },
         {
           heading: 'Cookies y tu navegador',
@@ -1962,7 +1966,7 @@ export const translations = {
         },
         {
           heading: 'Tus datos',
-          body: 'Puedes borrar tus notas en cualquier momento. Puedes descargar tus datos o eliminar tu cuenta en la página de tu cuenta, que se abre al hacer clic en tu nombre en la página de inicio. También puedes escribir a la dirección de abajo. Al eliminar tu cuenta se borran tus notas, resultados y sugerencias. Las preguntas ya publicadas permanecen en los cuestionarios, sin tu nombre. Si eres docente y eliminas tu cuenta, las clases que creaste se eliminan con ella. Las cuentas de clase sin actividad durante 12 meses se eliminan automáticamente.',
+          body: 'Puedes borrar tus notas en cualquier momento. Puedes descargar tus datos o eliminar tu cuenta en la página de tu cuenta, que se abre al hacer clic en tu nombre en la página de inicio. También puedes escribir a la dirección de abajo. Al eliminar tu cuenta se borran tus notas (también las compartidas y publicadas), comentarios, resultados y sugerencias. Las preguntas ya publicadas permanecen en los cuestionarios, sin tu nombre. Si eres docente y eliminas tu cuenta, las clases que creaste se eliminan con ella. Las cuentas de clase sin actividad durante 12 meses se eliminan automáticamente.',
         },
         {
           heading: 'Términos de uso',
@@ -2907,7 +2911,7 @@ export const translations = {
     },
     privacy: {
       title: 'פרטיות ותנאים',
-      updated: 'עדכון אחרון: 27 בדצמבר 2026',
+      updated: 'עדכון אחרון: 28 בדצמבר 2026',
       intro: 'The Tanaj Hub הוא אתר לימוד חינמי. האתר אוסף כמה שפחות מידע, והעמוד הזה מסביר איזה מידע.',
       sections: [
         {
@@ -2916,7 +2920,9 @@ export const translations = {
           items: [
             'שם וכתובת מייל, וגם סיסמה או התחברות דרך Google. הסיסמאות נשמרות בצורה מאובטחת ב-Supabase, ואף פעם לא כטקסט גלוי.',
             'תוצאות חידונים.',
-            'הערות אישיות. מבקרים אחרים לא יכולים לראות אותן.',
+            'הערות אישיות. מבקרים אחרים לא יכולים לראות אותן, אלא אם תשתפו אותן.',
+            'אם משתפים הערה: עם מי שיתפתם ואת התגובות עליה. מי שיכול לפתוח אותה רואה את השם שלכם ואת שמות המגיבים והעורכים. כל מי שיש לו את הקישור יכול לפתוח אותה עד שתכבו אותו.',
+            'אם מפרסמים הערה בהערות הקהילה: כולם יכולים לקרוא אותה, עם השם שתבחרו או כאנונימי. מנהל האתר קורא אותה לפני כן ורואה את השם והמייל שלכם.',
             'שאלות שהצעתם, יחד עם השם וכתובת המייל שלכם.',
           'אם מצטרפים לכיתה עם קוד: הכינוי, והתוצאות, התשובות וההתקדמות שלכם בעבודה שהמורה מקצה. המורה יכול לראות אותם. בלי שם ובלי מייל.',
           'אם משתמשים בכלי הכיתה: הנקודות והרצף, והציונים במשחקים חיים. תלמידים אחרים רואים רק כינויים, ואת נקודות הכיתה רק אם המורה הפעיל אותן.',
@@ -2925,7 +2931,7 @@ export const translations = {
         },
         {
           heading: 'איך המידע משמש',
-          body: 'רק להפעלת האתר: כדי להשאיר אתכם מחוברים, לשמור את ההערות והתוצאות שלכם, ולשלוח לכם מיילים על החשבון, על משוב ששלחתם או על שאלה שהצעתם ופורסמה. המידע שלכם אף פעם לא נמכר, ואין באתר פרסומות.',
+          body: 'רק להפעלת האתר: כדי להשאיר אתכם מחוברים, לשמור את ההערות והתוצאות שלכם, ולשלוח לכם מיילים על החשבון, על משוב ששלחתם, על הערה ששיתפו איתכם או על שאלה שהצעתם ופורסמה. המידע שלכם אף פעם לא נמכר, ואין באתר פרסומות.',
         },
         {
           heading: 'עוגיות והדפדפן שלכם',
@@ -2954,7 +2960,7 @@ export const translations = {
         },
         {
           heading: 'המידע שלכם',
-          body: 'אפשר למחוק את ההערות שלכם בכל זמן. אפשר להוריד את המידע שלכם או למחוק את החשבון בעמוד החשבון, שנפתח בלחיצה על השם שלכם בעמוד הבית. אפשר גם לכתוב לכתובת שלמטה. מחיקת החשבון מוחקת את ההערות, התוצאות וההצעות שלכם. שאלות שכבר פורסמו נשארות בחידונים, בלי השם שלכם. אם אתם מורים ומוחקים את החשבון, הכיתות שיצרתם נמחקות איתו. חשבונות כיתה ללא פעילות במשך 12 חודשים נמחקים אוטומטית.',
+          body: 'אפשר למחוק את ההערות שלכם בכל זמן. אפשר להוריד את המידע שלכם או למחוק את החשבון בעמוד החשבון, שנפתח בלחיצה על השם שלכם בעמוד הבית. אפשר גם לכתוב לכתובת שלמטה. מחיקת החשבון מוחקת את ההערות (גם אלה ששותפו ופורסמו), התגובות, התוצאות וההצעות שלכם. שאלות שכבר פורסמו נשארות בחידונים, בלי השם שלכם. אם אתם מורים ומוחקים את החשבון, הכיתות שיצרתם נמחקות איתו. חשבונות כיתה ללא פעילות במשך 12 חודשים נמחקים אוטומטית.',
         },
         {
           heading: 'תנאי שימוש',

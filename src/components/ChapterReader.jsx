@@ -237,7 +237,7 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
     const initial = {};
     for (const ch of chapterNums) {
       keys[ch] = `${user.id}:${book.id}:${ch}`;
-      initial[ch] = notesCache.get(keys[ch]) || [];
+      if (notesCache.has(keys[ch])) initial[ch] = notesCache.get(keys[ch]); // left out = still loading
     }
     notesKeys.current = keys;
     setNotesByChapter(initial);
@@ -595,6 +595,7 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
           onClose={closeCommentary}
           notes={chapterNotes}
           setNotes={updateChapterNotes}
+          notesReady={Boolean(notesError || notesByChapter[focusChapter])}
           notesError={notesError}
           pendingAction={pendingAction}
           onActionDone={clearPendingAction}
