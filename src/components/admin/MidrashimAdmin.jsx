@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { insertRow, updateRow, deleteRow, slugify } from '../../lib/adminApi';
+import { MIDRASH_PREFIX, readerPath } from '../../lib/readerUrl';
 import { allBooks } from '../../data/books';
 import styles from '../../pages/Admin.module.css';
 import { Loading, Field, LangInputs, TextInput, EditorShell } from './AdminKit';
@@ -24,7 +25,7 @@ function anchorProblem(anchor) {
 function siteLink(anchor, id) {
   const m = anchor.match(/^(.*) (\d+):(\d+)$/);
   const book = m && bookBySefaria.get(m[1]);
-  return book ? `/book/${book.id}?chapter=${m[2]}&verse=${m[3]}&midrash=${id}` : null;
+  return book ? readerPath({ book: book.id, chapter: m[2], verse: m[3], source: MIDRASH_PREFIX + id }) : null;
 }
 
 function toForm(row) {

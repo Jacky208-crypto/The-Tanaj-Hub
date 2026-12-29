@@ -6,4 +6,18 @@ Disallow: /teach
 Disallow: /live
 Disallow: /shared
 
+# Apps that show a card under a link. They only fetch links people send, so
+# they may read the title of a shared note (search engines may not).
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: Slackbot-LinkExpanding
+User-agent: TelegramBot
+User-agent: Discordbot
+User-agent: WhatsApp
+Disallow: /admin
+Disallow: /account
+
 Sitemap: https://thetanajhub.com/sitemap.xml

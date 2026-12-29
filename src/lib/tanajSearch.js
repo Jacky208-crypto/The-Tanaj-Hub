@@ -13,7 +13,7 @@
 import { allBooks } from '../data/books';
 import { cached, DAY } from './cache';
 import { applySpanishFixes } from './spanishText';
-import { cleanVerse } from './verseText';
+import { cleanVerse } from './cleanVerse';
 
 // The exact JPS English edition the reader requests.
 const JPS_VERSION = 'Tanakh: The Holy Scriptures, published by JPS';

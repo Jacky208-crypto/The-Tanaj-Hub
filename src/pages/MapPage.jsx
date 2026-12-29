@@ -17,6 +17,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { getAssignment, getMyResponses, saveResponse } from '../lib/supabaseClient';
 import { usePageTitle } from '../lib/pageTitle';
+import { readerPath } from '../lib/readerUrl';
 import styles from './MapPage.module.css';
 
 class MapErrorBoundary extends Component {
@@ -482,7 +483,7 @@ function PlacePopup({ place, navigate, t, language, chapterFilter }) {
       .flatMap(([c, verses]) => verses.map((v) => [Number(c), v]));
   };
   const goTo = (id, chapter, verse) =>
-    navigate(`/book/${id}?chapter=${chapter}&verse=${verse}&lang=${language}`);
+    navigate(readerPath({ book: id, chapter, verse, lang: language }));
   const onBook = (id) => {
     const verses = versesIn(id);
     if (!verses.length) navigate(`/book/${id}`);

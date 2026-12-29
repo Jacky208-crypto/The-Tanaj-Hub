@@ -3,6 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { bookLabel } from '../data/books';
 import { parashiot, getParasha, parashaChapters } from '../data/parashiot';
 import { usePageTitle } from '../lib/pageTitle';
+import { MIDRASH_PREFIX, readerPath } from '../lib/readerUrl';
 import { useAuth } from '../context/AuthContext';
 import { getUserNotesForChapter } from '../lib/supabaseClient';
 import { noteStrings } from './notes/noteStrings';
@@ -52,7 +53,7 @@ const notesCache = new Map();
 const MIN_PANEL_WIDTH = 420;
 const PANEL_WIDTH_KEY = 'tanaj-commentary-width';
 
-export default function ChapterReader({ book, initialChapter = null, initialParasha = null, initialVerse = null, initialLanguage = null, initialMidrash = null }) {
+export default function ChapterReader({ book, initialChapter = null, initialParasha = null, initialVerse = null, initialLanguage = null, initialSource = null }) {
   const { t, language: uiLanguage } = useLanguage();
   const { user } = useAuth();
   const ns = noteStrings(uiLanguage);
@@ -77,21 +78,34 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
   const [selected, setSelected] = useState(null); // { chapter, verse }
   const selectedVerse = selected?.verse ?? null;
   const selectedChapter = selected?.chapter ?? null;
-  const setSelection = useCallback((chapter, verse) => setSelected(verse ? { chapter, verse } : null), []);
-  // A curated midrash to open in the panel once the verse from the URL renders.
-  const pendingMidrashRef = useRef(null);
+  // A pasuk a link brought us to without opening its panel: { chapter, verse }.
+  // It stays in the address until something else is opened.
+  const [linkedVerse, setLinkedVerse] = useState(null);
+  const setSelection = useCallback((chapter, verse) => {
+    pendingVerseRef.current = null;
+    setLinkedVerse(null);
+    setSelected({ chapter, verse });
+  }, []);
+  // A commentary to open in the panel once the verse from the URL renders.
+  const pendingSourceRef = useRef(null);
   const [panelStart, setPanelStart] = useState(null);
+  // What the panel has open now: a commentator's title, midrash:<id>, or null for the list.
+  const [openSource, setOpenSource] = useState(null);
   const closeCommentary = useCallback(() => setSelected(null), []);
 
   const chapterNums = useMemo(() => (view ? view.chapters.map((c) => c.chapter) : []), [view]);
   // The chapter whose notes and commentary are showing: the clicked pasuk's.
   const focusChapter = selectedChapter ?? chapterNums[0] ?? null;
 
-  // Tab name: "Shmuel Alef 12", "Bereshit · Noach", or "Shmuel Alef 12:2 with commentary".
+  // Tab name: "Shmuel Alef 12", "Bereshit · Noach", "Shmuel Alef 12:2",
+  // "Shmuel Alef 12:2 with commentary" or "Shmuel Alef 12:2 · Radak".
   const bookName = bookLabel(book.id, uiLanguage);
   usePageTitle(view
     ? (selectedVerse
-      ? t('a11y.withCommentary', { ref: `${bookName} ${selectedChapter}:${selectedVerse}` })
+      ? (openSource && !openSource.startsWith(MIDRASH_PREFIX)
+        ? `${bookName} ${selectedChapter}:${selectedVerse} · ${openSource}`
+        : t('a11y.withCommentary', { ref: `${bookName} ${selectedChapter}:${selectedVerse}` }))
+      : linkedVerse ? `${bookName} ${linkedVerse.chapter}:${linkedVerse.verse}`
       : view.parasha ? `${bookName} · ${uiLanguage === 'hebrew' ? view.parasha.he : view.parasha.label}` : `${bookName} ${chapterNums[0]}`)
     : null);
 
@@ -137,8 +151,10 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
 
   const loadView = useCallback(async (nextView, lang) => {
     const chapters = nextView.chapters.map((c) => c.chapter);
+    pendingVerseRef.current = null;
     setView(nextView);
     setSelected(null);
+    setLinkedVerse(null);
     setLoading(true);
     setError(null);
     setSpanishError(null);
@@ -161,20 +177,9 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
   const openChapter = useCallback((num, lang) => loadView({ chapters: [{ chapter: num, start: 1, end: null }], parasha: null }, lang), [loadView]);
   const openParasha = useCallback((p, lang) => loadView({ chapters: parashaChapters(p), parasha: p }, lang), [loadView]);
 
-  // Keep the address in step with an open parasha so it can be bookmarked
-  // or shared, without re-triggering the load below.
-  const syncUrl = (parashaId) => {
-    const url = new URL(window.location.href);
-    url.searchParams.delete('chapter');
-    url.searchParams.delete('verse');
-    url.searchParams.delete('midrash');
-    if (parashaId) url.searchParams.set('parasha', parashaId); else url.searchParams.delete('parasha');
-    window.history.replaceState(window.history.state, '', url);
-  };
-
-  // When arriving from Tanaj Search (/book/:id?chapter=N&verse=M&lang=L) or a
-  // shared parasha link (?parasha=noach), open it in the requested language
-  // and remember the verse so it can be scrolled to once rendered.
+  // When arriving from Tanaj Search or a shared link (lib/readerUrl.js), open
+  // it in the requested language and remember the verse so it can be scrolled
+  // to once rendered.
   useEffect(() => {
     const lang = initialLanguage || 'hebrew';
     setLanguage(lang);
@@ -187,10 +192,10 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
       openChapter(initialChapter, lang);
     }
     pendingVerseRef.current = initialVerse ? { chapter: initialChapter || parasha?.from[0], verse: initialVerse } : null;
-    pendingMidrashRef.current = initialVerse && initialMidrash ? initialMidrash : null;
+    pendingSourceRef.current = initialVerse ? initialSource : null;
     setHighlightVerse(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [book.id, initialChapter, initialParasha, initialVerse, initialLanguage, initialMidrash]);
+  }, [book.id, initialChapter, initialParasha, initialVerse, initialLanguage, initialSource]);
 
   const activeLoading = language === 'spanish' ? loadingSpanish : loading;
   const activeError = language === 'spanish' ? spanishError : error;
@@ -216,14 +221,39 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
 
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setHighlightVerse(key);
-    if (pendingMidrashRef.current) {
-      setPanelStart(`midrash:${pendingMidrashRef.current}`);
+    if (pendingSourceRef.current) {
+      setPanelStart(pendingSourceRef.current);
+      setOpenSource(pendingSourceRef.current);
       setSelection(target.chapter, target.verse);
-      pendingMidrashRef.current = null;
+      pendingSourceRef.current = null;
+    } else {
+      setLinkedVerse(target);
     }
     const timer = setTimeout(() => setHighlightVerse(null), 2500);
     return () => clearTimeout(timer);
   }, [ready, setSelection]);
+
+  // Keep the address on exactly what is open, so copying it (or refreshing)
+  // comes back to the same perek, pasuk and commentary. It bypasses the router
+  // on purpose: a router navigation would load the text again.
+  const parashaId = view?.parasha?.id;
+  const openChapterNum = view && !view.parasha ? view.chapters[0].chapter : null;
+  const urlVerse = selected || linkedVerse;
+  useEffect(() => {
+    // Still on the way to the pasuk a link asked for: leave its address alone.
+    if (pendingVerseRef.current) return;
+    const path = readerPath({
+      book: book.id,
+      chapter: urlVerse?.chapter ?? openChapterNum,
+      verse: urlVerse?.verse,
+      source: selected ? openSource : null,
+      parasha: parashaId,
+      lang: view ? language : null,
+    });
+    if (path !== window.location.pathname + window.location.search) {
+      window.history.replaceState(window.history.state, '', path);
+    }
+  }, [book.id, view, openChapterNum, parashaId, urlVerse, selected, openSource, language]);
 
   const notesKeys = useRef({});
   useEffect(() => {
@@ -390,12 +420,10 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
   };
 
   const handleSelectChapter = (num) => {
-    syncUrl(null);
     openChapter(num, language);
   };
 
   const handleSelectParasha = (p) => {
-    syncUrl(p.id);
     openParasha(p, language);
   };
 
@@ -406,9 +434,10 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
   };
 
   const goBack = () => {
-    syncUrl(null);
+    pendingVerseRef.current = null;
     setView(null);
     setSelected(null);
+    setLinkedVerse(null);
     setTexts({});
     setSpanishTexts({});
     setError(null);
@@ -592,6 +621,7 @@ export default function ChapterReader({ book, initialChapter = null, initialPara
           verseRTL={isRTL}
           readerLanguage={language}
           initialSelected={panelStart}
+          onSourceChange={setOpenSource}
           onClose={closeCommentary}
           notes={chapterNotes}
           setNotes={updateChapterNotes}

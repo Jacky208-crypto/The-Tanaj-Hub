@@ -87,7 +87,8 @@ export default function App() {
             <Route path="/torah" element={<Torah />} />
             <Route path="/neviim" element={<Neviim />} />
             <Route path="/ketuvim" element={<Ketuvim />} />
-            <Route path="/book/:bookId" element={<BookPage />} />
+            <Route path="/book/:bookId/parasha/:parashaId" element={<BookPage />} />
+            <Route path="/book/:bookId/:chapter?/:verse?/:source?" element={<BookPage />} />
             <Route path="/quiz" element={<Quiz />} />
             <Route path="/quiz/print" element={<QuizPrint />} />
             <Route path="/tests" element={<Tests />} />

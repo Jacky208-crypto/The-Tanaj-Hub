@@ -1,4 +1,5 @@
 import { bookLabel } from '../../data/books';
+import { readerPath } from '../../lib/readerUrl';
 
 // Highlight colors a quoted pasuk can have (also used to mark it in the reader).
 export const PASSUK_COLORS = ['yellow', 'green', 'blue', 'pink', 'purple'];
@@ -38,10 +39,7 @@ export function anchorTitle(note, s, language) {
 }
 
 export function readerLink(bookId, chapter, verse, lang) {
-  const params = new URLSearchParams({ chapter: String(chapter) });
-  if (verse) params.set('verse', String(verse));
-  if (lang) params.set('lang', lang);
-  return `/book/${bookId}?${params}`;
+  return readerPath({ book: bookId, chapter, verse, lang });
 }
 
 const CALLOUT_KINDS = ['question', 'insight', 'important'];

@@ -8,6 +8,7 @@ import {
 import { bookLabel } from '../data/books';
 import { useLanguage } from '../context/LanguageContext';
 import { usePageTitle } from '../lib/pageTitle';
+import { readerPath } from '../lib/readerUrl';
 import styles from './Search.module.css';
 
 const LANGUAGES = ['hebrew', 'english', 'spanish'];
@@ -192,7 +193,7 @@ export default function Search() {
               <button
                 key={r.key}
                 className={styles.result}
-                onClick={() => navigate(`/book/${r.bookId}?chapter=${r.chapter}&verse=${r.verse}&lang=${searchedLang}`)}
+                onClick={() => navigate(readerPath({ book: r.bookId, chapter: r.chapter, verse: r.verse, lang: searchedLang }))}
               >
                 <span className={styles.ref}>
                   {bookLabel(r.bookId, uiLanguage)} {r.chapter}:{r.verse}

@@ -1,5 +1,17 @@
 {
     "rewrites": [
+      {
+        "source": "/:path((?!api/).*)",
+        "has": [
+          {
+            "type": "header",
+            "key": "user-agent",
+            "value": "(?:WhatsApp/.*|.*(?:facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Google-PageRenderer|redditbot|Mastodon/|Bluesky Cardyb|Iframely|Embedly).*)"
+          }
+        ],
+        "destination": "/api/preview?path=/:path"
+      },
+      { "source": "/book/:book/(.*)", "destination": "/book/:book" },
       { "source": "/((?!api/).*)", "destination": "/" }
     ]
 }

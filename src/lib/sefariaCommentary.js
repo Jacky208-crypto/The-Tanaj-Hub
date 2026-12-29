@@ -1,4 +1,5 @@
 import { cached, lookup, store, DAY } from './cache';
+import { FEATURED_COMMENTATORS } from '../data/commentators';
 
 // Commentary for a single verse, pulled from Sefaria.
 //
@@ -9,22 +10,6 @@ import { cached, lookup, store, DAY } from './cache';
 //      of commentators first and tuck the rest behind "More commentaries".
 //   2. fetchSourceText(group) — the actual Hebrew + English text for one group,
 //      fetched only when the user opens it.
-
-// Shown first, in this order, whenever Sefaria has them for the verse.
-const FEATURED_COMMENTATORS = [
-  'Rashi',
-  'Steinsaltz',
-  'Ramban',
-  'Ibn Ezra',
-  'Sforno',
-  'Rashbam',
-  'Or HaChaim',
-  'Radak',
-  'Metzudat David',
-  'Metzudat Zion',
-  'Malbim',
-  'Ralbag',
-];
 
 // Midrash texts are whole passages, so cap how many we fetch per collection.
 const MAX_REFS_PER_GROUP = 8;

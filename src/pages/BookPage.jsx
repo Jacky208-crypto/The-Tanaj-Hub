@@ -1,24 +1,28 @@
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { getBookById, bookLabel } from '../data/books';
+import { MIDRASH_PREFIX, sourceFromSegment } from '../lib/readerUrl';
 import ChapterReader from '../components/ChapterReader';
 import { useLanguage } from '../context/LanguageContext';
 import styles from './BookPage.module.css';
 
+// The address says what to open (lib/readerUrl.js). Links from before the
+// perek and pasuk were part of the path (?chapter=3&verse=5) still work.
 export default function BookPage() {
-  const { bookId } = useParams();
+  const { bookId, chapter, verse, source, parashaId } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { t, language } = useLanguage();
   const book = getBookById(bookId);
-  const chapterParam = Number(searchParams.get('chapter'));
+  const chapterParam = Number(chapter ?? searchParams.get('chapter'));
   const initialChapter =
-    book && chapterParam >= 1 && chapterParam <= book.chapters ? chapterParam : null;
-  const initialParasha = searchParams.get('parasha');
-  const verseParam = Number(searchParams.get('verse'));
-  const initialVerse = verseParam >= 1 ? verseParam : null;
+    book && Number.isInteger(chapterParam) && chapterParam >= 1 && chapterParam <= book.chapters ? chapterParam : null;
+  const initialParasha = parashaId || searchParams.get('parasha');
+  const verseParam = Number(verse ?? searchParams.get('verse'));
+  const initialVerse = Number.isInteger(verseParam) && verseParam >= 1 ? verseParam : null;
   const langParam = searchParams.get('lang');
   const initialLanguage = ['hebrew', 'english', 'spanish'].includes(langParam) ? langParam : null;
-  const initialMidrash = searchParams.get('midrash');
+  const midrash = searchParams.get('midrash');
+  const initialSource = midrash ? MIDRASH_PREFIX + midrash : sourceFromSegment(source);
 
   if (!book) {
     return (
@@ -35,7 +39,7 @@ export default function BookPage() {
         <button className="back-btn" onClick={() => navigate(-1)}>{t('nav.back')}</button>
         <h1 className={styles.title}>{bookLabel(book.id, language)}</h1>
       </div>
-      <ChapterReader book={book} initialChapter={initialChapter} initialParasha={initialParasha} initialVerse={initialVerse} initialLanguage={initialLanguage} initialMidrash={initialMidrash} />
+      <ChapterReader book={book} initialChapter={initialChapter} initialParasha={initialParasha} initialVerse={initialVerse} initialLanguage={initialLanguage} initialSource={initialSource} />
     </div>
   );
 }

@@ -2,7 +2,8 @@
 // its own <title>, description, canonical URL and social tags. Nothing visible
 // changes — the same app loads — but crawlers get page-specific metadata
 // without having to run JavaScript. Vercel serves these static files before
-// falling back to the SPA rewrite.
+// falling back to the SPA rewrite. Pages whose link names something specific
+// (a pasuk, a shared note, a test) get their link preview from api/preview.js.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { allBooks, torahBooks, neviimRishonimBooks, neviimAjaranimBooks, ketuvimBooks } from '../src/data/books.js';
 
@@ -52,6 +53,36 @@ const pages = [
     path: 'schools',
     title: 'Tanaj for Schools & Teachers – Classes, Assignments & Live Quizzes | The Tanaj Hub',
     description: 'Run Tanaj (Tanach / Tanakh) classes online: assign quizzes, track student results, print worksheets and play live quiz games.',
+  },
+  {
+    path: 'summaries',
+    title: 'Tanaj Summaries – Every Book of the Tanach / Tanakh | The Tanaj Hub',
+    description: 'Summaries of the books of the Tanaj (Tanach / Tanakh). Coming soon.',
+  },
+  {
+    path: 'tests',
+    title: 'Tanaj Practice Tests – Full-Length Tanach / Tanakh Exams | The Tanaj Hub',
+    description: 'Take full-length Tanaj (Tanach / Tanakh) practice tests, or build your own exam, and see what to review.',
+  },
+  {
+    path: 'suggest',
+    title: 'Suggest a Question | The Tanaj Hub',
+    description: 'Know a good question about the Tanaj? Send it in for our quizzes.',
+  },
+  {
+    path: 'join',
+    title: 'Join a Class | The Tanaj Hub',
+    description: 'Join your teacher\'s Tanaj class with the class code and a nickname.',
+  },
+  {
+    path: 'my-classes',
+    title: 'Your Classes | The Tanaj Hub',
+    description: 'Your Tanaj classes: assignments, announcements and results.',
+  },
+  {
+    path: 'teach',
+    title: 'Teacher Tools | The Tanaj Hub',
+    description: 'Tanaj classes, assignments, lessons, worksheets and live quiz games for teachers.',
   },
   {
     path: 'privacy',

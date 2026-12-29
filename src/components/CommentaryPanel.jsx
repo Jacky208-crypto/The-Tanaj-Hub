@@ -7,6 +7,7 @@ import { getMidrashimForVerse, parseAnchor, localized, useMidrashIndex } from '.
 // The rich-text editor behind "My note" is a large download; fetch it only when the panel opens.
 const PassukNotes = lazy(() => import('./notes/PassukNotes'));
 import ClassVerseNotes from './notes/ClassVerseNotes';
+import { MIDRASH_PREFIX, readerPath } from '../lib/readerUrl';
 import { noteStrings } from './notes/noteStrings';
 import styles from './CommentaryPanel.module.css';
 import { EditIcon } from './notes/icons';
@@ -15,15 +16,11 @@ import { EditIcon } from './notes/icons';
 // passages each has on the verse).
 const MIDRASH_PREVIEW = 5;
 
-// Curated midrash entries are selected as "midrash:<id>" so they can share
-// the `selected` state with Sefaria commentators.
-const MIDRASH_PREFIX = 'midrash:';
-
 // Side panel (bottom sheet on phones) listing the commentators for the
 // selected verse. Stays mounted while the user clicks through verses, so an
 // open commentator (e.g. Rashi) follows them from verse to verse.
 export default function CommentaryPanel({
-  book, chapter, verse, verseText, verseRTL, readerLanguage, initialSelected = null, onClose,
+  book, chapter, verse, verseText, verseRTL, readerLanguage, initialSelected = null, onSourceChange, onClose,
   notes, setNotes, notesReady, notesError, pendingAction, onActionDone, width, onResize,
 }) {
   const { t, language } = useLanguage();
@@ -42,7 +39,9 @@ export default function CommentaryPanel({
   }
   const [sources, setSources] = useState(null);
   const [sourcesError, setSourcesError] = useState(null);
-  const [selected, setSelected] = useState(initialSelected); // commentator title or midrash:<id>
+  const [selected, setSelected] = useState(initialSelected); // commentator title or midrash:<id> (one of our curated entries)
+  // The reader puts what is open in the address and the tab name.
+  useEffect(() => { onSourceChange(selected); }, [selected, onSourceChange]);
   const [text, setText] = useState(null);
   const [textError, setTextError] = useState(null);
   // Visitors start in their own language. Hebrew readers start on the original
@@ -232,7 +231,7 @@ export default function CommentaryPanel({
                         key={a.label}
                         className={styles.anchorChip}
                         dir="ltr"
-                        to={`/book/${a.book.id}?chapter=${a.chapter}&verse=${a.verse}&lang=${readerLanguage}&midrash=${midrash.id}`}
+                        to={readerPath({ book: a.book.id, chapter: a.chapter, verse: a.verse, source: MIDRASH_PREFIX + midrash.id, lang: readerLanguage })}
                       >
                         {bookLabel(a.book.id, language)} {a.chapter}:{a.verse}
                       </Link>

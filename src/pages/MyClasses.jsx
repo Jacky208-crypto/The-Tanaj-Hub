@@ -227,7 +227,7 @@ export default function MyClasses() {
     const due = a.due_at && t('classes.due', { date: formatDue(a.due_at, language) });
     const chapter = firstChapter(a);
     const openText = a.book && (
-      <Link className={styles.textLink} to={`/book/${a.book}?chapter=${chapter}`}>{t('classes.openText')}</Link>
+      <Link className={styles.textLink} to={`/book/${a.book}/${chapter}`}>{t('classes.openText')}</Link>
     );
 
     if (kind === 'quiz' || kind === 'custom') {
