@@ -99,8 +99,14 @@ the more points: `10` everyone says it, `15` the smart one many people pick,
 
 ## Guess the Sefer
 
-Five pesukim from five different sefarim: `{ "ref", "quote" }`. `quote` is the
-part shown first, copied from the pasuk (nikud isn't needed); the rest is filled in.
+Five pesukim from five different sefarim: `{ "ref", "quote", "means" }`. `quote` is
+the part shown first, copied from the pasuk (nikud isn't needed). `means` is that
+part in `"English | Español"`; the rest is filled in.
+
+- **`means` translates exactly the quoted words**, nothing before or after them
+  in the pasuk and nothing explained: עלה קרח is "Go up, baldhead", not "Go away".
+  Translate from the Hebrew yourself, literally but naturally; don't paste a
+  published translation. Names as everywhere else (Yaakov, not Jacob).
 
 - Choose pesukim with a voice: a famous line that isn't the most famous, a
   striking image, a line of dialogue. A chidoner should think "I know this…".
@@ -118,5 +124,6 @@ Play the day as if you had never seen it.
 2. For each Tehom question, open the text and look for a missing answer.
 3. Is each Shem HaYom name spelled the way players would type it?
 4. Would you know at least three of the five pesukim? Is one a real challenge?
-5. Read the Spanish and Hebrew on their own: correct and natural?
+5. Read the Spanish and Hebrew on their own: correct and natural? Put each `means`
+   next to its `quote`: is there a word in one that isn't in the other?
 6. Compare with the last two weeks: same subjects, same kind of groups? Change it.

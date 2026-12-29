@@ -9,7 +9,7 @@ import { play } from '../lib/liveSound';
 import { fetchChapterVerses } from '../lib/verseText';
 import { recordResult, useSavedGame } from '../lib/games/progress';
 import { BEST_PEREK, BEST_SEFER, PASUK_SECONDS, PEREK_SECONDS, PESUKIM, SHELVES, booksIn, perekPoints, seferOf, seferPoints } from '../lib/games/rules';
-import { hebrewNumber, parseRef } from '../lib/games/text';
+import { hebrewNumber, parseRef, say } from '../lib/games/text';
 import styles from './GameSefer.module.css';
 
 const BEST = BEST_SEFER + BEST_PEREK;
@@ -90,8 +90,8 @@ function PerekPicker({ sefer, language, onPick }) {
   );
 }
 
-// The pasuk in English or Spanish, for players who want it.
-function Translation({ place, language }) {
+// Only for a puzzle saved without `means`: the whole pasuk, and it says so.
+function WholePasuk({ place, language }) {
   const s = gameStrings(language).sefer;
   const [text, setText] = useState(null);
   useEffect(() => {
@@ -101,7 +101,7 @@ function Translation({ place, language }) {
       .catch(() => { if (active) setText(s.noText); });
     return () => { active = false; };
   }, [place.book, place.chapter, place.verse, language, s]);
-  return <p className={styles.translation} dir="ltr">{text ?? s.loadingText}</p>;
+  return <p className={styles.translation} dir="ltr">{text ? <><b>{s.wholePasuk}</b> {text}</> : s.loadingText}</p>;
 }
 
 function Game({ day, language }) {
@@ -240,7 +240,9 @@ function Game({ day, language }) {
           <p className={styles.quote} lang="he" dir="rtl">{pasuk.text.slice(...pasuk.mark)}</p>
           {language !== 'hebrew' && (
             <>
-              {translate && <Translation key={pasuk.ref} place={place} language={language} />}
+              {translate && (pasuk.means
+                ? <p className={styles.translation} dir="ltr">{say(pasuk.means, language)}</p>
+                : <WholePasuk key={pasuk.ref} place={place} language={language} />)}
               <button type="button" className={styles.translate} aria-pressed={translate} onClick={toggleTranslation}>{g.translate}</button>
             </>
           )}

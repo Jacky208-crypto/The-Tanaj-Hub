@@ -35,6 +35,19 @@ export function useSavedGame(slot, id, initial) {
 const EMPTY = { played: 0, wins: 0, streak: 0, best: 0, last: null, spread: {} };
 export const getStats = (game) => ({ ...EMPTY, ...read().stats?.[game] });
 
+// The streak as it stands on `date`: still alive if yesterday's game was won.
+export function liveStreak(game, date) {
+  const s = getStats(game);
+  return s.last === date || s.last === addDays(date, -1) ? s.streak : 0;
+}
+
+// Anything else a game remembers between days (Tehom: deepest dive, gear worn).
+export const getKept = (game) => read().kept?.[game] || {};
+export function keep(game, patch) {
+  const all = read();
+  write({ ...all, kept: { ...all.kept, [game]: { ...all.kept?.[game], ...patch } } });
+}
+
 // Counts a finished game once per day. `bucket` is what the bar chart counts
 // (number of guesses, mistakes…); `won` keeps the streak going.
 export function recordResult(game, date, { won, bucket }) {

@@ -35,6 +35,19 @@ export const METRES_PER_POINT = 10;
 // Points → the tier's name in gameStrings.js. 700 points is a perfect dive.
 export const TIERS = { 10: 'shore', 15: 'ankles', 30: 'knees', 60: 'waist', 85: 'swimming', 100: 'bottom' };
 
+// What is met on the way down, in metres, and where the Tanach speaks of it.
+// The words are `marks` in gameStrings.js, in the same order.
+export const MARKS = [
+  { depth: 150 }, { depth: 550, ref: 'yona 2:6' }, { depth: 1000, ref: 'tehilim 107:24' }, { depth: 2000, ref: 'yona 2:1' },
+  { depth: 3000, ref: 'shemot 15:5' }, { depth: 4000, ref: 'bereshit 1:2' }, { depth: 5000, ref: 'tehilim 104:26' },
+  { depth: 6000, ref: 'yona 2:7' }, { depth: 7000, ref: 'iyov 38:16' },
+];
+// Gear for the dove: how many days in a row earn it. Once earned, it stays.
+export const GEAR = [
+  { id: 'olive', days: 1, ref: 'bereshit 8:11' }, { id: 'coat', days: 3, ref: 'bereshit 37:3' }, { id: 'turban', days: 7, ref: 'shemot 28:37' },
+  { id: 'helmet', days: 14, ref: 'shmuela 17:5' }, { id: 'crown', days: 30, ref: 'shmuelb 12:30' },
+];
+
 // { "10": ["…"], "100": ["…"] } → [{ text, points }]
 export function flattenAnswers(answers) {
   return Object.entries(answers).flatMap(([points, list]) => list.map((text) => ({ text, points: Number(points) })));

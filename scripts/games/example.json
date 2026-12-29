@@ -63,11 +63,11 @@
    "100":["Shamua | Shamúa | שמוע | Shima | שמעא","Yivchar | Yivjar | יבחר | Ibhar","Elishua | Elishúa | אלישוע","Elishama | Elishamá | אלישמע","Elifelet | Elifélet | אליפלט | Elpelet | אלפלט","Nogah | Nóga | נגה","Nefeg | Néfeg | נפג","Yafia | Yafía | יפיע","Elyada | Elyadá | אלידע | Beelyada | בעלידע","Yerimot | Yerimot | ירימות"]}}
  ]},
  "sefer": {"pesukim":[
-  {"ref":"shoftim 14:14","quote":"מהאכל יצא מאכל ומעז יצא מתוק"},
-  {"ref":"iyov 5:7","quote":"כי אדם לעמל יולד"},
-  {"ref":"bamidbar 23:10","quote":"מי מנה עפר יעקב"},
-  {"ref":"zejaria 3:2","quote":"הלוא זה אוד מצל מאש"},
-  {"ref":"kohelet 11:1","quote":"שלח לחמך על פני המים"}
+  {"ref":"shoftim 14:14","quote":"מהאכל יצא מאכל ומעז יצא מתוק","means":"From the eater came out food, and from the strong came out sweetness | Del que come salió comida, y del fuerte salió dulzura"},
+  {"ref":"iyov 5:7","quote":"כי אדם לעמל יולד","means":"For man is born to toil | Porque el hombre nace para el trabajo duro"},
+  {"ref":"bamidbar 23:10","quote":"מי מנה עפר יעקב","means":"Who has counted the dust of Yaakov? | ¿Quién ha contado el polvo de Yaakov?"},
+  {"ref":"zejaria 3:2","quote":"הלוא זה אוד מצל מאש","means":"Is this not a brand plucked from the fire? | ¿No es este un tizón rescatado del fuego?"},
+  {"ref":"kohelet 11:1","quote":"שלח לחמך על פני המים","means":"Send your bread upon the face of the waters | Echa tu pan sobre la faz de las aguas"}
  ]}
 },
 "2026-12-31": {
@@ -132,11 +132,11 @@
    "100":["Ozniyah | Ozniyá | עזניה | Osprey | Águila pescadora","Daah | Daá | דאה","Tachmas | Tajmás | תחמס | Nighthawk","Shalach | Shalaj | שלך | Cormorant | Cormorán","Tinshemet | Tinshémet | תנשמת | Barn owl | Lechuza","Kaat | Kaat | קאת | Pelican | Pelícano","Anafah | Anafá | אנפה | Heron | Garza"]}}
  ]},
  "sefer": {"pesukim":[
-  {"ref":"melajimb 2:23","quote":"עלה קרח עלה קרח"},
-  {"ref":"devarim 20:19","quote":"כי האדם עץ השדה"},
-  {"ref":"mishle 27:2","quote":"יהללך זר ולא פיך"},
-  {"ref":"yeshayahu 58:7","quote":"הלוא פרס לרעב לחמך"},
-  {"ref":"ester 8:17","quote":"ורבים מעמי הארץ מתיהדים"}
+  {"ref":"melajimb 2:23","quote":"עלה קרח עלה קרח","means":"Go up, baldhead! Go up, baldhead! | ¡Sube, calvo! ¡Sube, calvo!"},
+  {"ref":"devarim 20:19","quote":"כי האדם עץ השדה","means":"For is the tree of the field a man? | Porque, ¿acaso el árbol del campo es un hombre?"},
+  {"ref":"mishle 27:2","quote":"יהללך זר ולא פיך","means":"Let a stranger praise you, and not your own mouth | Que te alabe un extraño, y no tu propia boca"},
+  {"ref":"yeshayahu 58:7","quote":"הלוא פרס לרעב לחמך","means":"Is it not to share your bread with the hungry? | ¿No es compartir tu pan con el hambriento?"},
+  {"ref":"ester 8:17","quote":"ורבים מעמי הארץ מתיהדים","means":"And many of the peoples of the land became Jews | Y muchos de los pueblos de la tierra se hacían judíos"}
  ]}
 },
 "2027-01-01": {
@@ -201,11 +201,11 @@
    "100":["Adbeel | Adbeel | אדבאל","Mivsam | Mivsam | מבשם","Nafish | Nafish | נפיש","Kedmah | Kedma | קדמה"]}}
  ]},
  "sefer": {"pesukim":[
-  {"ref":"vaikra 19:32","quote":"מפני שיבה תקום"},
-  {"ref":"shmuelb 1:19","quote":"הצבי ישראל על במותיך חלל"},
-  {"ref":"yirmiyahu 2:2","quote":"זכרתי לך חסד נעוריך אהבת כלולתיך"},
-  {"ref":"rut 2:8","quote":"אל תלכי ללקט בשדה אחר"},
-  {"ref":"daniel 5:25","quote":"מנא מנא תקל ופרסין"}
+  {"ref":"vaikra 19:32","quote":"מפני שיבה תקום","means":"Rise before white hair | Ante las canas te pondrás de pie"},
+  {"ref":"shmuelb 1:19","quote":"הצבי ישראל על במותיך חלל","means":"The glory, O Israel, lies slain upon your heights | El esplendor, oh Israel, yace muerto sobre tus alturas"},
+  {"ref":"yirmiyahu 2:2","quote":"זכרתי לך חסד נעוריך אהבת כלולתיך","means":"I remember for you the kindness of your youth, the love of your bridal days | Recuerdo a tu favor la bondad de tu juventud, el amor de tus días de novia"},
+  {"ref":"rut 2:8","quote":"אל תלכי ללקט בשדה אחר","means":"Do not go to glean in another field | No vayas a espigar a otro campo"},
+  {"ref":"daniel 5:25","quote":"מנא מנא תקל ופרסין","means":"Mene, mene, tekel, and parsin | Mené, mené, tekel y parsín"}
  ]}
 }
 }

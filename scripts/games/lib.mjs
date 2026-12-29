@@ -149,7 +149,11 @@ export function checkDay(day, recent = []) {
     const needle = ` ${words(p.quote).join(' ')} `;
     const elsewhere = VERSES.filter((v) => v.plain.includes(needle) && (v.book !== r.book || v.chapter !== r.chapter));
     if (elsewhere.length) bad(`${at}: the same words are also in ${elsewhere.slice(0, 5).map((v) => `${v.book} ${v.chapter}:${v.verse}`).join(', ')}; make the quote longer or choose another`);
-    filled.sefer.pesukim[i] = { ref: p.ref, quote: p.quote, text: verse, mark };
+    // The translation belongs to the quote, not to the pasuk around it.
+    const means = parts(p.means || '');
+    if (means.length !== 2 || means.some((x) => !x) || /[\u05D0-\u05EA]/.test(p.means)) bad(`${at}: "means" needs "English | Español" for the quoted words only`);
+    else means.forEach((x) => { if (x.split(/\s+/).length > words(p.quote).length * 3 + 2) hmm(`${at}: "${x}" is long for the quote; does it add something?`); });
+    filled.sefer.pesukim[i] = { ref: p.ref, quote: p.quote, means: p.means, text: verse, mark };
   });
   if (pesukim.length === PESUKIM && sefarim.size < PESUKIM) bad('sefer: use five different sefarim');
 

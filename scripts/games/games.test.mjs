@@ -87,6 +87,7 @@ test('the checker catches mistakes', () => {
   assert.match(errorsAfter((d) => { d.sefer.pesukim[0].quote = 'לא כתוב כאן'; }), /quote isn't in that pasuk/);
   assert.match(errorsAfter((d) => { d.sefer.pesukim[0] = { ref: 'vaikra 1:1', quote: 'וידבר יהוה אליו' }; d.sefer.pesukim[0] = { ref: 'vaikra 4:1', quote: 'וידבר יהוה אל משה לאמר' }; }), /same words are also in/);
   assert.match(errorsAfter((d) => { d.sefer.pesukim[0].ref = 'shoftim 99:1'; }), /doesn't exist/);
+  assert.match(errorsAfter((d) => { delete d.sefer.pesukim[0].means; }), /quoted words only/);
   assert.match(checkDay(day(), [summary(day())]).errors.join('\n'), /used recently/);
 });
 
