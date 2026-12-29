@@ -14,6 +14,8 @@ Run them in this order. Each is safe to run again.
 5. `feedback_setup.sql`, `classes_setup.sql`, then `emails_setup.sql` — the
    last one sends the automatic emails (see *Automatic emails* below).
 6. `note_sharing_setup.sql` — sharing personal notes (see *Shared notes* below).
+7. `daily_games_setup.sql` — the daily puzzles of Tanaj Games (see
+   [`scripts/games/GUIDE.md`](../scripts/games/GUIDE.md)).
 
 ## Site content
 

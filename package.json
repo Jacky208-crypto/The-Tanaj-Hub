@@ -18,7 +18,9 @@
     "add:questions": "node --env-file=.env scripts/add-quiz-drafts.mjs",
     "suggestions": "node --env-file=.env scripts/list-suggestions.mjs",
     "classify:questions": "node --env-file=.env scripts/classify-questions.mjs",
-    "preload:commentary": "node --env-file=.env scripts/preload-commentary-translations.mjs"
+    "preload:commentary": "node --env-file=.env scripts/preload-commentary-translations.mjs",
+    "games:check": "node --env-file-if-exists=.env scripts/games/check.mjs",
+    "test:games": "node --test scripts/games/games.test.mjs"
   },
   "dependencies": {
     "@tiptap/extension-highlight": "^3.32.0",

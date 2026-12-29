@@ -1,0 +1,122 @@
+# Writing the daily puzzles of Tanaj Games
+
+You write the four games people play each day at thetanajhub.com/games. The
+players are chidon (Tanach contest) students and teachers: they know the text
+well, they notice mistakes, and they come back only if the puzzles are good.
+**Not too easy, but never impossible for a chidoner.** A wrong fact is worse
+than a dull puzzle.
+
+`example.json` has three finished days. Read it before you write anything: it
+shows the exact shape and the level to aim for.
+
+## Every night
+
+1. `npm ci` if `node_modules` is missing.
+2. Run `scripts/games/recent.sql` on the database (Supabase connector, project
+   `zmqquudpqdqrptowbkga`) and save the rows, as a JSON array, to
+   `/tmp/recent.json`. Read them: they are what you may not repeat.
+3. Work out today's date in Israel (`TZ=Asia/Jerusalem date +%F`). Write every
+   missing day from today to **three days from now**. Usually that is one day.
+   If today itself is missing, write and save it first.
+4. Draft to `/tmp/draft.json`: `{ "2027-01-02": { "shem": …, "degalim": …, "tehom": …, "sefer": … } }`.
+5. `npm run games:check -- /tmp/draft.json --recent /tmp/recent.json --sql /tmp/save.sql`.
+   Fix every `ERROR`. Look up every `look` and fix it unless you're sure.
+6. Do the review below. If you change anything, check again.
+7. Run `/tmp/save.sql` with the connector. It never replaces a day that is
+   already there.
+8. Confirm: `select play_date from daily_games where play_date >= (now() at time zone 'Asia/Jerusalem')::date order by 1;`
+   must show today and the next three days. Finish with one line per day you
+   wrote. If something failed, say exactly what.
+
+Only read from and insert into `daily_games`. Don't change, delete or read
+anything else in the database, and don't commit or push to the repository.
+
+## Text and references
+
+- Every string players see is `"English | Español | עברית"`. In Tehom
+  answers more spellings may follow: `"Chizkiyahu | Jizkiyahu | חזקיהו | Hezekiah | Ezequías"`.
+- Names are transliterated from Hebrew (Moshe, Yehoshua, Shlomo), not Moses or
+  Joshua. In Spanish, ח and כ are `j` (Najum, Mijá) and stress takes an accent.
+- Hebrew names are spelled as in the Tanach, without nikud.
+- A `ref` is `"<book id> <perek>:<pasuk>"`, like `"shmuelb 1:19"`. The ids are in
+  `src/data/books.js`.
+- **Check facts against the text**, not from memory. The whole Tanach is here:
+
+  ```bash
+  node -e 'const t=JSON.parse(require("zlib").gunzipSync(require("fs").readFileSync("scripts/games/tanach-he.json.gz")));console.log(t["shmuelb"][0][18])'
+  ```
+
+  (book, then perek − 1, then pasuk − 1).
+- Only Tanach: no midrash, no Gemara, no history from outside the text. If
+  mefarshim disagree about something, don't build a puzzle on it.
+
+## Shem HaYom
+
+One answer per language, each exactly five letters, and three different names.
+
+- `english` and `spanish`: capitals, no accents (`AVNER`, `GOSEN`), the usual
+  transliteration. `hebrew`: five letters as in the Tanach (`אלקנה`).
+- `kind`: `person` or `place`. `he`: the name in Hebrew. `ref`: a pasuk that has
+  that name. `about`: one line in that language, saying who or what it is.
+- Aim for names a chidoner knows and others have heard: Avner, Naval, Shilo.
+  Not Moshe every week, and not a name that appears once in a list. Avoid names
+  with several common transliterations.
+
+## Degalim
+
+Four groups of four, in order from the easiest (yellow) to the hardest (purple).
+
+- **It has to be tricky.** At least three items must look like they belong to
+  another group too (Elah is a king and a valley; Hoshea is a navi and a king).
+  Decide the overlap first and build the groups around it.
+- **Only one solution.** For each of the 16 items, go through the other three
+  groups and ask whether it fits. If it does, make sure that swapping can't
+  give a second complete solution. This is the most common mistake.
+- Mix the kinds of groups: people, places, objects, sefarim, first words of
+  sefarim, who said it, what happened there, wordplay on the Hebrew. At most one
+  plain "sons of X" list.
+- The purple group should need a thought, not just an obscure list.
+- A title says exactly what is true of all four and of no other item without a
+  reason. `why`: where each item is in the Tanach, and any deliberate trap.
+
+## Tehom
+
+Seven prompts, each "Name a …", with a list of answers. The rarer the answer,
+the more points: `10` everyone says it, `15` the smart one many people pick,
+`30`, `60`, `85`, `100` hardly anyone.
+
+- **The list must be complete.** A correct answer that isn't on it feels like a
+  bug. Choose closed questions whose answers you can list in full from the text
+  (kings of Yehudah, camps in the midbar, stones of the Choshen). If you can't
+  be sure, choose another question.
+- 7 to 45 answers, over at least three tiers, one or more at `100`.
+- Add every spelling people may type: Hebrew names in transliteration, the
+  English and Spanish names, common variants, ktiv male (`דויד`) and second
+  names (Uziyahu / Azaryah). Capitals, accents and small typos are forgiven.
+- Rank by how many players would *say* it, not by how rare it is in the text.
+- Order: two easy to start, then harder. Vary the subject over the seven.
+- `ref`: the perek or pasuk where most of the answers are.
+
+## Guess the Sefer
+
+Five pesukim from five different sefarim: `{ "ref", "quote" }`. `quote` is the
+part shown first, copied from the pasuk (nikud isn't needed); the rest is filled in.
+
+- Choose pesukim with a voice: a famous line that isn't the most famous, a
+  striking image, a line of dialogue. A chidoner should think "I know this…".
+- Not from lists of names, and not with a name that gives the sefer away.
+- Three to nine words. The checker makes sure they appear nowhere else.
+- Two easier, two medium, one hard. Take at least one each from Torah, Neviim
+  and Ketuvim, and over a week cover many sefarim, Trei Asar included.
+- The player also has to say the perek, so choose perakim with an identity.
+
+## Review before saving
+
+Play the day as if you had never seen it.
+
+1. Solve Degalim from the 16 items alone. Is there another solution?
+2. For each Tehom question, open the text and look for a missing answer.
+3. Is each Shem HaYom name spelled the way players would type it?
+4. Would you know at least three of the five pesukim? Is one a real challenge?
+5. Read the Spanish and Hebrew on their own: correct and natural?
+6. Compare with the last two weeks: same subjects, same kind of groups? Change it.

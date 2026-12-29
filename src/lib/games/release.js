@@ -1,0 +1,20 @@
+// The day each game opens to players, counted from midnight in Israel like the
+// puzzles. Until then its card says when it opens and its page can't be played.
+// Once a game has opened, its line no longer does anything.
+
+import { israelDate, startOfDay } from './day.js';
+
+export const OPENS = {
+  sefer: '2026-12-29',
+  shem: '2026-12-31',
+  degalim: '2026-12-31',
+  tehom: '2027-01-01',
+};
+
+export const isOpen = (game, now = Date.now()) => israelDate(now) >= OPENS[game];
+
+const LOCALES = { english: 'en', spanish: 'es', hebrew: 'he' };
+// "Wednesday, 5:00 PM", on the player's own clock.
+export function opensAt(game, language) {
+  return new Intl.DateTimeFormat(LOCALES[language], { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(startOfDay(OPENS[game]));
+}

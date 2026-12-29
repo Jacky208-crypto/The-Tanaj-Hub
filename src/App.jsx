@@ -51,6 +51,11 @@ const TeachLive = lazy(() => import('./pages/TeachLive'));
 const LivePlay = lazy(() => import('./pages/LivePlay'));
 const Account = lazy(() => import('./pages/Account'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const Games = lazy(() => import('./pages/Games'));
+const GameShem = lazy(() => import('./pages/GameShem'));
+const GameDegalim = lazy(() => import('./pages/GameDegalim'));
+const GameTehom = lazy(() => import('./pages/GameTehom'));
+const GameSefer = lazy(() => import('./pages/GameSefer'));
 
 // Lazy-loaded so Leaflet + the places dataset only download when the map is opened.
 const MapPage = lazy(() => import('./pages/MapPage'));
@@ -111,6 +116,11 @@ export default function App() {
                 </Suspense>
               }
             />
+            <Route path="/games" element={<Games />} />
+            <Route path="/games/shem" element={<GameShem />} />
+            <Route path="/games/degalim" element={<GameDegalim />} />
+            <Route path="/games/tehom" element={<GameTehom />} />
+            <Route path="/games/sefer" element={<GameSefer />} />
             <Route path="/login" element={<Login />} />
             <Route path="/suggest" element={<Suggest />} />
             <Route path="/privacy" element={<Privacy />} />

@@ -104,7 +104,7 @@
 }
 
 .cards {
-  max-width: 1060px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 36px 24px 24px;
   display: flex;
@@ -123,8 +123,24 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 20px;
+}
+.grid .card { padding: 24px 18px; }
+/* Five squares: one row on a wide screen, three and two (centered) on a medium
+   one, and two and two with the last one full width on a small one. */
+@media (max-width: 1080px) {
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .grid > .card { grid-column: span 2; }
+  .grid > .card:nth-child(4) { grid-column: 2 / span 2; }
+}
+@media (max-width: 720px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid > .card, .grid > .card:nth-child(4) { grid-column: auto; }
+  .grid > .card:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .card {

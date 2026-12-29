@@ -50,6 +50,31 @@ const pages = [
     description: 'Explore an interactive map of places in the Tanaj (Tanach / Tanakh) and see where the stories happened.',
   },
   {
+    path: 'games',
+    title: 'Tanaj Games – Daily Tanach / Tanakh Word, Group & Trivia Games | The Tanaj Hub',
+    description: 'Four free daily games about the Tanaj (Tanach / Tanakh): guess the name, find the groups, dive for rare answers and say which sefer and perek a pasuk is from.',
+  },
+  {
+    path: 'games/shem',
+    title: 'Shem HaYom – Guess the Person or Place from the Tanach | The Tanaj Hub',
+    description: 'A new name from the Tanaj (Tanach / Tanakh) every day. Guess it in six tries, in English, Spanish or Hebrew.',
+  },
+  {
+    path: 'games/degalim',
+    title: 'Degalim – Find the Four Groups | The Tanaj Hub',
+    description: 'Sixteen people, places and things from the Tanaj (Tanach / Tanakh). Find the four hidden groups of four.',
+  },
+  {
+    path: 'games/tehom',
+    title: 'Tehom – The Rarer Your Answer, the Deeper You Dive | The Tanaj Hub',
+    description: 'Seven Tanaj (Tanach / Tanakh) questions a day, 25 seconds each. Rare answers sink deeper.',
+  },
+  {
+    path: 'games/sefer',
+    title: 'Guess the Sefer – Which Sefer and Perek Is This Pasuk From? | The Tanaj Hub',
+    description: 'Five pesukim from the Tanaj (Tanach / Tanakh) every day. Say which sefer and perek each one is from.',
+  },
+  {
     path: 'schools',
     title: 'Tanaj for Schools & Teachers – Classes, Assignments & Live Quizzes | The Tanaj Hub',
     description: 'Run Tanaj (Tanach / Tanakh) classes online: assign quizzes, track student results, print worksheets and play live quiz games.',

@@ -1,0 +1,92 @@
+// The rules of each game, with nothing about how it looks.
+// Also used by the scripts in scripts/games, so no browser-only code here.
+
+// ---- Shem HaYom ----
+
+export const WORD_LENGTH = 5;
+export const MAX_GUESSES = 6;
+
+// 'correct' | 'present' | 'absent' for each letter. A letter is only marked as
+// many times as the answer has it.
+export function scoreGuess(guess, answer) {
+  const marks = Array(guess.length).fill('absent');
+  const left = {};
+  [...answer].forEach((c, i) => {
+    if (guess[i] === c) marks[i] = 'correct';
+    else left[c] = (left[c] || 0) + 1;
+  });
+  [...guess].forEach((c, i) => {
+    if (marks[i] === 'correct' || !left[c]) return;
+    marks[i] = 'present';
+    left[c] -= 1;
+  });
+  return marks;
+}
+
+// ---- Degalim ----
+
+export const MAX_MISTAKES = 4;
+
+// ---- Tehom ----
+
+export const PROMPTS = 7;
+export const PROMPT_SECONDS = 25;
+export const METRES_PER_POINT = 10;
+// Points → the tier's name in gameStrings.js. 700 points is a perfect dive.
+export const TIERS = { 10: 'shore', 15: 'ankles', 30: 'knees', 60: 'waist', 85: 'swimming', 100: 'bottom' };
+
+// { "10": ["…"], "100": ["…"] } → [{ text, points }]
+export function flattenAnswers(answers) {
+  return Object.entries(answers).flatMap(([points, list]) => list.map((text) => ({ text, points: Number(points) })));
+}
+
+// ---- Guess the sefer ----
+
+export const PESUKIM = 5;
+export const PASUK_SECONDS = 30;
+export const PEREK_SECONDS = 30;
+
+// The 24 sefarim as they stand on the shelf. The ones that hold several of the
+// site's books ask which one together with the perek.
+export const SHELVES = [
+  [
+    { id: 'bereshit' }, { id: 'shemot' }, { id: 'vaikra' }, { id: 'bamidbar' }, { id: 'devarim' },
+  ],
+  [
+    { id: 'yehoshua' }, { id: 'shoftim' },
+    { id: 'shmuel', books: ['shmuela', 'shmuelb'] },
+    { id: 'melajim', books: ['melajima', 'melajimb'] },
+    { id: 'yeshayahu' }, { id: 'yirmiyahu' }, { id: 'yejezkel' },
+    { id: 'treiasar', books: ['hoshea', 'yoel', 'amosh', 'ovadia', 'yona', 'mija', 'nahum', 'habakuk', 'tzefania', 'jagai', 'zejaria', 'malaji'] },
+  ],
+  [
+    { id: 'tehilim' }, { id: 'mishle' }, { id: 'iyov' }, { id: 'shir-hashirim' }, { id: 'rut' }, { id: 'eja' },
+    { id: 'kohelet' }, { id: 'ester' }, { id: 'daniel' },
+    { id: 'ezranehemia', books: ['ezra', 'nehemia'] },
+    { id: 'divre', books: ['divre-hayamim-a', 'divre-hayamim-b'] },
+  ],
+];
+export const booksIn = (sefer) => sefer.books || [sefer.id];
+export const seferOf = (book) => SHELVES.flat().find((s) => booksIn(s).includes(book));
+const shelfOf = (id) => SHELVES.findIndex((shelf) => shelf.some((s) => s.id === id));
+
+export const BEST_SEFER = 100;
+export const BEST_PEREK = 100;
+
+// Close counts: the sefer next to it 60, two away 40, the right shelf 20.
+export function seferPoints(pickedId, rightId) {
+  if (pickedId === rightId) return BEST_SEFER;
+  const shelf = shelfOf(rightId);
+  if (shelfOf(pickedId) !== shelf) return 0;
+  const at = (id) => SHELVES[shelf].findIndex((s) => s.id === id);
+  const away = Math.abs(at(pickedId) - at(rightId));
+  return away === 1 ? 60 : away === 2 ? 40 : 20;
+}
+
+// The exact perek 100, one away 60, up to three away 30. In a sefer with several
+// books (Shmuel, Trei Asar…) it has to be the right book.
+export function perekPoints(picked, right) {
+  if (!picked || picked.book !== right.book) return 0;
+  const away = Math.abs(picked.chapter - right.chapter);
+  return away === 0 ? BEST_PEREK : away === 1 ? 60 : away <= 3 ? 30 : 0;
+}

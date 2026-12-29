@@ -106,6 +106,7 @@ export default function Home() {
             ['home.helpfulNotes', 'home.notesDesc', 'home.notesBtn', '/notes'],
             ['home.tanajSearch', 'home.searchDesc', 'home.searchBtn', '/search'],
             ['home.biblicalMap', 'home.mapDesc', 'home.mapBtn', '/map'],
+            ['home.games', 'home.gamesDesc', 'home.gamesBtn', '/games'],
           ].map(([title, desc, btn, path]) => (
             <div className={styles.card} key={path}>
               <h2 className={styles.cardTitle}>{t(title)}</h2>

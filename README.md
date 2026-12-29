@@ -14,6 +14,7 @@ I participated in the International Chidon HaTanach, the Bible Competition for J
 - **Practice questions, quizzes and tests:** by book and topic, with printable versions.
 - **Notes and summaries:** study notes for each topic, plus your own notes on any verse. Share them by link or email, or publish them (after review) for everyone.
 - **Biblical map:** places linked to the verses that mention them.
+- **Tanaj Games:** four daily games (Shem HaYom, Degalim, Tehom, Guess the Sefer). A scheduled Claude agent writes the puzzles, following [`scripts/games/GUIDE.md`](scripts/games/GUIDE.md).
 - **Midrash highlights:** shown on the verses that have an interesting midrash.
 - **Tools for teachers:** classes with join codes, assignments with due dates, results per student, live quiz games, and printable worksheets.
 - **Accounts:** sign up to save progress and notes; accounts can be deleted at any time.
