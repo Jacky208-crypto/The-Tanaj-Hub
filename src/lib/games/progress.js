@@ -1,15 +1,17 @@
-// Games in progress, results and streaks, kept on this device.
+// Games in progress, results and streaks, kept on this device, separately for
+// each account that plays on it.
 
 import { useCallback, useState } from 'react';
+import { accountSuffix } from '../supabaseClient';
 import { addDays } from './day';
 
-const KEY = 'tanaj-games';
+const storageKey = () => `tanaj-games${accountSuffix()}`;
 
 function read() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+  try { return JSON.parse(localStorage.getItem(storageKey())) || {}; } catch { return {}; }
 }
 function write(all) {
-  try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* private window: play on, unsaved */ }
+  try { localStorage.setItem(storageKey(), JSON.stringify(all)); } catch { /* private window: play on, unsaved */ }
 }
 
 export const savedGame = (slot, id) => {

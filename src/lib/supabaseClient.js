@@ -26,6 +26,13 @@ export function loadSession() {
   }
 }
 
+// Ends the name of anything saved in this browser that belongs to one person, so
+// accounts sharing a computer don't see each other's. Empty when signed out.
+export function accountSuffix() {
+  const userId = loadSession()?.user?.id;
+  return userId ? `:${userId}` : '';
+}
+
 export function saveSession(session) {
   if (session) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(session));

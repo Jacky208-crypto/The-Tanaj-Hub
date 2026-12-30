@@ -6,7 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { getPracticeTests, getQuizzes, getRandomQuestions, pick } from '../lib/content';
 import { LANGUAGES, itemFromQuestion, freeFromQuestion, usableAsFree, withSefer } from '../lib/tests';
 import { QUESTION_TYPE_IDS } from '../data/questionTypes';
-import { getSet, saveQuizAttempt } from '../lib/supabaseClient';
+import { accountSuffix, getSet, saveQuizAttempt } from '../lib/supabaseClient';
 import { testItemsFor } from '../lib/library';
 import { usePageTitle } from '../lib/pageTitle';
 import styles from './Tests.module.css';
@@ -42,9 +42,11 @@ export default function TestRun() {
   const books = parseJson(params.get('books'));
   const types = (params.get('types') || '').split(',').filter((id) => QUESTION_TYPE_IDS.includes(id));
   const free = params.get('format') === 'free';
-  const storageKey = isExam
+  // Unfinished answers belong to whoever opened the test.
+  const [account] = useState(accountSuffix);
+  const storageKey = (isExam
     ? `test:exam:${params.toString()}`
-    : `test:${setId ? `set:${setId}` : slug}${assignmentId ? `:${assignmentId}` : ''}`;
+    : `test:${setId ? `set:${setId}` : slug}${assignmentId ? `:${assignmentId}` : ''}`) + account;
   usePageTitle(setup ? setup.title : null);
 
   useEffect(() => {

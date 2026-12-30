@@ -195,7 +195,7 @@ function MapPageInner() {
   const [activity, setActivity] = useState(null); // the assignment, or false if unavailable
   const [found, setFound] = useState([]);           // place ids found so far
   const [doneSaved, setDoneSaved] = useState(false);
-  const progressKey = `tanaj-map-activity-${activityId}`;
+  const progressKey = `tanaj-map-activity-${activityId}:${user?.id}`; // only used signed in
 
   useEffect(() => {
     if (!activityId || authLoading || !user) return;
@@ -206,14 +206,14 @@ function MapPageInner() {
         if (!a || a.kind !== 'map') { setActivity(false); return; }
         const done = responses.some((r) => r.assignment_id === a.id);
         let saved = [];
-        try { saved = JSON.parse(localStorage.getItem(`tanaj-map-activity-${a.id}`) || '[]'); } catch { /* storage unavailable */ }
+        try { saved = JSON.parse(localStorage.getItem(progressKey) || '[]'); } catch { /* storage unavailable */ }
         setActivity(a);
         setDoneSaved(done);
         setFound(done ? a.place_ids : saved.filter((id) => a.place_ids.includes(id)));
       })
       .catch(() => { if (active) setActivity(false); });
     return () => { active = false; };
-  }, [activityId, user, authLoading]);
+  }, [activityId, user, authLoading, progressKey]);
 
   // Clicking a pin on the map (not a list item) is what counts as finding it.
   const markerHandler = useRef(setSelected);
