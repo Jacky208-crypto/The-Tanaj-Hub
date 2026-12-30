@@ -3,12 +3,12 @@ import { useLanguage } from '../context/LanguageContext';
 import HomeLogo from '../components/HomeLogo';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import ThemeSwitcher from '../components/ThemeSwitcher';
+import { OpensIn } from '../components/games/GameKit';
 import { useCanPlay, useProgressSync } from '../components/games/gameHooks';
 import { GAMES, gameStrings, slotOf } from '../components/games/gameStrings';
 import { gameNumber } from '../lib/games/day';
 import { useCountdown, useToday } from '../lib/games/puzzles';
 import { getStats, savedGame } from '../lib/games/progress';
-import { opensAt } from '../lib/games/release';
 import styles from './Games.module.css';
 
 // A small picture of each game.
@@ -86,7 +86,7 @@ export default function Games() {
                 <span className={styles.foot}>
                   {open
                     ? <span className={styles.cta}>{saved?.done ? s.seeResult : saved ? s.keepGoing : s.play}</span>
-                    : <span className={styles.opens}>{s.opens(opensAt(game, language))}</span>}
+                    : <span className={styles.opens}><OpensIn game={game} /></span>}
                   {saved?.done ? <span className={styles.done}>✓ {s.done}</span> : streak > 1 && <span className={styles.done}>{s.streak}: {streak}</span>}
                 </span>
               </span>

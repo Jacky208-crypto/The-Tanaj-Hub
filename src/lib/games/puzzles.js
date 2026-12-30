@@ -64,9 +64,10 @@ export function useToday() {
   return { day, error, retry };
 }
 
-// Counts down to midnight in Israel: "07:41:09". Null once it has passed.
-export function useCountdown() {
-  const [end] = useState(() => Date.now() + msToNextGame());
+// Counts down to `at` (a timestamp), or to the next midnight in Israel:
+// "07:41:09". Null once it has passed.
+export function useCountdown(at) {
+  const [end] = useState(() => at ?? Date.now() + msToNextGame());
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);

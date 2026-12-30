@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { addDays, gameNumber, israelDate, msToNextGame, startOfDay } from '../../src/lib/games/day.js';
 import { mergeProgress, sameProgress } from '../../src/lib/games/merge.js';
-import { OPENS, isOpen } from '../../src/lib/games/release.js';
+import { OPENS, isOpen, nextOpening } from '../../src/lib/games/release.js';
 import { hebrewNumber, matchAnswer, parts, say } from '../../src/lib/games/text.js';
 import { flattenAnswers, perekPoints, scoreGuess, seferPoints } from '../../src/lib/games/rules.js';
 import { checkDay, summary } from './lib.mjs';
@@ -100,6 +100,9 @@ test('each game opens at midnight in Israel on its own day', () => {
   assert.equal(open('2026-12-30T21:59:59Z'), 'sefer');
   assert.equal(open('2026-12-30T22:00:00Z'), 'degalim,sefer,shem');
   assert.equal(open('2026-12-31T22:00:00Z'), 'degalim,sefer,shem,tehom');
+  assert.equal(nextOpening(Date.parse('2026-12-30T21:59:59Z')), Date.parse('2026-12-30T22:00:00Z'));
+  assert.equal(nextOpening(Date.parse('2026-12-30T22:00:00Z')), Date.parse('2026-12-31T22:00:00Z'));
+  assert.equal(nextOpening(Date.parse('2026-12-31T22:00:00Z')), null);
 });
 
 test('progress from two devices is put together', () => {

@@ -4,14 +4,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { gameNumber } from '../../lib/games/day';
 import { syncProgress } from '../../lib/games/progress';
-import { isOpen } from '../../lib/games/release';
+import { isOpen, nextOpening } from '../../lib/games/release';
 import styles from './GameKit.module.css';
 
 // ---- Which games can be played ----
 
-// canPlay('tehom'): the game has opened, or an admin is trying it early.
+// canPlay('tehom'): the game has opened, or an admin is trying it early. Draws
+// the page again the moment another game opens, so nobody has to reload.
 export function useCanPlay() {
   const { isAdmin } = useAuth();
+  const [opening, setOpening] = useState(nextOpening);
+  useEffect(() => {
+    if (!opening) return undefined;
+    const timer = setTimeout(() => setOpening(nextOpening()), opening - Date.now() + 50);
+    return () => clearTimeout(timer);
+  }, [opening]);
   return (game) => isAdmin || isOpen(game);
 }
 

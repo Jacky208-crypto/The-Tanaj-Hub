@@ -94,6 +94,13 @@ const markHelpSeen = (game) => {
   } catch { /* private window */ }
 };
 
+// "Opens in 07:41:09"
+export function OpensIn({ game }) {
+  const { language } = useLanguage();
+  const left = useCountdown(opensAt(game));
+  return <>{gameStrings(language).opensIn} <span className={styles.clock} dir="ltr">{left || '00:00:00'}</span></>;
+}
+
 // Shown in place of a game that hasn't opened yet (see release.js).
 function NotOpen({ game }) {
   const { language } = useLanguage();
@@ -108,7 +115,7 @@ function NotOpen({ game }) {
       </header>
       <div className={styles.notOpen}>
         <h2>{s.soon}</h2>
-        <p>{s.opens(opensAt(game, language))}</p>
+        <p><OpensIn game={game} /></p>
         <Link to="/games" className={styles.primary}>{s.allGames}</Link>
       </div>
     </div>

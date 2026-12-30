@@ -1,5 +1,5 @@
 // The day each game opens to players, counted from midnight in Israel like the
-// puzzles. Until then its card says when it opens and its page can't be played,
+// puzzles. Until then its card counts down to it and its page can't be played,
 // except by an admin (useCanPlay in gameHooks.jsx).
 // Once a game has opened, its line no longer does anything.
 
@@ -14,8 +14,8 @@ export const OPENS = {
 
 export const isOpen = (game, now = Date.now()) => israelDate(now) >= OPENS[game];
 
-const LOCALES = { english: 'en', spanish: 'es', hebrew: 'he' };
-// "Wednesday, 5:00 PM", on the player's own clock.
-export function opensAt(game, language) {
-  return new Intl.DateTimeFormat(LOCALES[language], { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(startOfDay(OPENS[game]));
-}
+// The moment (a timestamp) a game opens.
+export const opensAt = (game) => startOfDay(OPENS[game]);
+
+// The next moment a game opens, or null when all of them have.
+export const nextOpening = (now = Date.now()) => Object.keys(OPENS).map(opensAt).filter((at) => at > now).sort((a, b) => a - b)[0] ?? null;
