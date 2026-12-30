@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { addDays, gameNumber, israelDate, msToNextGame, startOfDay } from '../../src/lib/games/day.js';
+import { mergeProgress, sameProgress } from '../../src/lib/games/merge.js';
 import { OPENS, isOpen } from '../../src/lib/games/release.js';
 import { hebrewNumber, matchAnswer, parts, say } from '../../src/lib/games/text.js';
 import { flattenAnswers, perekPoints, scoreGuess, seferPoints } from '../../src/lib/games/rules.js';
@@ -99,4 +100,27 @@ test('each game opens at midnight in Israel on its own day', () => {
   assert.equal(open('2026-12-30T21:59:59Z'), 'sefer');
   assert.equal(open('2026-12-30T22:00:00Z'), 'degalim,sefer,shem');
   assert.equal(open('2026-12-31T22:00:00Z'), 'degalim,sefer,shem,tehom');
+});
+
+test('progress from two devices is put together', () => {
+  const game = (id, done, at) => ({ id, at, state: { done, at } });
+  const games = (mine, theirs) => mergeProgress({ games: { sefer: mine } }, { games: { sefer: theirs } }).games.sefer;
+  const today = '2026-12-30';
+  const done = game(today, true, 1);
+  const playing = game(today, false, 9);
+  assert.equal(games(playing, done), done);
+  assert.equal(games(done, playing), done);
+  assert.equal(games(game(today, false, 1), playing), playing);
+  assert.equal(games(game('2026-12-29', true, 99), playing), playing);
+  assert.equal(games(playing, game(`${today}-starter`, true, 99)), playing);
+  // Games played on only one of them are all kept.
+  assert.deepEqual(Object.keys(mergeProgress({ games: { sefer: done } }, { games: { tehom: done } }).games).sort(), ['sefer', 'tehom']);
+
+  const stats = (played, last, best) => ({ played, last, best, wins: 0, streak: 0, spread: {} });
+  const merged = mergeProgress({ stats: { shem: stats(1, today, 1) } }, { stats: { shem: stats(5, '2026-12-29', 4) } }).stats.shem;
+  assert.deepEqual([merged.played, merged.best], [5, 4]);
+  assert.equal(mergeProgress({ kept: { tehom: { deepest: 500, gear: 'a', at: 1 } } }, { kept: { tehom: { deepest: 90, gear: 'b', at: 2 } } }).kept.tehom.deepest, 500);
+
+  assert.ok(sameProgress({ a: { x: 1, y: [2] }, b: 1 }, { b: 1, a: { y: [2], x: 1 } }));
+  assert.ok(!sameProgress({ a: 1 }, { a: 2 }));
 });

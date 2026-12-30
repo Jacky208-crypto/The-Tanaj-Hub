@@ -16,6 +16,8 @@ Run them in this order. Each is safe to run again.
 6. `note_sharing_setup.sql` — sharing personal notes (see *Shared notes* below).
 7. `daily_games_setup.sql` — the daily puzzles of Tanaj Games (see
    [`scripts/games/GUIDE.md`](../scripts/games/GUIDE.md)).
+8. `game_progress_setup.sql` — each account's progress in Tanaj Games, so all
+   its devices show the same.
 
 ## Site content
 

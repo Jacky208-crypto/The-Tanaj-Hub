@@ -935,6 +935,7 @@ export const translations = {
           items: [
             'Your name and email, and your password or Google sign-in. Passwords are stored securely by Supabase, never as plain text.',
             'Your quiz results.',
+            'Your games, results and streaks in Tanaj Games, if you play while logged in.',
             'Your personal notes. Other visitors can\'t see them unless you share them.',
             'If you share a note: who you shared it with and the comments on it. People who can open it see your name, and the names of people who comment or edit. Anyone who has a share link can open it until you turn it off.',
             'If you publish a note in Community notes: everyone can read it, with the name you choose or as Anonymous. The site\'s admin reads it first and sees your name and email.',
@@ -1932,6 +1933,7 @@ export const translations = {
           items: [
             'Tu nombre y correo, y tu contraseña o inicio de sesión con Google. Supabase guarda las contraseñas de forma segura, nunca como texto simple.',
             'Tus resultados de los cuestionarios.',
+            'Tus partidas, resultados y rachas en los Juegos del Tanaj, si juegas con la sesión iniciada.',
             'Tus notas personales. Los demás visitantes no pueden verlas, salvo que las compartas.',
             'Si compartes un apunte: con quién lo compartes y sus comentarios. Quienes puedan abrirlo ven tu nombre y el de quienes comentan o editan. Cualquiera que tenga el enlace puede abrirlo hasta que lo desactives.',
             'Si publicas un apunte en Apuntes de la comunidad: todos pueden leerlo, con el nombre que elijas o como Anónimo. El administrador del sitio lo lee antes y ve tu nombre y correo.',
@@ -2929,6 +2931,7 @@ export const translations = {
           items: [
             'שם וכתובת מייל, וגם סיסמה או התחברות דרך Google. הסיסמאות נשמרות בצורה מאובטחת ב-Supabase, ואף פעם לא כטקסט גלוי.',
             'תוצאות חידונים.',
+            'המשחקים, התוצאות והרצפים שלכם במשחקי תנ״ך, אם משחקים כשמחוברים.',
             'הערות אישיות. מבקרים אחרים לא יכולים לראות אותן, אלא אם תשתפו אותן.',
             'אם משתפים הערה: עם מי שיתפתם ואת התגובות עליה. מי שיכול לפתוח אותה רואה את השם שלכם ואת שמות המגיבים והעורכים. כל מי שיש לו את הקישור יכול לפתוח אותה עד שתכבו אותו.',
             'אם מפרסמים הערה בהערות הקהילה: כולם יכולים לקרוא אותה, עם השם שתבחרו או כאנונימי. מנהל האתר קורא אותה לפני כן ורואה את השם והמייל שלכם.',

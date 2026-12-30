@@ -1,18 +1,55 @@
-// Games in progress, results and streaks, kept on this device, separately for
-// each account that plays on it.
+// Games in progress, results and streaks, kept on this device separately for
+// each account that plays on it. For someone logged in they are also saved in
+// the account, so all their devices show the same.
 
 import { useCallback, useState } from 'react';
-import { accountSuffix } from '../supabaseClient';
+import { accountSuffix, getGameProgress, saveGameProgress } from '../supabaseClient';
 import { addDays } from './day';
+import { mergeProgress, sameProgress } from './merge';
 
 const storageKey = () => `tanaj-games${accountSuffix()}`;
 
 function read() {
   try { return JSON.parse(localStorage.getItem(storageKey())) || {}; } catch { return {}; }
 }
-function write(all) {
+function store(all) {
   try { localStorage.setItem(storageKey(), JSON.stringify(all)); } catch { /* private window: play on, unsaved */ }
 }
+function write(all) {
+  store(all);
+  syncSoon();
+}
+
+// ---- The copy in the account ----
+
+async function syncNow() {
+  if (!accountSuffix()) return false;
+  const { userId, data } = await getGameProgress();
+  if (accountSuffix() !== `:${userId}`) return false; // switched accounts meanwhile
+  const mine = read();
+  const merged = mergeProgress(mine, data || {});
+  const changed = !sameProgress(merged, mergeProgress(mine, {}));
+  if (changed) store(merged);
+  if (!sameProgress(merged, mergeProgress(data || {}, {}))) await saveGameProgress(userId, merged);
+  return changed;
+}
+
+// Brings this device and the account up to date with each other, one sync at
+// a time. True if something new came from the account. Fails when offline: the
+// device keeps its copy and the next sync catches up.
+let last = Promise.resolve();
+export function syncProgress() {
+  last = last.then(syncNow, syncNow);
+  return last;
+}
+
+let timer = null;
+function syncSoon() {
+  clearTimeout(timer);
+  timer = setTimeout(() => syncProgress().catch(() => {}), 800);
+}
+
+// ---- Games in progress ----
 
 export const savedGame = (slot, id) => {
   const saved = read().games?.[slot];
@@ -27,7 +64,7 @@ export function useSavedGame(slot, id, initial) {
     setState((old) => {
       const value = typeof next === 'function' ? next(old) : next;
       const all = read();
-      write({ ...all, games: { ...all.games, [slot]: { id, state: value } } });
+      write({ ...all, games: { ...all.games, [slot]: { id, state: value, at: Date.now() } } });
       return value;
     });
   }, [slot, id]);
@@ -47,7 +84,7 @@ export function liveStreak(game, date) {
 export const getKept = (game) => read().kept?.[game] || {};
 export function keep(game, patch) {
   const all = read();
-  write({ ...all, kept: { ...all.kept, [game]: { ...all.kept?.[game], ...patch } } });
+  write({ ...all, kept: { ...all.kept, [game]: { ...all.kept?.[game], ...patch, at: Date.now() } } });
 }
 
 // Counts a finished game once per day. `bucket` is what the bar chart counts

@@ -929,6 +929,22 @@ export async function updatePassword(password) {
   return parse(res);
 }
 
+// ---- Tanaj Games (supabase/game_progress_setup.sql) ----
+
+// { userId, data }: `data` is null until this account has played.
+export async function getGameProgress() {
+  const { me, data } = await authed('game_progress?select=data');
+  return { userId: me.userId, data: data?.[0]?.data ?? null };
+}
+
+export async function saveGameProgress(userId, data) {
+  await authed('game_progress?on_conflict=user_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ user_id: userId, data }),
+  });
+}
+
 // Everything stored for this account, for the "Download my data" button.
 export async function exportMyData() {
   const me = await currentAuth();
@@ -937,13 +953,15 @@ export async function exportMyData() {
     const res = await fetch(`${REST_URL}/${table}?user_id=eq.${me.userId}&select=*`, {
       headers: dataHeaders(me.token),
     });
+    if (res.status === 404) return []; // the table hasn't been created yet
     return (await parse(res)) || [];
   };
-  const [user, quizAttempts, notes, suggestions] = await Promise.all([
+  const [user, quizAttempts, notes, suggestions, games] = await Promise.all([
     getUser(me.token),
     read('quiz_attempts'),
     read('user_notes'),
     read('question_submissions'),
+    read('game_progress'),
   ]);
   return {
     account: {
@@ -954,6 +972,7 @@ export async function exportMyData() {
     quizAttempts,
     notes,
     suggestions,
+    games,
   };
 }
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { gameNumber } from '../../lib/games/day';
+import { syncProgress } from '../../lib/games/progress';
 import { isOpen } from '../../lib/games/release';
 import styles from './GameKit.module.css';
 
@@ -12,6 +13,44 @@ import styles from './GameKit.module.css';
 export function useCanPlay() {
   const { isAdmin } = useAuth();
   return (game) => isAdmin || isOpen(game);
+}
+
+// ---- Progress from the account ----
+
+const SYNC_WAIT_MS = 2500;
+
+// Fetches what this account played on other devices, on opening the page and
+// on coming back to it. `ready` turns true once it's here, or after a short
+// wait so a bad connection never blocks a game. `version` goes up when
+// something new arrived: use it as a key to draw the games again.
+export function useProgressSync() {
+  const { user, loading } = useAuth();
+  const userId = user?.id;
+  const [syncedFor, setSyncedFor] = useState(null);
+  const [waited, setWaited] = useState(false);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), SYNC_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (!userId) return undefined;
+    let active = true;
+    const sync = () => syncProgress()
+      .catch(() => false)
+      .then((changed) => {
+        if (!active) return;
+        if (changed) setVersion((v) => v + 1);
+        setSyncedFor(userId);
+      });
+    const onVisible = () => { if (document.visibilityState === 'visible') sync(); };
+    sync();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { active = false; document.removeEventListener('visibilitychange', onVisible); };
+  }, [userId]);
+
+  return { ready: waited || (!loading && (!userId || syncedFor === userId)), version };
 }
 
 // ---- Short messages over the board ----

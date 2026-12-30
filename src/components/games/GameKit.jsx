@@ -1,7 +1,7 @@
 // Pieces every game uses: the page around it, pop-ups, messages, the result
 // card with statistics and sharing, and clocks.
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePageTitle } from '../../lib/pageTitle';
@@ -14,7 +14,7 @@ import { onSoundChange, setSoundOn, soundOn } from '../../lib/liveSound';
 import ContentStatus from '../ContentStatus';
 import HomeLogo from '../HomeLogo';
 import LanguageSwitcher from '../LanguageSwitcher';
-import { useCanPlay } from './gameHooks';
+import { useCanPlay, useProgressSync } from './gameHooks';
 import { GAMES, gameStrings, slotOf } from './gameStrings';
 import styles from './GameKit.module.css';
 
@@ -128,6 +128,7 @@ function OpenGame({ game, help, firstHelp = false, sound = false, look = '', chi
   const { language } = useLanguage();
   const s = gameStrings(language);
   const { day, error, retry } = useToday();
+  const { ready, version } = useProgressSync();
   const [helpOpen, setHelpOpen] = useState(() => firstHelp && !helpSeen(game));
   usePageTitle(`${s[game].name} · ${s.hubTitle}`);
   const closeHelp = () => { markHelpSeen(game); setHelpOpen(false); };
@@ -148,7 +149,7 @@ function OpenGame({ game, help, firstHelp = false, sound = false, look = '', chi
           <button type="button" className={styles.iconBtn} onClick={() => setHelpOpen(true)} aria-label={s.howTo} title={s.howTo}><Icon name="help" /></button>
         </div>
       </header>
-      {day ? children(day) : <ContentStatus error={error} onRetry={retry} />}
+      {day && ready ? <Fragment key={version}>{children(day)}</Fragment> : <ContentStatus error={error} onRetry={retry} />}
       {helpOpen && (
         <Modal title={s.howTo} onClose={closeHelp} closeLabel={s.close}>
           {help}

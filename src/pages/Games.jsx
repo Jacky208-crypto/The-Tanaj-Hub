@@ -3,7 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import HomeLogo from '../components/HomeLogo';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import ThemeSwitcher from '../components/ThemeSwitcher';
-import { useCanPlay } from '../components/games/gameHooks';
+import { useCanPlay, useProgressSync } from '../components/games/gameHooks';
 import { GAMES, gameStrings, slotOf } from '../components/games/gameStrings';
 import { gameNumber } from '../lib/games/day';
 import { useCountdown, useToday } from '../lib/games/puzzles';
@@ -59,6 +59,7 @@ export default function Games() {
   const s = gameStrings(language);
   const { day } = useToday();
   const canPlay = useCanPlay();
+  const { ready } = useProgressSync(); // drawn again when progress arrives
 
   return (
     <div className={styles.page} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
@@ -74,7 +75,7 @@ export default function Games() {
       <ul className={styles.games}>
         {GAMES.map((game) => {
           const open = canPlay(game);
-          const saved = open && day && savedGame(slotOf(game, language), day.id);
+          const saved = open && day && ready && savedGame(slotOf(game, language), day.id);
           const { streak } = getStats(game);
           const card = (
             <>
