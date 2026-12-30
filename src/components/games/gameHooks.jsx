@@ -1,8 +1,18 @@
 // Small helpers the games share: short messages, clocks and the shared title.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { gameNumber } from '../../lib/games/day';
+import { isOpen } from '../../lib/games/release';
 import styles from './GameKit.module.css';
+
+// ---- Which games can be played ----
+
+// canPlay('tehom'): the game has opened, or an admin is trying it early.
+export function useCanPlay() {
+  const { isAdmin } = useAuth();
+  return (game) => isAdmin || isOpen(game);
+}
 
 // ---- Short messages over the board ----
 

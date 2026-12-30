@@ -1,5 +1,6 @@
 // The day each game opens to players, counted from midnight in Israel like the
-// puzzles. Until then its card says when it opens and its page can't be played.
+// puzzles. Until then its card says when it opens and its page can't be played,
+// except by an admin (useCanPlay in gameHooks.jsx).
 // Once a game has opened, its line no longer does anything.
 
 import { israelDate, startOfDay } from './day.js';

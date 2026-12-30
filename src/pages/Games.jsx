@@ -3,11 +3,12 @@ import { useLanguage } from '../context/LanguageContext';
 import HomeLogo from '../components/HomeLogo';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import ThemeSwitcher from '../components/ThemeSwitcher';
+import { useCanPlay } from '../components/games/gameHooks';
 import { GAMES, gameStrings, slotOf } from '../components/games/gameStrings';
 import { gameNumber } from '../lib/games/day';
 import { useCountdown, useToday } from '../lib/games/puzzles';
 import { getStats, savedGame } from '../lib/games/progress';
-import { isOpen, opensAt } from '../lib/games/release';
+import { opensAt } from '../lib/games/release';
 import styles from './Games.module.css';
 
 // A small picture of each game.
@@ -57,6 +58,7 @@ export default function Games() {
   const { language } = useLanguage();
   const s = gameStrings(language);
   const { day } = useToday();
+  const canPlay = useCanPlay();
 
   return (
     <div className={styles.page} dir={language === 'hebrew' ? 'rtl' : 'ltr'}>
@@ -71,7 +73,7 @@ export default function Games() {
       </header>
       <ul className={styles.games}>
         {GAMES.map((game) => {
-          const open = isOpen(game);
+          const open = canPlay(game);
           const saved = open && day && savedGame(slotOf(game, language), day.id);
           const { streak } = getStats(game);
           const card = (

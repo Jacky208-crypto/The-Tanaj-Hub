@@ -7,13 +7,14 @@ import { useLanguage } from '../../context/LanguageContext';
 import { usePageTitle } from '../../lib/pageTitle';
 import { useCountdown, useToday } from '../../lib/games/puzzles';
 import { getStats, savedGame } from '../../lib/games/progress';
-import { isOpen, opensAt } from '../../lib/games/release';
+import { opensAt } from '../../lib/games/release';
 import { parseRef } from '../../lib/games/text';
 import { readerPath } from '../../lib/readerUrl';
 import { onSoundChange, setSoundOn, soundOn } from '../../lib/liveSound';
 import ContentStatus from '../ContentStatus';
 import HomeLogo from '../HomeLogo';
 import LanguageSwitcher from '../LanguageSwitcher';
+import { useCanPlay } from './gameHooks';
 import { GAMES, gameStrings, slotOf } from './gameStrings';
 import styles from './GameKit.module.css';
 
@@ -116,7 +117,8 @@ function NotOpen({ game }) {
 
 export function GamePage(props) {
   // On the dev server every game can be tried early by its address.
-  const [open] = useState(() => import.meta.env.DEV || isOpen(props.game));
+  const canPlay = useCanPlay();
+  const open = import.meta.env.DEV || canPlay(props.game);
   return open ? <OpenGame {...props} /> : <NotOpen game={props.game} />;
 }
 
@@ -205,9 +207,10 @@ function Countdown() {
 export function ResultCard({ game, day, title, grid, shareText, buckets, today, children }) {
   const { language } = useLanguage();
   const s = gameStrings(language);
+  const canPlay = useCanPlay();
   const [stats] = useState(() => getStats(game));
   const top = Math.max(1, ...buckets.map((b) => stats.spread[b] || 0));
-  const others = GAMES.filter((g) => g !== game && isOpen(g) && !savedGame(slotOf(g, language), day.id)?.done);
+  const others = GAMES.filter((g) => g !== game && canPlay(g) && !savedGame(slotOf(g, language), day.id)?.done);
   const numbers = [
     [stats.played, s.played],
     [stats.played ? Math.round((stats.wins / stats.played) * 100) : 0, s.winRate],
