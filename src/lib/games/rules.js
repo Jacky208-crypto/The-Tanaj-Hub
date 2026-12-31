@@ -33,7 +33,12 @@ export const PROMPTS = 7;
 export const PROMPT_SECONDS = 25;
 export const METRES_PER_POINT = 10;
 // Points → the tier's name in gameStrings.js. 700 points is a perfect dive.
-export const TIERS = { 10: 'shore', 15: 'ankles', 30: 'knees', 60: 'waist', 85: 'swimming', 100: 'bottom' };
+export const TIERS = { 10: 'plankton', 15: 'clever', 30: 'schooler', 60: 'rare', 85: 'deepcut', 100: 'tehom' };
+// The whole dive is named after a tier too, by its score.
+export const BEARINGS = [
+  { from: 0, tier: 'plankton' }, { from: 151, tier: 'schooler' }, { from: 251, tier: 'rare' }, { from: 351, tier: 'deepcut' }, { from: 450, tier: 'tehom' },
+];
+export const bearingOf = (score) => BEARINGS.findLast((b) => score >= b.from).tier;
 
 // What is met on the way down, in metres, and where the Tanach speaks of it.
 // The words are `marks` in gameStrings.js, in the same order.

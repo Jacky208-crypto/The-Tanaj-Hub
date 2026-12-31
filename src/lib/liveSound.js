@@ -6,8 +6,9 @@ let ctx = null;
 let lobbyTimer = null;
 const listeners = new Set();
 
-export function soundOn() {
-  try { return window.localStorage.getItem(KEY) === '1'; } catch { return false; }
+// `byDefault` is for someone who never touched the speaker button.
+export function soundOn(byDefault = false) {
+  try { return (window.localStorage.getItem(KEY) ?? (byDefault ? '1' : '0')) === '1'; } catch { return byDefault; }
 }
 
 export function setSoundOn(on) {
@@ -21,7 +22,7 @@ export function onSoundChange(fn) {
   return () => listeners.delete(fn);
 }
 
-function audio() {
+export function audio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
@@ -58,7 +59,6 @@ const SOUNDS = {
   reveal: () => { note(A4, 0, 0.12, { type: 'triangle' }); note(D5, 0.12, 0.25, { type: 'triangle' }); },
   correct: () => { note(C5, 0, 0.12); note(E5, 0.1, 0.12); note(G5, 0.2, 0.3); },
   wrong: () => { note(200, 0, 0.25, { type: 'sawtooth', gain: 0.06 }); note(150, 0.2, 0.3, { type: 'sawtooth', gain: 0.06 }); },
-  sink: () => [659, 523, 440, 349, 262, 196].forEach((f, i) => note(f, i * 0.13, 0.3, { gain: 0.07 })),
   treasure: () => [C5, E5, G5, C6, 1318.5, 1568].forEach((f, i) => note(f, i * 0.07, 0.35, { type: 'triangle', gain: 0.09 })),
   drum: () => note(110, 0, 0.35, { type: 'triangle', gain: 0.2 }),
   finish: () => {

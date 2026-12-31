@@ -65,6 +65,12 @@ export function answerKeys(answer) {
   return [...new Set(parts(answer).flatMap(keysOf))];
 }
 
+// Whether `typed` is one of the spellings of `answer`, not just close to one.
+export function isExact(typed, answer) {
+  const keys = keysOf(typed);
+  return answerKeys(answer).some((k) => keys.includes(k));
+}
+
 function distance(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);

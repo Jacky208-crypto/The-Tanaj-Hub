@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { addDays, gameNumber, israelDate, msToNextGame, startOfDay } from '../../src/lib/games/day.js';
 import { mergeProgress, sameProgress } from '../../src/lib/games/merge.js';
-import { OPENS, isOpen, nextOpening } from '../../src/lib/games/release.js';
-import { hebrewNumber, matchAnswer, parts, say } from '../../src/lib/games/text.js';
-import { flattenAnswers, perekPoints, scoreGuess, seferPoints } from '../../src/lib/games/rules.js';
+import { OPENS, canReplay, isOpen, nextOpening } from '../../src/lib/games/release.js';
+import { hebrewNumber, isExact, matchAnswer, parts, say } from '../../src/lib/games/text.js';
+import { bearingOf, flattenAnswers, perekPoints, scoreGuess, seferPoints } from '../../src/lib/games/rules.js';
 import { checkDay, summary } from './lib.mjs';
 
 const example = JSON.parse(readFileSync(new URL('./example.json', import.meta.url), 'utf8'));
@@ -126,4 +126,18 @@ test('progress from two devices is put together', () => {
 
   assert.ok(sameProgress({ a: { x: 1, y: [2] }, b: 1 }, { b: 1, a: { y: [2], x: 1 } }));
   assert.ok(!sameProgress({ a: 1 }, { a: 2 }));
+});
+
+test('Tehom tells an exact answer from a near miss, and names every score', () => {
+  const king = 'Yehoshafat | Yehoshafat | יהושפט | Jehoshaphat | Josafat';
+  assert.ok(isExact('Josafat', king));
+  assert.ok(!isExact('Josaphatt x', king));
+  assert.ok(!isExact('Yehoshafit', king));
+  assert.equal(matchAnswer('Yehoshafit', [king]), 0);
+  assert.deepEqual([0, 150, 151, 250, 251, 350, 351, 449, 450, 700].map(bearingOf), ['plankton', 'plankton', 'schooler', 'schooler', 'rare', 'rare', 'deepcut', 'deepcut', 'tehom', 'tehom']);
+});
+
+test('games can be replayed only until the test day is over in Israel', () => {
+  assert.ok(canReplay(Date.parse('2026-12-31T21:59:59Z')));
+  assert.ok(!canReplay(Date.parse('2026-12-31T22:00:00Z')));
 });

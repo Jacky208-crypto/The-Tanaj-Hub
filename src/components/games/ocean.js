@@ -103,8 +103,8 @@ function rock(depth, side, W) {
 }
 
 // `depth` (metres) is at `diverY` on the screen, `t` is seconds, `sinking` 0–1,
-// `gear` what the dove wears. Returns the screen y of the surface, in CSS pixels.
-export function drawOcean(canvas, { depth, diverY, t, sinking = 0, gear = null }) {
+// `gear` what the dove wears, `dove` where it is: { x: 0–1, y: CSS pixels, left: looks left }. Returns the screen y of the surface, in CSS pixels.
+export function drawOcean(canvas, { depth, diverY, t, sinking = 0, gear = null, dove = { x: 0.5, y: diverY, left: false } }) {
   const c = canvas.getContext('2d');
   c.imageSmoothingEnabled = false;
   const A = art();
@@ -348,9 +348,9 @@ export function drawOcean(canvas, { depth, diverY, t, sinking = 0, gear = null }
   }
 
   // ---- The dove, in a pool of light once it gets dark ----
-  const x = W * 0.5;
+  const x = W * dove.x;
   const bob = Math.sin(t * 2.2) * 1.6;
-  const y = diverY / PIXEL + bob;
+  const y = dove.y / PIXEL + bob;
   const dark = Math.min(1, Math.max(0, (depth - 700) / 2500));
   if (dark > 0) for (const r of [46, 34, 22]) circle(c, x, y, r, `rgba(255,236,176,${0.06 * dark})`);
 
@@ -374,6 +374,7 @@ export function drawOcean(canvas, { depth, diverY, t, sinking = 0, gear = null }
   const image = doveFrame(beat, gear);
   c.save();
   c.translate(Math.round(x), Math.round(y));
+  if (dove.left) c.scale(-1, 1);
   c.rotate(sinking * 0.5);
   c.drawImage(image, -16, -18);
   c.restore();

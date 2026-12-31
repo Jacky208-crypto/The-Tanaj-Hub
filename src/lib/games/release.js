@@ -14,6 +14,11 @@ export const OPENS = {
 
 export const isOpen = (game, now = Date.now()) => israelDate(now) >= OPENS[game];
 
+// Through this day an admin can play every game again and again, to test them
+// (`again` in GameKit.jsx). Afterwards this no longer does anything.
+const REPLAY_UNTIL = '2026-12-31';
+export const canReplay = (now = Date.now()) => israelDate(now) <= REPLAY_UNTIL;
+
 // The moment (a timestamp) a game opens.
 export const opensAt = (game) => startOfDay(OPENS[game]);
 

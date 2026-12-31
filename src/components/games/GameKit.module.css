@@ -159,3 +159,5 @@
 .notOpen h2 { font-family: var(--font-title); font-size: 30px; line-height: 1.2; color: var(--ink); }
 .notOpen p { font-size: 17px; color: var(--text-secondary); margin-bottom: 8px; }
 .notOpen a { text-decoration: none; }
+.again { display: block; min-height: 44px; margin: 12px auto 0; padding: 0 18px; border: 2px dashed currentColor; border-radius: 8px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.again:hover { background: var(--accent-soft); }

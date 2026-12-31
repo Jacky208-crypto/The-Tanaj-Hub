@@ -3,11 +3,12 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { usePageTitle } from '../../lib/pageTitle';
 import { useCountdown, useToday } from '../../lib/games/puzzles';
-import { getStats, savedGame } from '../../lib/games/progress';
-import { opensAt } from '../../lib/games/release';
+import { getStats, replayId, savedGame } from '../../lib/games/progress';
+import { canReplay, opensAt } from '../../lib/games/release';
 import { parseRef } from '../../lib/games/text';
 import { readerPath } from '../../lib/readerUrl';
 import { onSoundChange, setSoundOn, soundOn } from '../../lib/liveSound';
@@ -71,10 +72,10 @@ export function Icon({ name, size = 22 }) {
 
 // ---- Sound ----
 
-export function SoundButton() {
+export function SoundButton({ byDefault = false }) {
   const { language } = useLanguage();
   const s = gameStrings(language);
-  const [on, setOn] = useState(soundOn);
+  const [on, setOn] = useState(() => soundOn(byDefault));
   useEffect(() => onSoundChange(setOn), []);
   return (
     <button type="button" className={styles.iconBtn} onClick={() => setSoundOn(!on)} aria-label={on ? s.soundOff : s.soundOn} title={on ? s.soundOff : s.soundOn}>
@@ -130,15 +131,21 @@ export function GamePage(props) {
 }
 
 // children(day) draws the game once today's puzzle is here. `firstHelp` opens
-// the rules by themselves the first time. `look` is a class that restyles the page.
+// the rules by themselves the first time. `sound` shows the speaker button, and
+// 'on' means the game has sound from the start. `look` is a class that restyles the page.
 function OpenGame({ game, help, firstHelp = false, sound = false, look = '', children }) {
   const { language } = useLanguage();
   const s = gameStrings(language);
   const { day, error, retry } = useToday();
   const { ready, version } = useProgressSync();
+  const { isAdmin } = useAuth();
+  const [round, setRound] = useState(0); // goes up when an admin plays the same day again
   const [helpOpen, setHelpOpen] = useState(() => firstHelp && !helpSeen(game));
   usePageTitle(`${s[game].name} · ${s.hubTitle}`);
   const closeHelp = () => { markHelpSeen(game); setHelpOpen(false); };
+
+  const again = (isAdmin || import.meta.env.DEV) && canReplay() ? () => { setRound((n) => n + 1); window.scrollTo(0, 0); } : null;
+  const today = day && { ...day, id: round ? replayId(day.id, round) : day.id, isReplay: round > 0, again };
 
   return (
     <div className={`${styles.page} ${look}`} dir={language === 'hebrew' ? 'rtl' : 'ltr'} data-game={game}>
@@ -152,11 +159,11 @@ function OpenGame({ game, help, firstHelp = false, sound = false, look = '', chi
         <h1 className={styles.barTitle}>{s[game].name}</h1>
         <div className={`${styles.barSide} ${styles.barEnd}`}>
           <LanguageSwitcher />
-          {sound && <SoundButton />}
+          {sound && <SoundButton byDefault={sound === 'on'} />}
           <button type="button" className={styles.iconBtn} onClick={() => setHelpOpen(true)} aria-label={s.howTo} title={s.howTo}><Icon name="help" /></button>
         </div>
       </header>
-      {day && ready ? <Fragment key={version}>{children(day)}</Fragment> : <ContentStatus error={error} onRetry={retry} />}
+      {day && ready ? <Fragment key={`${version}-${round}`}>{children(today)}</Fragment> : <ContentStatus error={error} onRetry={retry} />}
       {helpOpen && (
         <Modal title={s.howTo} onClose={closeHelp} closeLabel={s.close}>
           {help}
@@ -218,7 +225,7 @@ export function ResultCard({ game, day, title, grid, shareText, buckets, today, 
   const canPlay = useCanPlay();
   const [stats] = useState(() => getStats(game));
   const top = Math.max(1, ...buckets.map((b) => stats.spread[b] || 0));
-  const others = GAMES.filter((g) => g !== game && canPlay(g) && !savedGame(slotOf(g, language), day.id)?.done);
+  const others = GAMES.filter((g) => g !== game && canPlay(g) && !savedGame(slotOf(g, language), day.id.split('#')[0])?.done);
   const numbers = [
     [stats.played, s.played],
     [stats.played ? Math.round((stats.wins / stats.played) * 100) : 0, s.winRate],
@@ -231,6 +238,7 @@ export function ResultCard({ game, day, title, grid, shareText, buckets, today, 
       {children}
       {grid && <pre className={styles.grid} dir="ltr" aria-hidden="true">{grid}</pre>}
       <div className={styles.shareRow}><ShareButton text={shareText} game={game} /></div>
+      {day.again && <button type="button" className={styles.again} onClick={day.again}>↻ {s.again}</button>}
       <h3 className={styles.resultSub}>{s.stats}</h3>
       <dl className={styles.stats}>
         {numbers.map(([n, label]) => <div key={label}><dd>{n}</dd><dt>{label}</dt></div>)}

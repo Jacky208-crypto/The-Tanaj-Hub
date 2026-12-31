@@ -57,12 +57,16 @@ export const savedGame = (slot, id) => {
 };
 
 // Like useState, but it survives a reload. `slot` is the game ("tehom",
-// "shem-hebrew"); only the latest puzzle of each is kept.
+// "shem-hebrew"); only the latest puzzle of each is kept. A replay (see
+// replayId) is never saved, so it can't touch the real result.
+const REPLAY = '#';
+export const replayId = (id, round) => `${id}${REPLAY}${round}`;
 export function useSavedGame(slot, id, initial) {
   const [state, setState] = useState(() => savedGame(slot, id) || initial);
   const save = useCallback((next) => {
     setState((old) => {
       const value = typeof next === 'function' ? next(old) : next;
+      if (id.includes(REPLAY)) return value;
       const all = read();
       write({ ...all, games: { ...all.games, [slot]: { id, state: value, at: Date.now() } } });
       return value;
