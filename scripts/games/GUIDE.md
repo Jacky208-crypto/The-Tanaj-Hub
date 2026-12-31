@@ -66,30 +66,42 @@ One answer per language, each exactly five letters, and three different names.
 
 Four groups of four, in order from the easiest (yellow) to the hardest (purple).
 
-- **It has to be tricky.** At least three items must look like they belong to
-  another group too (Elah is a king and a valley; Hoshea is a navi and a king).
-  Decide the overlap first and build the groups around it.
-- **Only one solution.** For each of the 16 items, go through the other three
-  groups and ask whether it fits. If it does, make sure that swapping can't
-  give a second complete solution. This is the most common mistake.
+- **Every item fits one group only.** This rule has no exceptions. For each of
+  the 16 items, read the other three titles and ask "is this true of it, anywhere
+  in the Tanach?" Remember other people and places with the same name. If the
+  answer is yes, or "it depends", change the item or narrow the title. It isn't
+  enough that the board has one solution: never write "Elah is a valley too, but
+  the kings need it".
+- **The trickiness comes from a group that doesn't exist.** Four items, best one
+  from each group and never more than two from the same one, look like an obvious
+  group that isn't on the board. Nadav, Achav, Shalum and Elah look like kings of
+  Israel, but here they are a son of Aharon, a false navi, Chuldah's husband and
+  an aluf of Edom, and no group is about kings. Decide this false group first and
+  build the four real ones around it. A second, smaller one is welcome.
+- Write it in `traps`: `[{ "title": "English | Español | עברית", "items": [four
+  English names] }]`. Players don't see `traps`, so tell them in the `why` of one
+  group. The false group must not be true of a real title: with this one, no
+  real group may be about kings.
 - Mix the kinds of groups: people, places, objects, sefarim, first words of
   sefarim, who said it, what happened there, wordplay on the Hebrew. At most one
   plain "sons of X" list.
 - The purple group should need a thought, not just an obscure list.
-- A title says exactly what is true of all four and of no other item without a
-  reason. `why`: where each item is in the Tanach, and any deliberate trap.
+- A title says exactly what is true of all four and of none of the other twelve.
+  `why`: where each item is in the Tanach.
 
 ## Tehom
 
 Seven prompts, each "Name a …", with a list of answers. The rarer the answer,
 the more points: `10` everyone says it, `15` the smart one many people pick,
-`30`, `60`, `85`, `100` hardly anyone.
+`30`, `60`, `85` hardly anyone, `100` the one nobody thinks of.
 
 - **The list must be complete.** A correct answer that isn't on it feels like a
   bug. Choose closed questions whose answers you can list in full from the text
   (kings of Yehudah, camps in the midbar, stones of the Choshen). If you can't
   be sure, choose another question.
-- 7 to 45 answers, over at least three tiers, one or more at `100`.
+- 7 to 45 answers, over at least three tiers.
+- **Exactly one answer at `100`.** That is "Tehom", the one in a krillion: the
+  single rarest answer of the question. Every other rare one goes at `85`.
 - Add every spelling people may type: Hebrew names in transliteration, the
   English and Spanish names, common variants, ktiv male (`דויד`) and second
   names (Uziyahu / Azaryah). Capitals, accents and small typos are forgiven.
@@ -120,7 +132,8 @@ part in `"English | Español"`; the rest is filled in.
 
 Play the day as if you had never seen it.
 
-1. Solve Degalim from the 16 items alone. Is there another solution?
+1. Solve Degalim from the 16 items alone. Then take the 16 one by one against the
+   other three titles (48 questions): one yes means the puzzle has to change.
 2. For each Tehom question, open the text and look for a missing answer.
 3. Is each Shem HaYom name spelled the way players would type it?
 4. Would you know at least three of the five pesukim? Is one a real challenge?

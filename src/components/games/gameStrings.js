@@ -20,8 +20,8 @@ const GAME_STRINGS = {
     },
     // Named after the four camps in the midbar, each with its flag (Bamidbar 2).
     degalim: {
-      name: 'Degalim', card: 'Find the four hidden groups of four. Careful: some fit in two.',
-      rules: ['Find four groups of four that have something in common.', 'Pick four and press Submit. Four mistakes and it’s over.', 'Some fit in more than one group, but there’s only one solution.'],
+      name: 'Degalim', card: 'Find the four hidden groups of four. Careful: some groups are only a trap.',
+      rules: ['Find four groups of four that have something in common.', 'Pick four and press Submit. Four mistakes and it’s over.', 'Each one fits a single group. Careful: four can look like a group that doesn’t exist.'],
       levels: ['Easiest', 'Medium', 'Hard', 'Hardest'], order: 'The colors go from easiest to hardest:',
       prompt: 'Make four groups of four', mistakes: 'Mistakes left:', shuffle: 'Shuffle', deselect: 'Deselect all', submit: 'Submit',
       oneAway: 'Three out of four…', already: 'You already tried that', wins: ['Perfect!', 'Great!', 'Solid!', 'Phew!'], lost: 'Next time!', chart: 'Mistakes',
@@ -77,8 +77,8 @@ const GAME_STRINGS = {
       marks: { correct: 'en su lugar', present: 'en otro lugar', absent: 'no está' }, chart: 'Intentos',
     },
     degalim: {
-      name: 'Degalim', card: 'Encuentra los cuatro grupos de cuatro. Ojo: algunos encajan en dos.',
-      rules: ['Encuentra cuatro grupos de cuatro que tengan algo en común.', 'Elige cuatro y presiona Enviar. Con cuatro errores se acaba.', 'Algunos encajan en más de un grupo, pero solo hay una solución.'],
+      name: 'Degalim', card: 'Encuentra los cuatro grupos de cuatro. Ojo: algunos grupos son una trampa.',
+      rules: ['Encuentra cuatro grupos de cuatro que tengan algo en común.', 'Elige cuatro y presiona Enviar. Con cuatro errores se acaba.', 'Cada uno encaja en un solo grupo. Ojo: cuatro pueden parecer un grupo que no existe.'],
       levels: ['El más fácil', 'Medio', 'Difícil', 'El más difícil'], order: 'Los colores van del más fácil al más difícil:',
       prompt: 'Forma cuatro grupos de cuatro', mistakes: 'Errores que te quedan:', shuffle: 'Mezclar', deselect: 'Quitar selección', submit: 'Enviar',
       oneAway: 'Casi: te falta uno…', already: 'Ya lo intentaste', wins: ['¡Perfecto!', '¡Genial!', '¡Bien!', '¡Uf, por poco!'], lost: '¡La próxima será!', chart: 'Errores',
@@ -133,8 +133,8 @@ const GAME_STRINGS = {
       marks: { correct: 'במקום הנכון', present: 'במקום אחר', absent: 'לא נמצאת' }, chart: 'ניחושים',
     },
     degalim: {
-      name: 'דגלים', card: 'למצוא את ארבע הקבוצות. זהירות: יש מי שמתאים לשתיים.',
-      rules: ['מוצאים ארבע קבוצות של ארבעה עם משהו משותף.', 'בוחרים ארבעה ולוחצים על שליחה. אחרי ארבע טעויות המשחק נגמר.', 'יש מי שמתאים ליותר מקבוצה אחת, אבל יש רק פתרון אחד.'],
+      name: 'דגלים', card: 'למצוא את ארבע הקבוצות. זהירות: יש קבוצות שהן רק מלכודת.',
+      rules: ['מוצאים ארבע קבוצות של ארבעה עם משהו משותף.', 'בוחרים ארבעה ולוחצים על שליחה. אחרי ארבע טעויות המשחק נגמר.', 'כל אחד מתאים לקבוצה אחת בלבד. זהירות: לפעמים ארבעה נראים כמו קבוצה שלא קיימת.'],
       levels: ['הקלה ביותר', 'בינונית', 'קשה', 'הקשה ביותר'], order: 'הצבעים מהקל לקשה:',
       prompt: 'סדרו ארבע קבוצות של ארבעה', mistakes: 'טעויות שנשארו:', shuffle: 'ערבוב', deselect: 'ניקוי הבחירה', submit: 'שליחה',
       oneAway: 'כמעט, רק אחד לא מתאים…', already: 'כבר ניסית את זה', wins: ['מושלם!', 'מצוין!', 'יפה!', 'ברגע האחרון!'], lost: 'בפעם הבאה!', chart: 'טעויות',

@@ -101,6 +101,21 @@ export function checkDay(day, recent = []) {
       });
       if (p[2] && !inTanach(p[2])) hmm(`degalim: "${p[2]}" isn't in the text of the Tanach as written`);
     });
+    // "…is a valley too, but the kings need it" admits that an item fits twice.
+    if (/\bneed(s|ed)?\b|elsewhere|necesitan?\b|hac[ií]an? falta|נדרש|צריכי/i.test(g.why || '')) bad(`degalim group "${title[0]}": "why" says an item fits another group too; every item may fit only one, so change the item`);
+  });
+  // The false group: four items that look like a group nobody asked for.
+  const traps = day.degalim?.traps || [];
+  if (!traps.length) bad('degalim needs "traps": at least one false group of four items');
+  const groupOfItem = new Map(groups.flatMap((g, i) => (g.items || []).map((x) => [parts(x)[0], i])));
+  traps.forEach((t) => {
+    const title = tri(t.title, 'degalim trap title')[0];
+    const items = new Set(t.items || []);
+    if (items.size < 4) bad(`degalim trap "${title}" needs at least 4 items`);
+    items.forEach((x) => { if (!groupOfItem.has(x)) bad(`degalim trap "${title}": "${x}" isn't one of the 16 (use the English)`); });
+    const from = [...items].map((x) => groupOfItem.get(x));
+    if (from.some((i) => from.filter((j) => j === i).length > 2)) bad(`degalim trap "${title}": no more than 2 of its items may come from the same group`);
+    if (groups.some((g) => g.title === t.title)) bad(`degalim trap "${title}" is one of the real groups`);
   });
 
   // ---- Tehom ----
@@ -117,7 +132,7 @@ export function checkDay(day, recent = []) {
     const list = Object.values(p.answers || {}).flat();
     if (list.length < 7) bad(`${at}: only ${list.length} answers; it needs a list with at least 7`);
     if (tiers.length < 3) bad(`${at}: spread the answers over at least 3 tiers`);
-    if (!p.answers?.['100']?.length) bad(`${at}: no 100-point answer`);
+    if (p.answers?.['100']?.length !== 1) bad(`${at}: needs exactly one 100-point answer (Tehom), has ${p.answers?.['100']?.length || 0}`);
     const owner = new Map();
     list.forEach((a) => {
       const t = tri(a, at);

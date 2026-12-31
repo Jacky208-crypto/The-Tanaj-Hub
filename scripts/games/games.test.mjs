@@ -83,8 +83,12 @@ test('the checker catches mistakes', () => {
   assert.match(errorsAfter((d) => { d.shem.english.answer = 'MOSES6'; }), /isn't 5 letters/);
   assert.match(errorsAfter((d) => { d.shem.hebrew.ref = 'shmuela 5:1'; }), /isn't in shmuela 5:1/);
   assert.match(errorsAfter((d) => { d.degalim.groups[0].items[0] = d.degalim.groups[1].items[0]; }), /appears twice/);
+  assert.match(errorsAfter((d) => { delete d.degalim.traps; }), /at least one false group/);
+  assert.match(errorsAfter((d) => { d.degalim.traps[0].items = d.degalim.groups[0].items.map((x) => x.split(' | ')[0]); }), /no more than 2/);
+  assert.match(errorsAfter((d) => { d.degalim.groups[0].why = 'Elah is a valley too, but the kings need it. | a | א'; }), /fits another group too/);
   assert.match(errorsAfter((d) => { d.tehom.prompts.pop(); }), /needs 7 prompts/);
   assert.match(errorsAfter((d) => { d.tehom.prompts[0].answers['100'].push('Yosef | Yosef | יוסף'); }), /can't be told apart/);
+  assert.match(errorsAfter((d) => { d.tehom.prompts[0].answers['100'].push(d.tehom.prompts[0].answers['85'].pop()); }), /exactly one 100-point/);
   assert.match(errorsAfter((d) => { d.sefer.pesukim[0].quote = 'לא כתוב כאן'; }), /quote isn't in that pasuk/);
   assert.match(errorsAfter((d) => { d.sefer.pesukim[0] = { ref: 'vaikra 1:1', quote: 'וידבר יהוה אליו' }; d.sefer.pesukim[0] = { ref: 'vaikra 4:1', quote: 'וידבר יהוה אל משה לאמר' }; }), /same words are also in/);
   assert.match(errorsAfter((d) => { d.sefer.pesukim[0].ref = 'shoftim 99:1'; }), /doesn't exist/);

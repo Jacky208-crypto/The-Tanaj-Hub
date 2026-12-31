@@ -6,10 +6,12 @@
   "hebrew": {"answer":"אלקנה","kind":"person","about":"אביו של שמואל, בעלן של חנה ופנינה.","ref":"shmuela 1:1"}
  },
  "degalim": {"groups":[
-  {"title":"Stones of the Choshen | Piedras del Joshen | אבני החושן","items":["Odem | Odem | אדם","Leshem | Leshem | לשם","Shoham | Shoham | שהם","Yashfeh | Yashfé | ישפה"],"why":"All in Shemot 28:17-20. | Todas en Shemot 28:17-20. | כולן בשמות כ״ח, י״ז-כ׳."},
-  {"title":"Shoftim of Israel | Shoftim de Israel | שופטי ישראל","items":["Ehud | Ehud | אהוד","Tola | Tolá | תולע","Yair | Yaír | יאיר","Ivtzan | Ivtzán | אבצן"],"why":"Shoftim 3:15, 10:1, 10:3 and 12:8. | Shoftim 3:15, 10:1, 10:3 y 12:8. | שופטים ג׳ ט״ו, י׳ א׳, י׳ ג׳, י״ב ח׳."},
-  {"title":"Valleys (emek) | Valles (émek) | עמקים","items":["Ayalon | Ayalón | אילון","Yizreel | Yizreel | יזרעאל","Refaim | Refaím | רפאים","Achor | Ajor | עכור"],"why":"Yehoshua 10:12, Shoftim 6:33, Shmuel Bet 5:18, Yehoshua 7:26. Elah is a valley too, but the kings need it. | Yehoshúa 10:12, Shoftim 6:33, Shmuel Bet 5:18, Yehoshúa 7:26. Elá también es un valle, pero lo necesitan los reyes. | יהושע י׳ י״ב, שופטים ו׳ ל״ג, שמואל ב׳ ה׳ י״ח, יהושע ז׳ כ״ו. גם האלה הוא עמק, אבל המלכים צריכים אותו."},
-  {"title":"Kings killed by their successor | Reyes asesinados por su sucesor | מלכים שנרצחו בידי יורשם","items":["Nadav | Nadav | נדב","Elah | Elá | אלה","Zecharyah | Zejaryá | זכריה","Pekachyah | Pekajyá | פקחיה"],"why":"Baasha, Zimri, Shalum and Pekach took their thrones: Melachim Alef 15:28, 16:10, Melachim Bet 15:10, 15:25. | Baashá, Zimrí, Shalum y Pékaj les quitaron el trono: Melajim Alef 15:28, 16:10, Melajim Bet 15:10, 15:25. | בעשא, זמרי, שלום ופקח תפסו את כיסאם: מלכים א׳ ט״ו כ״ח, ט״ז י׳, מלכים ב׳ ט״ו י׳, ט״ו כ״ה."}
+  {"title":"Kings of Yehudah | Reyes de Yehudá | מלכי יהודה","items":["Menashe | Menashé | מנשה","Asa | Asá | אסא","Yotam | Yotam | יותם","Amon | Amón | אמון"],"why":"Melachim Bet 21:1, Melachim Alef 15:9, Melachim Bet 15:32, 21:19. Menashe, Yosef, Dan and Gad look like tribes, but there is no group of tribes. | Melajim Bet 21:1, Melajim Alef 15:9, Melajim Bet 15:32, 21:19. Menashé, Yosef, Dan y Gad parecen tribus, pero no hay un grupo de tribus. | מלכים ב׳ כ״א א׳, מלכים א׳ ט״ו ט׳, מלכים ב׳ ט״ו ל״ב, כ״א י״ט. מנשה, יוסף, דן וגד נראים כמו שבטים, אבל אין קבוצה של שבטים."},
+  {"title":"Had a dream | Tuvieron un sueño | חלמו חלום","items":["Yosef | Yosef | יוסף","Avimelech | Avimélej | אבימלך","Lavan | Laván | לבן","Nevuchadnetzar | Nevujadnetzar | נבוכדנצר"],"why":"Bereshit 37:5, 20:3, 31:24 and Daniel 2:1. | Bereshit 37:5, 20:3, 31:24 y Daniel 2:1. | בראשית ל״ז ה׳, כ׳ ג׳, ל״א כ״ד, דניאל ב׳ א׳."},
+  {"title":"Cities that used to have another name | Ciudades que antes tenían otro nombre | ערים שהיה להן שם אחר","items":["Dan | Dan | דן","Beit El | Bet El | בית אל","Chevron | Jevrón | חברון","Devir | Devir | דביר"],"why":"Layish (Shoftim 18:29), Luz (Bereshit 28:19), Kiryat Arba and Kiryat Sefer (Shoftim 1:10-11). | Láyish (Shoftim 18:29), Luz (Bereshit 28:19), Kiryat Arbá y Kiryat Séfer (Shoftim 1:10-11). | ליש (שופטים י״ח כ״ט), לוז (בראשית כ״ח י״ט), קרית ארבע וקרית ספר (שופטים א׳ י׳-י״א)."},
+  {"title":"Called chozeh (seer) | Llamados jozé (vidente) | נקראו חוזה","items":["Gad | Gad | גד","Heiman | Hemán | הימן","Iddo | Idó | עדו","Asaf | Asaf | אסף"],"why":"Shmuel Bet 24:11, Divrei HaYamim Alef 25:5, Divrei HaYamim Bet 12:15, 29:30. | Shmuel Bet 24:11, Divré Hayamim Alef 25:5, Divré Hayamim Bet 12:15, 29:30. | שמואל ב׳ כ״ד י״א, דברי הימים א׳ כ״ה ה׳, דברי הימים ב׳ י״ב ט״ו, כ״ט ל׳."}
+ ], "traps":[
+  {"title":"Tribes of Israel | Tribus de Israel | שבטי ישראל","items":["Menashe","Yosef","Dan","Gad"]}
  ]},
  "tehom": {"prompts":[
   {"q":"Name a son of Yaakov | Nombra un hijo de Yaakov | אמרו שם של בן של יעקב","ref":"bereshit 35:23","answers":{
@@ -31,36 +33,36 @@
    "15":["Yoshiyahu | Yoshiyahu | יאשיהו | Josiah | Josías","Tzidkiyahu | Tzidkiyahu | צדקיהו | Zedekiah | Sedequías"],
    "30":["Asa | Asá | אסא","Yehoshafat | Yehoshafat | יהושפט | Jehoshaphat | Josafat","Menasheh | Menashé | מנשה | Manasseh | Manasés"],
    "60":["Uziyahu | Uziyahu | עזיהו | Uzziah | Azaryah | Uzías | עזריה | Azarías | עוזיהו","Achaz | Ajaz | אחז | Ahaz","Yoash | Yoash | יואש | Yehoash | Joash | Joás | יהואש"],
-   "85":["Yehoyakim | Yehoyakim | יהויקים | Jehoiakim | Joaquim","Aviyam | Aviyam | אבים | Aviyah | Abijah | Abías | אביה","Yehoram | Yehoram | יהורם | Yoram | Jehoram | יורם","Amon | Amón | אמון"],
-   "100":["Yotam | Yotam | יותם | Jotham","Amatzyah | Amatzyá | אמציה | Amaziah | Amasías | אמציהו","Yehoachaz | Yehoajaz | יהואחז | Jehoahaz | Joacaz","Achazyahu | Ajazyahu | אחזיהו | Ahaziah | Ocozías | אחזיה","Yehoyachin | Yehoyajín | יהויכין | Yechonyah | Jehoiachin | Jeconiah | Joaquín | Jeconías | יכניה | Conyahu"]}},
+   "85":["Yehoyakim | Yehoyakim | יהויקים | Jehoiakim | Joaquim","Aviyam | Aviyam | אבים | Aviyah | Abijah | Abías | אביה","Yehoram | Yehoram | יהורם | Yoram | Jehoram | יורם","Amon | Amón | אמון","Yotam | Yotam | יותם | Jotham","Amatzyah | Amatzyá | אמציה | Amaziah | Amasías | אמציהו","Achazyahu | Ajazyahu | אחזיהו | Ahaziah | Ocozías | אחזיה","Yehoyachin | Yehoyajín | יהויכין | Yechonyah | Jehoiachin | Jeconiah | Joaquín | Jeconías | יכניה | Conyahu"],
+   "100":["Yehoachaz | Yehoajaz | יהואחז | Jehoahaz | Joacaz"]}},
   {"q":"Name a shofet (judge) from Sefer Shoftim | Nombra un shofet (juez) de Sefer Shoftim | אמרו שם של שופט מספר שופטים","ref":"shoftim 2:16","answers":{
    "10":["Shimshon | Shimshón | שמשון | Samson | Sansón","Devorah | Devorá | דבורה | Deborah"],
    "15":["Gidon | Guidón | גדעון | Gideon | Gedeón | Yerubaal | ירבעל"],
    "30":["Yiftach | Yiftaj | יפתח | Jephthah | Jefté","Ehud | Ehud | אהוד | Ehud ben Gera"],
    "60":["Otniel | Otniel | עתניאל | Othniel | Otniel ben Kenaz","Shamgar | Shamgar | שמגר | Shamgar ben Anat"],
-   "85":["Yair | Yaír | יאיר | Jair | Yair HaGiladi","Tola | Tolá | תולע | Tola ben Puah"],
-   "100":["Ivtzan | Ivtzán | אבצן | Ibzan","Elon | Elón | אילון | Eilon","Avdon | Avdón | עבדון | Abdon"]}},
+   "85":["Yair | Yaír | יאיר | Jair | Yair HaGiladi","Tola | Tolá | תולע | Tola ben Puah","Ivtzan | Ivtzán | אבצן | Ibzan","Elon | Elón | אילון | Eilon"],
+   "100":["Avdon | Avdón | עבדון | Abdon"]}},
   {"q":"Name a wife of David | Nombra una esposa de David | אמרו שם של אישה של דוד","ref":"shmuelb 3:2","answers":{
    "10":["Batsheva | Batsheva | בת שבע | Bathsheba | Betsabé | Bat Shua"],
    "15":["Michal | Mijal | מיכל"],
    "30":["Avigail | Avigail | אביגיל | Abigail | Abigaíl"],
    "60":["Achinoam | Ajinoam | אחינעם | Ahinoam"],
-   "85":["Maachah | Maajá | מעכה | Maacah","Chagit | Jaguit | חגית | Haggith"],
-   "100":["Avital | Avital | אביטל | Abital","Eglah | Eglá | עגלה"]}},
+   "85":["Maachah | Maajá | מעכה | Maacah","Chagit | Jaguit | חגית | Haggith","Avital | Avital | אביטל | Abital"],
+   "100":["Eglah | Eglá | עגלה"]}},
   {"q":"Name a place where Bnei Yisrael camped in the midbar | Nombra un lugar donde Bnei Yisrael acampó en el midbar | אמרו שם של מקום שבו חנו בני ישראל במדבר","ref":"bamidbar 33:1","answers":{
    "10":["Midbar Sinai | Midbar Sinai | סיני | Sinai | Har Sinai | Sinaí | מדבר סיני"],
    "15":["Kadesh | Kadesh | קדש | Midbar Tzin | Cades | מדבר צן"],
    "30":["Marah | Mará | מרה","Elim | Elim | אילם | אילים","Refidim | Refidim | רפידים | רפידם"],
    "60":["Sukkot | Sukot | סכת | סוכות | Sucot","Yam Suf | Yam Suf | ים סוף | Sea of Reeds | Mar Rojo","Kivrot HaTaavah | Kivrot Hataavá | קברת התאוה | קברות התאוה","Chatzerot | Jatzerot | חצרת | חצרות | Hazeroth","Hor HaHar | Hor Hahar | הר ההר | Mount Hor","Midbar Sin | Midbar Sin | מדבר סין | Sin | סין"],
-   "85":["Etam | Etam | אתם | Midbar Etam","Pi HaChirot | Pi Hajirot | פי החירת | Migdol | מגדל","Etzion Gever | Etzión Guéver | עציון גבר","Arvot Moav | Arvot Moav | ערבת מואב | ערבות מואב | Plains of Moab","Ritmah | Ritmá | רתמה","Dofkah | Dofká | דפקה","Alush | Alush | אלוש","Har Shefer | Har Shéfer | הר שפר | שפר | Shefer","Harei HaAvarim | Harei Haavarim | הרי העברים | Avarim | העברים"],
-   "100":["Rimon Peretz | Rimón Péretz | רמן פרץ | רימון פרץ","Livnah | Livná | לבנה","Risah | Risá | רסה","Kehelatah | Kehelata | קהלתה","Charadah | Jaradá | חרדה","Makhelot | Makhelot | מקהלת | מקהלות","Tachat | Tájat | תחת","Terach | Téraj | תרח","Mitkah | Mitká | מתקה","Chashmonah | Jashmoná | חשמנה","Moserot | Moserot | מסרות | מוסרות","Bnei Yaakan | Bnei Yaakán | בני יעקן","Chor HaGidgad | Jor Haguidgad | חר הגדגד","Yotvatah | Yotvata | יטבתה","Avronah | Avroná | עברנה","Tzalmonah | Tzalmoná | צלמנה","Punon | Punón | פונן","Ovot | Ovot | אבת | אובות","Iyei HaAvarim | Iyei Haavarim | עיי העברים | Iyim | עיים","Divon Gad | Divón Gad | דיבן גד | דיבון גד | Divon","Almon Divlataymah | Almón Divlatayma | עלמן דבלתימה"]}},
+   "85":["Etam | Etam | אתם | Midbar Etam","Pi HaChirot | Pi Hajirot | פי החירת | Migdol | מגדל","Etzion Gever | Etzión Guéver | עציון גבר","Arvot Moav | Arvot Moav | ערבת מואב | ערבות מואב | Plains of Moab","Ritmah | Ritmá | רתמה","Dofkah | Dofká | דפקה","Alush | Alush | אלוש","Har Shefer | Har Shéfer | הר שפר | שפר | Shefer","Harei HaAvarim | Harei Haavarim | הרי העברים | Avarim | העברים","Rimon Peretz | Rimón Péretz | רמן פרץ | רימון פרץ","Livnah | Livná | לבנה","Risah | Risá | רסה","Kehelatah | Kehelata | קהלתה","Charadah | Jaradá | חרדה","Tachat | Tájat | תחת","Terach | Téraj | תרח","Mitkah | Mitká | מתקה","Chashmonah | Jashmoná | חשמנה","Moserot | Moserot | מסרות | מוסרות","Bnei Yaakan | Bnei Yaakán | בני יעקן","Chor HaGidgad | Jor Haguidgad | חר הגדגד","Yotvatah | Yotvata | יטבתה","Avronah | Avroná | עברנה","Tzalmonah | Tzalmoná | צלמנה","Punon | Punón | פונן","Ovot | Ovot | אבת | אובות","Iyei HaAvarim | Iyei Haavarim | עיי העברים | Iyim | עיים","Divon Gad | Divón Gad | דיבן גד | דיבון גד | Divon","Almon Divlataymah | Almón Divlatayma | עלמן דבלתימה"],
+   "100":["Makhelot | Makhelot | מקהלת | מקהלות"]}},
   {"q":"Name a son of David | Nombra un hijo de David | אמרו שם של בן של דוד","ref":"divre-hayamim-a 3:1","answers":{
    "10":["Shlomo | Shlomó | שלמה | Solomon | Salomón | Yedidyah | ידידיה"],
    "15":["Avshalom | Avshalom | אבשלום | Absalom | Absalón"],
    "30":["Amnon | Amnón | אמנון","Adoniyah | Adoniyá | אדניה | Adonijah | Adoniyahu | אדניהו | Adonías"],
    "60":["Kilav | Kilav | כלאב | Daniel | דניאל | Chileab","Natan | Natán | נתן | Nathan"],
-   "85":["Shefatyah | Shefatyá | שפטיה","Yitream | Yitream | יתרעם | Ithream","Shovav | Shovav | שובב | Shobab"],
-   "100":["Shamua | Shamúa | שמוע | Shima | שמעא","Yivchar | Yivjar | יבחר | Ibhar","Elishua | Elishúa | אלישוע","Elishama | Elishamá | אלישמע","Elifelet | Elifélet | אליפלט | Elpelet | אלפלט","Nogah | Nóga | נגה","Nefeg | Néfeg | נפג","Yafia | Yafía | יפיע","Elyada | Elyadá | אלידע | Beelyada | בעלידע","Yerimot | Yerimot | ירימות"]}}
+   "85":["Shefatyah | Shefatyá | שפטיה","Yitream | Yitream | יתרעם | Ithream","Shovav | Shovav | שובב | Shobab","Shamua | Shamúa | שמוע | Shima | שמעא","Yivchar | Yivjar | יבחר | Ibhar","Elishua | Elishúa | אלישוע","Elishama | Elishamá | אלישמע","Elifelet | Elifélet | אליפלט | Elpelet | אלפלט","Nogah | Nóga | נגה","Yafia | Yafía | יפיע","Elyada | Elyadá | אלידע | Beelyada | בעלידע","Yerimot | Yerimot | ירימות"],
+   "100":["Nefeg | Néfeg | נפג"]}}
  ]},
  "sefer": {"pesukim":[
   {"ref":"shoftim 14:14","quote":"מהאכל יצא מאכל ומעז יצא מתוק","means":"From the eater came out food, and from the strong came out sweetness | Del que come salió comida, y del fuerte salió dulzura"},
@@ -77,10 +79,12 @@
   "hebrew": {"answer":"יונדב","kind":"person","about":"בן שמעה אחי דוד, האיש החכם מאד שיעץ לאמנון.","ref":"shmuelb 13:3"}
  },
  "degalim": {"groups":[
-  {"title":"Daughters of Tzelofchad | Hijas de Tzelofjad | בנות צלפחד","items":["Machlah | Majlá | מחלה","Noah | Noá | נעה","Choglah | Joglá | חגלה","Milkah | Milká | מלכה"],"why":"Bamidbar 27:1. The fifth daughter, Tirtzah, was needed elsewhere. | Bamidbar 27:1. La quinta hija, Tirtzá, hacía falta en otro grupo. | במדבר כ״ז, א׳. הבת החמישית, תרצה, נדרשה בקבוצה אחרת."},
-  {"title":"Cities of refuge | Ciudades de refugio | ערי מקלט","items":["Kedesh | Kedesh | קדש","Betzer | Bétzer | בצר","Golan | Golán | גולן","Ramot | Ramot | ראמות"],"why":"Yehoshua 20:7-8. So are Shechem and Chevron, but the other groups need them. | Yehoshúa 20:7-8. También Shejem y Jevrón, pero los necesitan otros grupos. | יהושע כ׳, ז׳-ח׳. גם שכם וחברון, אבל הן נדרשות בקבוצות אחרות."},
-  {"title":"Sons of Kehat | Hijos de Kehat | בני קהת","items":["Amram | Amram | עמרם","Yitzhar | Yitzhar | יצהר","Chevron | Jevrón | חברון","Uziel | Uziel | עזיאל"],"why":"Shemot 6:18. | Shemot 6:18. | שמות ו׳, י״ח."},
-  {"title":"Seats of the kings of Israel | Sedes de los reyes de Israel | ערי מושבם של מלכי ישראל","items":["Shechem | Shejem | שכם","Penuel | Penuel | פנואל","Tirtzah | Tirtzá | תרצה","Shomron | Shomrón | שמרון"],"why":"Melachim Alef 12:25 (Shechem, Penuel), 15:33 (Tirtzah), 16:24 (Shomron). | Melajim Alef 12:25 (Shejem, Penuel), 15:33 (Tirtzá), 16:24 (Shomrón). | מלכים א׳ י״ב כ״ה (שכם, פנואל), ט״ו ל״ג (תרצה), ט״ז כ״ד (שמרון)."}
+  {"title":"In Megillat Rut | En Meguilat Rut | במגילת רות","items":["Rut | Rut | רות","Orpah | Orpá | ערפה","Machlon | Majlón | מחלון","Boaz | Bóaz | בעז"],"why":"Rut 1:2, 1:4, 2:1. Rut, Yonah, Hoshea and Daniel look like sefarim of the Tanach, but there is no group of sefarim. | Rut 1:2, 1:4, 2:1. Rut, Yoná, Hoshea y Daniel parecen libros del Tanaj, pero no hay un grupo de libros. | רות א׳ ב׳, א׳ ד׳, ב׳ א׳. רות, יונה, הושע ודניאל נראים כמו ספרים בתנ״ך, אבל אין קבוצה של ספרים."},
+  {"title":"Swallowed up | Fueron tragados | נבלעו","items":["Yonah | Yoná | יונה","Korach | Kóraj | קרח","Datan | Datán | דתן","Aviram | Aviram | אבירם"],"why":"Yonah by the fish (Yonah 2:1), the others by the earth (Bamidbar 26:10, Devarim 11:6). | A Yoná, el pez (Yoná 2:1); a los demás, la tierra (Bamidbar 26:10, Devarim 11:6). | יונה בפי הדג (יונה ב׳ א׳), והאחרים בפי הארץ (במדבר כ״ו י׳, דברים י״א ו׳)."},
+  {"title":"Spies sent by Moshe | Espías que envió Moshé | מרגלים ששלח משה","items":["Hoshea | Hoshea | הושע","Kalev | Kalev | כלב","Palti | Paltí | פלטי","Nachbi | Najbí | נחבי"],"why":"Bamidbar 13:8, 13:6, 13:9, 13:14. Hoshea bin Nun is Yehoshua (13:16). | Bamidbar 13:8, 13:6, 13:9, 13:14. Hoshea bin Nun es Yehoshúa (13:16). | במדבר י״ג ח׳, ו׳, ט׳, י״ד. הושע בן נון הוא יהושע (י״ג ט״ז)."},
+  {"title":"Sons of David born in Chevron | Hijos de David nacidos en Jevrón | בני דוד שנולדו בחברון","items":["Daniel | Daniel | דניאל","Amnon | Amnón | אמנון","Avshalom | Avshalom | אבשלום","Adoniyah | Adoniyá | אדניה"],"why":"Divrei HaYamim Alef 3:1-2. David had a son called Daniel, from Avigayil. | Divré Hayamim Alef 3:1-2. David tuvo un hijo llamado Daniel, de Avigáyil. | דברי הימים א׳ ג׳, א׳-ב׳. לדוד היה בן בשם דניאל, מאביגיל."}
+ ], "traps":[
+  {"title":"Sefarim of the Tanach | Libros del Tanaj | ספרי תנ״ך","items":["Rut","Yonah","Hoshea","Daniel"]}
  ]},
  "tehom": {"prompts":[
   {"q":"Name a navi of Trei Asar | Nombra un navi de Trei Asar | אמרו שם של נביא מתרי עשר","ref":"hoshea 1:1","answers":{
@@ -88,48 +92,48 @@
    "15":["Hoshea | Hoshea | הושע | Hosea | Oseas"],
    "30":["Amos | Amós | עמוס","Zecharyah | Zejaryá | זכריה | Zechariah | Zacarías","Michah | Mijá | מיכה | Micah | Miqueas"],
    "60":["Yoel | Yoel | יואל | Joel","Malachi | Malaji | מלאכי | Malaquías","Ovadyah | Ovadyá | עבדיה | Obadiah | Abdías | עובדיה"],
-   "85":["Chagai | Jagai | חגי | Haggai | Hageo","Chavakuk | Javakuk | חבקוק | Habakkuk | Habacuc"],
-   "100":["Nachum | Najum | נחום | Nahum | Nahúm","Tzefanyah | Tzefanyá | צפניה | Zephaniah | Sofonías"]}},
+   "85":["Chagai | Jagai | חגי | Haggai | Hageo","Chavakuk | Javakuk | חבקוק | Habakkuk | Habacuc","Nachum | Najum | נחום | Nahum | Nahúm"],
+   "100":["Tzefanyah | Tzefanyá | צפניה | Zephaniah | Sofonías"]}},
   {"q":"Name one of the twelve meraglim (spies) | Nombra uno de los doce meraglim (espías) | אמרו שם של אחד משנים עשר המרגלים","ref":"bamidbar 13:4","answers":{
    "10":["Yehoshua | Yehoshúa | יהושע | Hoshea | הושע | Joshua | Josué","Kalev | Kalev | כלב | Caleb"],
    "60":["Shamua | Shamúa | שמוע","Palti | Paltí | פלטי"],
-   "85":["Yigal | Yigal | יגאל | Igal","Gadi | Gadí | גדי","Shafat | Shafat | שפט","Gadiel | Gadiel | גדיאל"],
-   "100":["Amiel | Amiel | עמיאל","Setur | Setur | סתור","Nachbi | Najbí | נחבי","Geuel | Gueuel | גאואל"]}},
+   "85":["Yigal | Yigal | יגאל | Igal","Gadi | Gadí | גדי","Shafat | Shafat | שפט","Gadiel | Gadiel | גדיאל","Amiel | Amiel | עמיאל","Setur | Setur | סתור","Nachbi | Najbí | נחבי"],
+   "100":["Geuel | Gueuel | גאואל"]}},
   {"q":"Name a king of the northern kingdom of Israel | Nombra un rey del reino del norte, Israel | אמרו שם של מלך בממלכת ישראל","ref":"melajima 12:20","answers":{
    "10":["Achav | Ajav | אחאב | Ahab | Acab"],
    "15":["Yarovam | Yarovam | ירבעם | Yerovam | Jeroboam"],
    "30":["Yehu | Yehú | יהוא | Jehu | Jehú","Omri | Omrí | עמרי","Hoshea | Hoshea | הושע | Hosea | Oseas"],
    "60":["Baasha | Baashá | בעשא | Basha","Pekach | Pékaj | פקח | Pekah","Zimri | Zimrí | זמרי","Menachem | Menajem | מנחם | Menahem"],
-   "85":["Nadav | Nadav | נדב | Nadab","Yehoram | Yehoram | יהורם | Yoram | Jehoram | Joram | יורם","Yoash | Yoash | יואש | Yehoash | Joash | יהואש"],
-   "100":["Elah | Elá | אלה","Shalum | Shalum | שלום | Shallum","Zecharyah | Zejaryá | זכריה | Zechariah | Zacarías | זכריהו","Pekachyah | Pekajyá | פקחיה | Pekahiah","Yehoachaz | Yehoajaz | יהואחז | Jehoahaz","Achazyahu | Ajazyahu | אחזיהו | Ahaziah | Ocozías | אחזיה"]}},
+   "85":["Nadav | Nadav | נדב | Nadab","Yehoram | Yehoram | יהורם | Yoram | Jehoram | Joram | יורם","Yoash | Yoash | יואש | Yehoash | Joash | יהואש","Elah | Elá | אלה","Shalum | Shalum | שלום | Shallum","Zecharyah | Zejaryá | זכריה | Zechariah | Zacarías | זכריהו","Yehoachaz | Yehoajaz | יהואחז | Jehoahaz","Achazyahu | Ajazyahu | אחזיהו | Ahaziah | Ocozías | אחזיה"],
+   "100":["Pekachyah | Pekajyá | פקחיה | Pekahiah"]}},
   {"q":"Name one of the stones of the Choshen | Nombra una de las piedras del Joshen | אמרו שם של אחת מאבני החושן","ref":"shemot 28:17","answers":{
    "10":["Sapir | Sapir | ספיר | Sapphire | Zafiro"],
    "15":["Yahalom | Yahalom | יהלם | Diamond | Diamante | יהלום"],
    "30":["Shoham | Shoham | שהם | Onyx | Ónix | שוהם"],
    "60":["Odem | Ódem | אדם | Ruby | Rubí | אודם | Carnelian","Bareket | Baréket | ברקת | Emerald | Esmeralda","Yashfeh | Yashfé | ישפה | Jasper | Jaspe"],
-   "85":["Nofech | Nófej | נפך | Turquoise | Turquesa | נופך","Tarshish | Tarshish | תרשיש | Beryl | Berilo"],
-   "100":["Pitdah | Pitdá | פטדה | Topaz | Topacio","Leshem | Léshem | לשם | Jacinth","Shevo | Shevo | שבו | Agate | Ágata","Achlamah | Ajlama | אחלמה | Amethyst | Amatista"]}},
+   "85":["Nofech | Nófej | נפך | Turquoise | Turquesa | נופך","Tarshish | Tarshish | תרשיש | Beryl | Berilo","Pitdah | Pitdá | פטדה | Topaz | Topacio","Leshem | Léshem | לשם | Jacinth","Achlamah | Ajlama | אחלמה | Amethyst | Amatista"],
+   "100":["Shevo | Shevo | שבו | Agate | Ágata"]}},
   {"q":"Name a mountain in the Tanach | Nombra un monte del Tanaj | אמרו שם של הר בתנ״ך","ref":"tehilim 68:17","answers":{
    "10":["Sinai | Sinaí | סיני | Chorev | חרב | Horeb | חורב"],
    "15":["Moriah | Moriá | המוריה | מוריה | Har Habayit | המריה","Tzion | Tzión | ציון | Zion | Sión"],
    "30":["Nevo | Nevo | נבו | Nebo","Karmel | Karmel | הכרמל | כרמל | Carmel | Carmelo","Gerizim | Guerizim | גרזים | גריזים","Eival | Eival | עיבל | Ebal","Ararat | Ararat | אררט"],
    "60":["Tavor | Tavor | תבור | Tabor","Chermon | Jermón | חרמון | Hermon | Baal Chermon","Gilboa | Guilboa | הגלבע | גלבע | גלבוע","Seir | Seír | שעיר","Har HaZeitim | Har Hazeitim | הזיתים | Mount of Olives | Monte de los Olivos | הר הזיתים | זיתים"],
-   "85":["Hor HaHar | Hor Hahar | הר ההר | Hor","Gilad | Guilad | גלעד | הגלעד | Gilead","Efrayim | Efráyim | אפרים | Ephraim","Levanon | Levanón | הלבנון | Lebanon | Líbano | לבנון","Pisgah | Pisgá | הפסגה | פסגה","Paran | Parán | פארן","Bashan | Bashán | בשן","Avarim | Avarim | העברים | עברים"],
-   "100":["Gaash | Gáash | געש","Tzalmon | Tzalmón | צלמון | Zalmon","Shefer | Shéfer | שפר","Peratzim | Peratzim | פרצים | Perazim","Senir | Senir | שניר","Siryon | Siryón | שרין | Sirion | שריון","Halak | Jalak | החלק | חלק","Tzemarayim | Tzemaráyim | צמרים","Yearim | Yearim | יערים","Cheres | Jeres | חרס","Baalah | Baalá | הבעלה | בעלה"]}},
+   "85":["Hor HaHar | Hor Hahar | הר ההר | Hor","Gilad | Guilad | גלעד | הגלעד | Gilead","Efrayim | Efráyim | אפרים | Ephraim","Levanon | Levanón | הלבנון | Lebanon | Líbano | לבנון","Pisgah | Pisgá | הפסגה | פסגה","Paran | Parán | פארן","Bashan | Bashán | בשן","Avarim | Avarim | העברים | עברים","Gaash | Gáash | געש","Tzalmon | Tzalmón | צלמון | Zalmon","Shefer | Shéfer | שפר","Peratzim | Peratzim | פרצים | Perazim","Senir | Senir | שניר","Siryon | Siryón | שרין | Sirion | שריון","Halak | Jalak | החלק | חלק","Yearim | Yearim | יערים","Cheres | Jeres | חרס","Baalah | Baalá | הבעלה | בעלה"],
+   "100":["Tzemarayim | Tzemaráyim | צמרים"]}},
   {"q":"Name a person in Megillat Ester | Nombra a una persona de Meguilat Ester | אמרו שם של אדם ממגילת אסתר","ref":"ester 1:1","answers":{
    "10":["Ester | Ester | אסתר | Esther | Hadassah | הדסה","Mordechai | Mordejai | מרדכי | Mordecai | Mardoqueo","Haman | Hamán | המן"],
    "15":["Vashti | Vashtí | ושתי","Achashverosh | Ajashverosh | אחשורוש | Ahasuerus | Asuero"],
    "30":["Zeresh | Zéresh | זרש","Bigtan | Bigtán | בגתן | Bigtana | בגתנא","Teresh | Téresh | תרש"],
    "60":["Charvonah | Jarvoná | חרבונה | Harbona | חרבונא","Memuchan | Memuján | ממוכן","Hatach | Hataj | התך","Hegai | Hegai | הגי | הגא"],
-   "85":["Shaashgaz | Shaashgaz | שעשגז","Avichayil | Avijáyil | אביחיל | Abihail","Vaizata | Vaizata | ויזתא","Parshandata | Parshandata | פרשנדתא","Dalfon | Dalfón | דלפון","Kish | Kish | קיש","Shimi | Shimí | שמעי","Yair | Yaír | יאיר","Hamedata | Hamedata | המדתא"],
-   "100":["Aspata | Aspata | אספתא","Porata | Porata | פורתא","Adalya | Adalya | אדליא","Aridata | Aridata | ארידתא","Parmashta | Parmashta | פרמשתא","Arisai | Arisai | אריסי","Aridai | Aridai | ארדי | ארידי","Mehuman | Mehumán | מהומן","Bizta | Biztá | בזתא","Bigta | Bigtá | בגתא","Avagta | Avagtá | אבגתא","Zetar | Zetar | זתר","Karkas | Karkás | כרכס","Karshena | Karshená | כרשנא","Shetar | Shetar | שתר","Admata | Admata | אדמתא","Tarshish | Tarshish | תרשיש","Meres | Meres | מרס","Marsena | Marsená | מרסנא","Yechonyah | Yejonyá | יכניה","Nevuchadnetzar | Nevujadnetzar | נבוכדנאצר"]}},
+   "85":["Shaashgaz | Shaashgaz | שעשגז","Avichayil | Avijáyil | אביחיל | Abihail","Vaizata | Vaizata | ויזתא","Parshandata | Parshandata | פרשנדתא","Dalfon | Dalfón | דלפון","Kish | Kish | קיש","Shimi | Shimí | שמעי","Yair | Yaír | יאיר","Hamedata | Hamedata | המדתא","Aspata | Aspata | אספתא","Porata | Porata | פורתא","Adalya | Adalya | אדליא","Aridata | Aridata | ארידתא","Parmashta | Parmashta | פרמשתא","Arisai | Arisai | אריסי","Aridai | Aridai | ארדי | ארידי","Mehuman | Mehumán | מהומן","Bizta | Biztá | בזתא","Bigta | Bigtá | בגתא","Avagta | Avagtá | אבגתא","Zetar | Zetar | זתר","Karshena | Karshená | כרשנא","Shetar | Shetar | שתר","Admata | Admata | אדמתא","Tarshish | Tarshish | תרשיש","Meres | Meres | מרס","Marsena | Marsená | מרסנא","Yechonyah | Yejonyá | יכניה","Nevuchadnetzar | Nevujadnetzar | נבוכדנאצר"],
+   "100":["Karkas | Karkás | כרכס"]}},
   {"q":"Name a non-kosher bird listed in Vayikra 11 | Nombra un ave no kósher de la lista de Vayikrá 11 | אמרו שם של עוף טמא מהרשימה בויקרא י״א","ref":"vaikra 11:13","answers":{
    "10":["Nesher | Nésher | נשר | Eagle | Águila"],
    "15":["Orev | Orev | ערב | Raven | Crow | Cuervo | עורב"],
    "30":["Atalef | Atalef | עטלף | Bat | Murciélago","Chasidah | Jasidá | חסידה | Stork | Cigüeña"],
    "60":["Yanshuf | Yanshuf | ינשוף | Owl | Búho","Duchifat | Dujifat | דוכיפת | Hoopoe | Abubilla","Bat HaYaanah | Bat Hayaaná | בת היענה | Ostrich | Avestruz | יענה","Netz | Netz | נץ | Hawk | Halcón"],
-   "85":["Ayah | Ayá | איה | Falcon | Kite | Milano","Peres | Peres | פרס | Ossifrage | Bearded vulture | Quebrantahuesos","Racham | Rajam | רחם | Carrion vulture | רחמה","Shachaf | Shájaf | שחף | Seagull | Gull | Gaviota","Kos | Kos | כוס | Little owl"],
-   "100":["Ozniyah | Ozniyá | עזניה | Osprey | Águila pescadora","Daah | Daá | דאה","Tachmas | Tajmás | תחמס | Nighthawk","Shalach | Shalaj | שלך | Cormorant | Cormorán","Tinshemet | Tinshémet | תנשמת | Barn owl | Lechuza","Kaat | Kaat | קאת | Pelican | Pelícano","Anafah | Anafá | אנפה | Heron | Garza"]}}
+   "85":["Ayah | Ayá | איה | Falcon | Kite | Milano","Peres | Peres | פרס | Ossifrage | Bearded vulture | Quebrantahuesos","Racham | Rajam | רחם | Carrion vulture | רחמה","Shachaf | Shájaf | שחף | Seagull | Gull | Gaviota","Kos | Kos | כוס | Little owl","Ozniyah | Ozniyá | עזניה | Osprey | Águila pescadora","Daah | Daá | דאה","Shalach | Shalaj | שלך | Cormorant | Cormorán","Tinshemet | Tinshémet | תנשמת | Barn owl | Lechuza","Kaat | Kaat | קאת | Pelican | Pelícano","Anafah | Anafá | אנפה | Heron | Garza"],
+   "100":["Tachmas | Tajmás | תחמס | Nighthawk"]}}
  ]},
  "sefer": {"pesukim":[
   {"ref":"melajimb 2:23","quote":"עלה קרח עלה קרח","means":"Go up, baldhead! Go up, baldhead! | ¡Sube, calvo! ¡Sube, calvo!"},
@@ -146,10 +150,12 @@
   "hebrew": {"answer":"בצלאל","kind":"person","about":"בן אורי בן חור למטה יהודה, בונה המשכן.","ref":"shemot 31:2"}
  },
  "degalim": {"groups":[
-  {"title":"Neviim of Trei Asar | Neviim de Trei Asar | נביאים מתרי עשר","items":["Yoel | Yoel | יואל","Michah | Mijá | מיכה","Nachum | Najum | נחום","Chavakuk | Javakuk | חבקוק"],"why":"Hoshea and Ovadyah are in Trei Asar too, but the other groups need them. | Hoshea y Ovadyá también están en Trei Asar, pero los necesitan otros grupos. | גם הושע ועבדיה בתרי עשר, אבל הם נדרשים בקבוצות אחרות."},
-  {"title":"Struck with tzaraat | Castigados con tzaraat | לקו בצרעת","items":["Miriam | Miriam | מרים","Naaman | Naamán | נעמן","Gechazi | Guejazí | גיחזי","Azaryah | Azaryá | עזריה"],"why":"Bamidbar 12:10, Melachim Bet 5:1, 5:27, 15:5 (King Azaryah is Uziyahu). | Bamidbar 12:10, Melajim Bet 5:1, 5:27, 15:5 (el rey Azaryá es Uziyahu). | במדבר י״ב י׳, מלכים ב׳ ה׳ א׳, ה׳ כ״ז, ט״ו ה׳ (המלך עזריה הוא עזיהו)."},
-  {"title":"In charge of the king's house | A cargo de la casa del rey | אשר על הבית","items":["Achishar | Ajishar | אחישר","Artza | Artzá | ארצא","Shevna | Shevná | שבנא","Ovadyah | Ovadyá | עבדיה"],"why":"Melachim Alef 4:6, 16:9, 18:3 and Yeshayahu 22:15. | Melajim Alef 4:6, 16:9, 18:3 y Yeshayahu 22:15. | מלכים א׳ ד׳ ו׳, ט״ז ט׳, י״ח ג׳, ישעיהו כ״ב ט״ו."},
-  {"title":"Someone changed their name | Alguien les cambió el nombre | שמם הוחלף","items":["Hoshea | Hoshea | הושע","Elyakim | Elyakim | אליקים","Matanyah | Matanyá | מתניה","Mishael | Mishael | מישאל"],"why":"To Yehoshua (Bamidbar 13:16), Yehoyakim and Tzidkiyahu (Melachim Bet 23:34, 24:17) and Meshach (Daniel 1:7). | A Yehoshúa (Bamidbar 13:16), Yehoyakim y Tzidkiyahu (Melajim Bet 23:34, 24:17) y Meshaj (Daniel 1:7). | ליהושע (במדבר י״ג ט״ז), יהויקים וצדקיהו (מלכים ב׳ כ״ג ל״ד, כ״ד י״ז) ומישך (דניאל א׳ ז׳)."}
+  {"title":"Sons of Aharon | Hijos de Aharón | בני אהרן","items":["Nadav | Nadav | נדב","Avihu | Avihú | אביהוא","Elazar | Elazar | אלעזר","Itamar | Itamar | איתמר"],"why":"Shemot 6:23. Nadav, Achav, Shalum and Elah look like kings of Israel, but there is no group of kings. | Shemot 6:23. Nadav, Ajav, Shalum y Elá parecen reyes de Israel, pero no hay un grupo de reyes. | שמות ו׳, כ״ג. נדב, אחאב, שלם ואלה נראים כמו מלכי ישראל, אבל אין קבוצה של מלכים."},
+  {"title":"Prophesied falsely in Yirmiyahu's time | Profetizaron en falso en tiempos de Yirmiyahu | ניבאו שקר בימי ירמיהו","items":["Achav | Ajav | אחאב","Chananyah | Jananyá | חנניה","Shemayah | Shemayá | שמעיה","Pashchur | Pashjur | פשחור"],"why":"Yirmiyahu 29:21 (Achav ben Kolayah), 28:15, 29:31, 20:6. | Yirmiyahu 29:21 (Ajav ben Kolayá), 28:15, 29:31, 20:6. | ירמיהו כ״ט כ״א (אחאב בן קוליה), כ״ח ט״ו, כ״ט ל״א, כ׳ ו׳."},
+  {"title":"Husbands of Devorah, Yael, Chanah and Chuldah | Maridos de Devorá, Yael, Janá y Juldá | הבעלים של דבורה, יעל, חנה וחלדה","items":["Shalum | Shalum | שלם","Lapidot | Lapidot | לפידות","Chever | Jéver | חבר","Elkanah | Elkaná | אלקנה"],"why":"Melachim Bet 22:14 (Chuldah), Shoftim 4:4 (Devorah), 4:17 (Yael), Shmuel Alef 1:8 (Chanah). | Melajim Bet 22:14 (Juldá), Shoftim 4:4 (Devorá), 4:17 (Yael), Shmuel Alef 1:8 (Janá). | מלכים ב׳ כ״ב י״ד (חלדה), שופטים ד׳ ד׳ (דבורה), ד׳ י״ז (יעל), שמואל א׳ א׳ ח׳ (חנה)."},
+  {"title":"Alufim of Edom | Alufim (jefes) de Edom | אלופי אדום","items":["Elah | Elá | אלה","Kenaz | Kenaz | קנז","Teiman | Temán | תימן","Magdiel | Magdiel | מגדיאל"],"why":"Bereshit 36:41-43. | Bereshit 36:41-43. | בראשית ל״ו, מ״א-מ״ג."}
+ ], "traps":[
+  {"title":"Kings of Israel | Reyes de Israel | מלכי ישראל","items":["Nadav","Achav","Shalum","Elah"]}
  ]},
  "tehom": {"prompts":[
   {"q":"Name one of the seven species | Nombra una de las siete especies | אמרו את אחד משבעת המינים","ref":"devarim 8:8","answers":{
@@ -164,41 +170,41 @@
    "15":["Chavah | Javá | חוה | Eve | Eva"],
    "30":["Hagar | Hagar | הגר | Agar","Dinah | Diná | דינה","Tamar | Tamar | תמר","Bilhah | Bilhá | בלהה","Zilpah | Zilpá | זלפה"],
    "60":["Keturah | Keturá | קטורה","Osnat | Osnat | אסנת | Asenath","Devorah | Devorá | דברה | Deborah | דבורה","Milkah | Milká | מלכה","Timna | Timná | תמנע"],
-   "85":["Naamah | Naamá | נעמה","Adah | Adá | עדה","Tzilah | Tzilá | צלה","Yiskah | Yiská | יסכה | Iscah","Serach | Séraj | שרח","Basmat | Basmat | בשמת","Machalat | Majalat | מחלת","Yehudit | Yehudit | יהודית | Judith","Oholivamah | Oholivamá | אהליבמה"],
-   "100":["Reumah | Reumá | ראומה","Mehetavel | Mehetavel | מהיטבאל","Matred | Matred | מטרד","Bat Shua | Bat Shúa | בת שוע"]}},
+   "85":["Naamah | Naamá | נעמה","Adah | Adá | עדה","Tzilah | Tzilá | צלה","Yiskah | Yiská | יסכה | Iscah","Serach | Séraj | שרח","Basmat | Basmat | בשמת","Machalat | Majalat | מחלת","Yehudit | Yehudit | יהודית | Judith","Oholivamah | Oholivamá | אהליבמה","Reumah | Reumá | ראומה","Mehetavel | Mehetavel | מהיטבאל","Bat Shua | Bat Shúa | בת שוע"],
+   "100":["Matred | Matred | מטרד"]}},
   {"q":"Name one of the ten peoples in the Brit Bein HaBetarim | Nombra uno de los diez pueblos del Brit Bein Habetarim | אמרו שם של אחד מעשרת העמים בברית בין הבתרים","ref":"bereshit 15:19","answers":{
    "10":["Kenaani | Kenaaní | הכנעני | Canaanites | Canaanite | Cananeos | Kenaanim | כנעני"],
    "15":["Yevusi | Yevusí | היבוסי | Jebusites | Jebuseos | יבוסי"],
    "30":["Chiti | Jití | החתי | Hittites | Hititas | חתי","Emori | Emorí | האמרי | Amorites | Amorreos | אמורי"],
    "60":["Perizi | Perizí | הפרזי | Perizzites | Fereceos | פריזי"],
-   "85":["Girgashi | Guirgashí | הגרגשי | Girgashites | Gergeseos | גרגשי","Refaim | Refaím | הרפאים | Rephaim | רפאים","Keni | Kení | הקיני | Kenites | קיני"],
-   "100":["Kenizi | Kenizí | הקנזי | Kenizzites | קניזי","Kadmoni | Kadmoní | הקדמני | Kadmonites | קדמוני"]}},
+   "85":["Girgashi | Guirgashí | הגרגשי | Girgashites | Gergeseos | גרגשי","Refaim | Refaím | הרפאים | Rephaim | רפאים","Keni | Kení | הקיני | Kenites | קיני","Kenizi | Kenizí | הקנזי | Kenizzites | קניזי"],
+   "100":["Kadmoni | Kadmoní | הקדמני | Kadmonites | קדמוני"]}},
   {"q":"Name a musical instrument in the Tanach | Nombra un instrumento musical del Tanaj | אמרו שם של כלי נגינה בתנ״ך","ref":"tehilim 150:3","answers":{
    "10":["Shofar | Shofar | שופר | Horn | Cuerno","Kinor | Kinor | כנור | Harp | Lyre | Arpa | Lira | כינור"],
    "15":["Tof | Tof | תף | Drum | Timbrel | Tambourine | Pandero | Tambor | Pandereta | תוף"],
    "30":["Nevel | Nével | נבל | Lute | Laúd | Salterio","Chatzotzrah | Jatzotzrá | חצצרה | Trumpet | Trumpets | Trompeta | חצוצרה | חצוצרות | Chatzotzrot"],
    "60":["Chalil | Jalil | חליל | Flute | Flauta","Ugav | Ugav | עוגב | Pipe | Organ","Metziltayim | Metziltáyim | מצלתים | Cymbals | Címbalos | Platillos | מצילתיים","Keren | Keren | קרן","Yovel | Yovel | היובל | יובל"],
-   "85":["Tzeltzelim | Tzeltzelim | צלצלי | צלצלים | Tziltzelei shama","Asor | Asor | עשור | Ten-stringed harp | Decacordio"],
-   "100":["Menaanim | Menaanim | מנענעים | Sistrum | Sistro","Shalishim | Shalishim | שלשים | שלישים","Pesanterin | Pesanterín | פסנתרין","Mashrokita | Mashrokita | משרוקיתא","Sabbecha | Sabeja | סבכא | שבכא","Sumponyah | Sumponyá | סומפניה","Katros | Katrós | קיתרוס | קתרס | קתרוס"]}},
+   "85":["Tzeltzelim | Tzeltzelim | צלצלי | צלצלים | Tziltzelei shama","Asor | Asor | עשור | Ten-stringed harp | Decacordio","Menaanim | Menaanim | מנענעים | Sistrum | Sistro","Shalishim | Shalishim | שלשים | שלישים","Pesanterin | Pesanterín | פסנתרין","Mashrokita | Mashrokita | משרוקיתא","Sumponyah | Sumponyá | סומפניה","Katros | Katrós | קיתרוס | קתרס | קתרוס"],
+   "100":["Sabbecha | Sabeja | סבכא | שבכא"]}},
   {"q":"Name a king who didn't rule over Israel or Yehudah | Nombra un rey que no reinó sobre Israel ni Yehudá | אמרו שם של מלך שלא מלך על ישראל או יהודה","ref":"yehoshua 12:1","answers":{
    "10":["Paroh | Paró | פרעה | Pharaoh | Faraón","Achashverosh | Ajashverosh | אחשורוש | Ahasuerus | Asuero","Nevuchadnetzar | Nevujadnetzar | נבוכדנאצר | Nebuchadnezzar | Nabucodonosor | נבוכדראצר | נבוכדנצר"],
    "15":["Koresh | Koresh | כורש | Cyrus | Ciro"],
    "30":["Og | Og | עוג","Sichon | Sijón | סיחן | Sihon | סיחון","Sancheriv | Sanjeriv | סנחריב | Sennacherib | Senaquerib","Daryavesh | Daryavesh | דריוש | Darius | Darío","Balak | Balak | בלק","Avimelech | Avimélej | אבימלך | Abimelech"],
    "60":["Malki Tzedek | Malki Tzédek | מלכי צדק | Melchizedek | Melquisedec","Achish | Ajish | אכיש | Achish melech Gat","Agag | Agag | אגג","Eglon | Eglón | עגלון","Yavin | Yavín | יבין | Jabin","Chiram | Jiram | חירם | Hiram | Churam","Ben Hadad | Ben Hadad | בן הדד","Chazael | Jazael | חזאל | Hazael","Belshatzar | Belshatzar | בלשאצר | Belshazzar | Baltasar","Artachshasta | Artajshasta | ארתחשסתא | Artaxerxes | ארתחששתא"],
-   "85":["Kedorlaomer | Kedorlaómer | כדרלעמר","Amrafel | Amrafel | אמרפל","Mesha | Meshá | מישע","Nachash | Najash | נחש","Shishak | Shishak | שישק","Hadadezer | Hadadézer | הדדעזר | הדרעזר","Adoni Tzedek | Adoni Tzédek | אדני צדק","Retzin | Retzín | רצין","Tiglat Pileser | Tiglat Piléser | תגלת פלאסר | Tiglath-Pileser","Shalmaneser | Shalmanéser | שלמנאסר","Zevach | Zévaj | זבח","Tzalmuna | Tzalmuná | צלמנע","Necho | Nejó | נכו | Paroh Necho | נכה","Talmai | Talmai | תלמי","Chanun | Janún | חנון","Kushan Rishatayim | Kushán Rishatáyim | כושן רשעתים"],
-   "100":["Aryoch | Aryoj | אריוך","Tidal | Tidal | תדעל","Bera | Bera | ברע","Birsha | Birshá | ברשע","Shinav | Shinav | שנאב","Shemever | Sheméver | שמאבר","Pul | Pul | פול","Esar Chadon | Esar Jadón | אסר חדן","Evil Merodach | Evil Merodaj | אויל מרדך","Merodach Baladan | Merodaj Baladán | מרדך בלאדן | בראדך בלאדן","Sargon | Sargón | סרגון","So | So | סוא","Tirhakah | Tirhaká | תרהקה","Baalis | Baalís | בעליס","Etbaal | Etbaal | אתבעל","Toi | Toí | תעי | Tou | תעו","Hoham | Hoham | הוהם","Piram | Piram | פראם","Yovav | Yovav | יובב","Horam | Horam | הרם","Bela | Bela | בלע","Chusham | Jusham | חשם","Hadad | Hadad | הדד","Samlah | Samlá | שמלה","Baal Chanan | Baal Janán | בעל חנן","Rezon | Rezón | רזון","Adoni Bezek | Adoni Bézek | אדני בזק","Chofra | Jofrá | חפרע","Devir | Devir | דביר","Evi | Eví | אוי","Rekem | Rékem | רקם","Tzur | Tzur | צור","Chur | Jur | חור","Reva | Reva | רבע"]}},
+   "85":["Kedorlaomer | Kedorlaómer | כדרלעמר","Amrafel | Amrafel | אמרפל","Mesha | Meshá | מישע","Nachash | Najash | נחש","Shishak | Shishak | שישק","Hadadezer | Hadadézer | הדדעזר | הדרעזר","Adoni Tzedek | Adoni Tzédek | אדני צדק","Retzin | Retzín | רצין","Tiglat Pileser | Tiglat Piléser | תגלת פלאסר | Tiglath-Pileser","Shalmaneser | Shalmanéser | שלמנאסר","Zevach | Zévaj | זבח","Tzalmuna | Tzalmuná | צלמנע","Necho | Nejó | נכו | Paroh Necho | נכה","Talmai | Talmai | תלמי","Chanun | Janún | חנון","Kushan Rishatayim | Kushán Rishatáyim | כושן רשעתים","Aryoch | Aryoj | אריוך","Tidal | Tidal | תדעל","Bera | Bera | ברע","Birsha | Birshá | ברשע","Shemever | Sheméver | שמאבר","Pul | Pul | פול","Esar Chadon | Esar Jadón | אסר חדן","Evil Merodach | Evil Merodaj | אויל מרדך","Merodach Baladan | Merodaj Baladán | מרדך בלאדן | בראדך בלאדן","Sargon | Sargón | סרגון","So | So | סוא","Tirhakah | Tirhaká | תרהקה","Baalis | Baalís | בעליס","Etbaal | Etbaal | אתבעל","Toi | Toí | תעי | Tou | תעו","Hoham | Hoham | הוהם","Piram | Piram | פראם","Yovav | Yovav | יובב","Horam | Horam | הרם","Bela | Bela | בלע","Chusham | Jusham | חשם","Hadad | Hadad | הדד","Samlah | Samlá | שמלה","Baal Chanan | Baal Janán | בעל חנן","Rezon | Rezón | רזון","Adoni Bezek | Adoni Bézek | אדני בזק","Chofra | Jofrá | חפרע","Devir | Devir | דביר","Evi | Eví | אוי","Rekem | Rékem | רקם","Tzur | Tzur | צור","Chur | Jur | חור","Reva | Reva | רבע"],
+   "100":["Shinav | Shinav | שנאב"]}},
   {"q":"Name one of David's warriors (gibborim) | Nombra uno de los guerreros (guiborim) de David | אמרו שם של אחד מגיבורי דוד","ref":"shmuelb 23:8","answers":{
    "10":["Avishai | Avishai | אבישי","Uriyah | Uriyá | אוריה | Uriah | Urías"],
    "15":["Benayahu | Benayahu | בניהו | Benaiah | Benaya | בניה"],
    "30":["Asahel | Asahel | עשהאל | עשה אל","Elazar ben Dodo | Elazar ben Dodó | אלעזר | Elazar | אלעזר בן דודו"],
    "60":["Shamah | Shamá | שמה | Shammah","Elchanan | Eljanán | אלחנן | Elhanan","Yoshev Bashevet | Yoshev Bashévet | ישב בשבת | Adino | יושב בשבת | Yashavam | ישבעם","Ira | Irá | עירא","Eliam | Eliam | אליעם"],
-   "85":["Itai | Itai | אתי | Ittai | איתי","Nachrai | Najrai | נחרי | Naharai","Cheletz | Jeletz | חלץ","Aviezer | Aviézer | אביעזר","Tzalmon | Tzalmón | צלמון","Maharai | Maharai | מהרי","Igal | Yigal | יגאל | Yigal","Tzelek | Tzélek | צלק"],
-   "100":["Mevunai | Mevunai | מבני","Chelev | Jélev | חלב","Hidai | Hidai | הדי","Avi Alvon | Avi Alvón | אבי עלבון","Azmavet | Azmávet | עזמות","Elyachba | Elyajbá | אליחבא","Achiam | Ajiam | אחיאם","Elifelet | Elifélet | אליפלט","Chetzrai | Jetzrai | חצרי | חצרו | Chetzro","Paarai | Paarai | פערי","Garev | Garev | גרב","Elika | Eliká | אליקא","Bani | Baní | בני","Yonatan | Yonatán | יהונתן | Jonathan | יונתן"]}},
+   "85":["Itai | Itai | אתי | Ittai | איתי","Nachrai | Najrai | נחרי | Naharai","Cheletz | Jeletz | חלץ","Aviezer | Aviézer | אביעזר","Tzalmon | Tzalmón | צלמון","Maharai | Maharai | מהרי","Igal | Yigal | יגאל | Yigal","Tzelek | Tzélek | צלק","Chelev | Jélev | חלב","Hidai | Hidai | הדי","Avi Alvon | Avi Alvón | אבי עלבון","Azmavet | Azmávet | עזמות","Elyachba | Elyajbá | אליחבא","Achiam | Ajiam | אחיאם","Elifelet | Elifélet | אליפלט","Chetzrai | Jetzrai | חצרי | חצרו | Chetzro","Paarai | Paarai | פערי","Garev | Garev | גרב","Elika | Eliká | אליקא","Bani | Baní | בני","Yonatan | Yonatán | יהונתן | Jonathan | יונתן"],
+   "100":["Mevunai | Mevunai | מבני"]}},
   {"q":"Name a son of Yishmael | Nombra un hijo de Yishmael | אמרו שם של בן של ישמעאל","ref":"bereshit 25:13","answers":{
    "30":["Kedar | Kedar | קדר"],
    "60":["Nevayot | Nevayot | נבית | Nebaioth | נביות","Dumah | Dumá | דומה","Teima | Teimá | תימא | Tema"],
-   "85":["Mishma | Mishmá | משמע","Masa | Masá | משא | Massa","Yetur | Yetur | יטור | Jetur","Chadad | Jadad | חדד | Hadad"],
-   "100":["Adbeel | Adbeel | אדבאל","Mivsam | Mivsam | מבשם","Nafish | Nafish | נפיש","Kedmah | Kedma | קדמה"]}}
+   "85":["Mishma | Mishmá | משמע","Masa | Masá | משא | Massa","Yetur | Yetur | יטור | Jetur","Chadad | Jadad | חדד | Hadad","Adbeel | Adbeel | אדבאל","Mivsam | Mivsam | מבשם","Nafish | Nafish | נפיש"],
+   "100":["Kedmah | Kedma | קדמה"]}}
  ]},
  "sefer": {"pesukim":[
   {"ref":"vaikra 19:32","quote":"מפני שיבה תקום","means":"Rise before white hair | Ante las canas te pondrás de pie"},
