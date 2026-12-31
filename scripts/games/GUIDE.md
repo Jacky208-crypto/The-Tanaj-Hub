@@ -92,8 +92,8 @@ Four groups of four, in order from the easiest (yellow) to the hardest (purple).
 ## Tehom
 
 Seven prompts, each "Name a …", with a list of answers. The rarer the answer,
-the more points: `10` everyone says it, `15` the smart one many people pick,
-`30`, `60`, `85` hardly anyone, `100` the one nobody thinks of.
+the more points: `10` everyone says it, `30`, `60`, `85` hardly anyone, `100` the
+one nobody thinks of. `15` is not a step on that ladder, but a trap (see below).
 
 - **The list must be complete.** A correct answer that isn't on it feels like a
   bug. Choose closed questions whose answers you can list in full from the text
@@ -102,6 +102,12 @@ the more points: `10` everyone says it, `15` the smart one many people pick,
 - 7 to 45 answers, over at least three tiers.
 - **Exactly one answer at `100`.** That is "Tehom", the one in a krillion: the
   single rarest answer of the question. Every other rare one goes at `85`.
+- **`15` is "Too clever": it feels niche, but everyone says it.** The player thinks
+  "nobody will come up with this one", and so did everybody else. Ploni Almoni in
+  Megillat Rut, Uriyah among David's warriors, Ovadyah in Trei Asar, tachash for
+  the Mishkan: a twist or a fun fact every chidoner knows. It is not the second
+  most obvious answer (that is `10` or `30`) and not one that's a bit rare. One
+  or two per question; if no answer is really like that, leave the tier out.
 - Add every spelling people may type: Hebrew names in transliteration, the
   English and Spanish names, common variants, ktiv male (`דויד`) and second
   names (Uziyahu / Azaryah). Capitals, accents and small typos are forgiven.

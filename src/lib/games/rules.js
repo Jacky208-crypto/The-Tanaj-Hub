@@ -33,6 +33,8 @@ export const PROMPTS = 7;
 export const PROMPT_SECONDS = 25;
 export const METRES_PER_POINT = 10;
 // Points → the tier's name in gameStrings.js. 700 points is a perfect dive.
+// 'clever' (Too clever) isn't a little rarer than plankton: it's an answer that
+// feels niche but that everyone says.
 export const TIERS = { 10: 'plankton', 15: 'clever', 30: 'schooler', 60: 'rare', 85: 'deepcut', 100: 'tehom' };
 // The whole dive is named after a tier too, by its score.
 export const BEARINGS = [
