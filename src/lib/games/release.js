@@ -12,15 +12,19 @@ export const OPENS = {
   tehom: '2027-01-01',
 };
 
-export const isOpen = (game, now = Date.now()) => localDate(now) >= OPENS[game];
+// A game can also open everywhere at one moment: Tehom at 5 pm in Panama on
+// December 31st. Where its day has begun before that, it's open already.
+const EVERYWHERE = { tehom: Date.parse('2026-12-31T22:00:00Z') };
+
+// The moment (a timestamp) a game opens.
+export const opensAt = (game) => Math.min(startOfDay(OPENS[game]), EVERYWHERE[game] ?? Infinity);
+
+export const isOpen = (game, now = Date.now()) => now >= opensAt(game);
 
 // Through this day an admin can play every game again and again, to test them
 // (`again` in GameKit.jsx). Afterwards this no longer does anything.
 const REPLAY_UNTIL = '2026-12-31';
 export const canReplay = (now = Date.now()) => localDate(now) <= REPLAY_UNTIL;
-
-// The moment (a timestamp) a game opens.
-export const opensAt = (game) => startOfDay(OPENS[game]);
 
 // The next moment a game opens, or null when all of them have.
 export const nextOpening = (now = Date.now()) => Object.keys(OPENS).map(opensAt).filter((at) => at > now).sort((a, b) => a - b)[0] ?? null;

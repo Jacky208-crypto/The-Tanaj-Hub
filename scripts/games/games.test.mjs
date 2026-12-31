@@ -123,20 +123,23 @@ test('the checker catches mistakes', () => {
   assert.match(checkDay(day(), [summary(day())]).errors.join('\n'), /used recently/);
 });
 
-test('each game opens at the player\'s own midnight', () => {
+test('games open at the player\'s own midnight, and Tehom at 5 pm in Panama at the latest', () => {
   const open = (at) => Object.keys(OPENS).filter((g) => isOpen(g, at)).sort().join();
+  const everywhere = Date.parse('2026-12-31T22:00:00Z');
   for (const [zone, iso] of Object.entries(MIDNIGHTS)) inZone(zone, () => {
     const dec31 = Date.parse(iso);
-    const jan1 = dec31 + 24 * 3600000;
+    const tehom = Math.min(dec31 + 24 * 3600000, everywhere);
     assert.equal(open(dec31 - 1000), 'sefer', zone);
     assert.equal(open(dec31), 'degalim,sefer,shem', zone);
-    assert.equal(open(jan1), 'degalim,sefer,shem,tehom', zone);
+    assert.equal(open(tehom - 1000), 'degalim,sefer,shem', zone);
+    assert.equal(open(tehom), 'degalim,sefer,shem,tehom', zone);
     assert.equal(nextOpening(dec31 - 1000), dec31, zone);
-    assert.equal(nextOpening(dec31), jan1, zone);
-    assert.equal(nextOpening(jan1), null, zone);
+    assert.equal(nextOpening(dec31), tehom, zone);
+    assert.equal(nextOpening(tehom), null, zone);
   });
+  // In the Americas that is still December 31st, so they play that day's puzzle first.
+  inZone('America/Panama', () => assert.equal(localDate(everywhere), '2026-12-31'));
 });
-
 test('progress from two devices is put together', () => {
   const game = (id, done, at) => ({ id, at, state: { done, at } });
   const games = (mine, theirs) => mergeProgress({ games: { sefer: mine } }, { games: { sefer: theirs } }).games.sefer;
