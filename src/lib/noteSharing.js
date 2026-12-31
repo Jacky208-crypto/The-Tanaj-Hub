@@ -47,3 +47,9 @@ export const discardEmptyNote = (noteId) => rpc('discard_empty_note', { nid: not
 export const COMMUNITY_PAGE = 50; // rows per call, set in list_public_notes()
 export const listCommunityNotes = (skip = 0) => publicRpc('list_public_notes', { skip });
 export const getCommunityNote = (id) => publicRpc('get_public_note', { pid: id });
+
+// authorMode as in submitNotePublication. Returns the new comment.
+export const addCommunityComment = (id, body, authorMode, penName) =>
+  rpc('add_public_note_comment', { pid: id, comment_body: body, author_mode: authorMode, pen_name: penName || null });
+// My own comment, or any comment for an admin.
+export const deleteCommunityComment = (commentId) => rpc('delete_public_note_comment', { comment_id: commentId });

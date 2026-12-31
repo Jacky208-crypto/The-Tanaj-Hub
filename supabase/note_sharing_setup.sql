@@ -10,7 +10,9 @@
 --                   and gets an email about it.
 --   3. Publicly   — in the Community tab, after an admin approves it. Later
 --                   edits wait for approval too; visitors keep seeing the
---                   approved version. Nobody can edit or comment there.
+--                   approved version. The admin can correct a note before
+--                   publishing it. Logged-in accounts can comment; an admin
+--                   can delete any comment.
 --
 -- HOW ACCESS WORKS
 --   user_notes keeps its owner-only policies: nobody else can read or write
@@ -113,8 +115,24 @@ create table if not exists public.note_publications (
   rejected_at      timestamptz,
   reject_reason    text
 );
+-- True when the admin changed the text before publishing it.
+alter table public.note_publications add column if not exists live_edited boolean not null default false;
 create index if not exists note_publications_live_idx on public.note_publications (live_at desc) where live_at is not null;
 create index if not exists note_publications_pending_idx on public.note_publications (pending_at) where pending_at is not null;
+
+-- Comments on published notes. Kept apart from note_comments, which only the
+-- people a note is shared with may read. An empty author = Anonymous.
+create table if not exists public.public_note_comments (
+  id              uuid primary key default gen_random_uuid(),
+  publication_id  uuid not null references public.note_publications (id) on delete cascade,
+  user_id         uuid not null references auth.users (id) on delete cascade,
+  author          text,
+  body            text not null check (char_length(body) between 1 and 2000),
+  created_at      timestamptz not null default now()
+);
+create index if not exists public_note_comments_note_idx on public.public_note_comments (publication_id, created_at);
+create index if not exists public_note_comments_user_idx on public.public_note_comments (user_id, created_at);
+create index if not exists public_note_comments_new_idx  on public.public_note_comments (created_at desc);
 
 -- "Someone shared a note with you" emails already sent, for the limits in
 -- email_note_shared(). No foreign key on note_id: deleting a note must not
@@ -134,8 +152,9 @@ alter table public.note_links        enable row level security;
 alter table public.note_people       enable row level security;
 alter table public.note_comments     enable row level security;
 alter table public.note_publications enable row level security;
+alter table public.public_note_comments enable row level security;
 revoke all on public.note_links, public.note_people, public.note_comments, public.note_publications,
-              public.note_share_emails
+              public.note_share_emails, public.public_note_comments
   from anon, authenticated;
 
 -- ============================================================
@@ -148,6 +167,28 @@ as $$
   select left(coalesce(nullif(btrim(u.raw_user_meta_data ->> 'name'), ''),
                        nullif(btrim(u.raw_user_meta_data ->> 'full_name'), '')), 80)
     from auth.users u where u.id = uid;
+$$;
+
+-- The name to show in public. author_mode: 'account' (the account's name),
+-- 'pen' (pen_name) or 'anonymous', which is null.
+create or replace function public.note_author_label(author_mode text, pen_name text)
+returns text
+language plpgsql stable security definer set search_path = public
+as $$
+declare
+  label text;
+begin
+  if author_mode = 'account' then
+    return public.note_person_name(auth.uid());
+  elsif author_mode = 'pen' then
+    label := left(nullif(btrim(coalesce(pen_name, '')), ''), 40);
+    if label is null then raise exception 'share_pen_name'; end if;
+    return label;
+  elsif author_mode is distinct from 'anonymous' then
+    raise exception 'share_pen_name';
+  end if;
+  return null;
+end;
 $$;
 
 -- What the current visitor may do with a note:
@@ -200,6 +241,7 @@ $$;
 
 revoke all on function public.bump_note_revision() from public, anon, authenticated;
 revoke all on function public.note_person_name(uuid) from public, anon, authenticated;
+revoke all on function public.note_author_label(text, text) from public, anon, authenticated;
 revoke all on function public.note_access(uuid, uuid) from public, anon, authenticated;
 revoke all on function public.require_note_owner(uuid) from public, anon, authenticated;
 
@@ -220,7 +262,8 @@ begin
     'publication', (select jsonb_build_object(
                              'id', id, 'author', author,
                              'live', live_at is not null, 'pending', pending_at is not null,
-                             'rejected', rejected_at is not null, 'reason', reject_reason)
+                             'rejected', rejected_at is not null, 'reason', reject_reason,
+                             'edited', live_edited)
                       from public.note_publications where note_id = nid),
     'my_name', public.note_person_name(auth.uid())
   );
@@ -505,7 +548,7 @@ $$;
 -- ============================================================
 -- 6. THE COMMUNITY TAB
 -- ============================================================
--- author_mode: 'account' (the account's name), 'pen' (pen_name) or 'anonymous'.
+-- author_mode and pen_name: see note_author_label().
 create or replace function public.submit_note_publication(nid uuid, author_mode text, pen_name text default null)
 returns jsonb
 language plpgsql security definer set search_path = public
@@ -516,14 +559,7 @@ declare
 begin
   perform public.require_note_owner(nid);
   select * into n from public.user_notes where id = nid;
-  if author_mode = 'account' then
-    label := public.note_person_name(auth.uid());
-  elsif author_mode = 'pen' then
-    label := left(nullif(btrim(coalesce(pen_name, '')), ''), 40);
-    if label is null then raise exception 'share_pen_name'; end if;
-  elsif author_mode is distinct from 'anonymous' then
-    raise exception 'share_pen_name';
-  end if;
+  label := public.note_author_label(author_mode, pen_name);
   if btrim(n.title) = '' and btrim(n.body) = '' then
     raise exception 'share_empty';
   end if;
@@ -580,7 +616,7 @@ create trigger queue_note_publication
         or old.verse_from is distinct from new.verse_from or old.verse_to is distinct from new.verse_to)
   execute function public.queue_note_publication();
 
--- What visitors get: never the owner's account, email or note id.
+-- What visitors get: never an account, an email or the private note's id.
 create or replace function public.list_public_notes(skip integer default 0)
 returns table (id uuid, title text, author text, book_id text, chapter integer,
                verse_from integer, verse_to integer, published_at timestamptz)
@@ -600,20 +636,76 @@ language sql stable security definer set search_path = public
 as $$
   select jsonb_build_object('id', p.id, 'title', p.live_title, 'body', p.live_body, 'author', p.live_author,
            'book_id', p.live_book_id, 'chapter', p.live_chapter,
-           'verse_from', p.live_verse_from, 'verse_to', p.live_verse_to, 'published_at', p.live_at)
+           'verse_from', p.live_verse_from, 'verse_to', p.live_verse_to, 'published_at', p.live_at,
+           -- The visitor's own name, to offer it when they comment.
+           'my_name', public.note_person_name(auth.uid()),
+           'comments', coalesce((
+             select jsonb_agg(jsonb_build_object(
+                      'id', c.id, 'body', c.body, 'created_at', c.created_at, 'name', c.author,
+                      'can_delete', coalesce(c.user_id = auth.uid(), false) or public.is_admin()) order by c.created_at)
+               from public.public_note_comments c where c.publication_id = p.id), '[]'::jsonb))
     from public.note_publications p
    where p.id = pid and p.live_at is not null;
+$$;
+
+-- Shows right away. Class accounts (no email) can read but not write here.
+create or replace function public.add_public_note_comment(
+  pid uuid, comment_body text, author_mode text, pen_name text default null)
+returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare
+  c      public.public_note_comments;
+  clean  text := btrim(coalesce(comment_body, ''));
+begin
+  if auth.uid() is null
+     or not exists (select 1 from public.note_publications where id = pid and live_at is not null) then
+    raise exception 'share_not_allowed' using errcode = '42501';
+  end if;
+  if exists (select 1 from auth.users where id = auth.uid() and coalesce(is_anonymous, false)) then
+    raise exception 'share_comment_account' using errcode = '42501';
+  end if;
+  if char_length(clean) not between 1 and 2000 then
+    raise exception 'share_too_long';
+  end if;
+  if (select count(*) from public.public_note_comments
+       where user_id = auth.uid() and created_at > now() - interval '1 hour') >= 20 then
+    raise exception 'share_slow_down';
+  end if;
+  insert into public.public_note_comments (publication_id, user_id, author, body)
+  values (pid, auth.uid(), public.note_author_label(author_mode, pen_name), clean)
+  returning * into c;
+  return jsonb_build_object('id', c.id, 'body', c.body, 'created_at', c.created_at,
+                            'name', c.author, 'can_delete', true);
+end;
+$$;
+
+-- The comment's writer, or an admin.
+create or replace function public.delete_public_note_comment(comment_id uuid)
+returns void
+language plpgsql security definer set search_path = public
+as $$
+begin
+  delete from public.public_note_comments c
+   where c.id = comment_id and (c.user_id = auth.uid() or public.is_admin());
+  if not found then
+    raise exception 'share_not_allowed' using errcode = '42501';
+  end if;
+end;
 $$;
 
 -- ============================================================
 -- 7. FOR ADMINS: /admin → Community notes
 -- ============================================================
+-- Dropped first: "create or replace" can't add a returned column.
+drop function if exists public.admin_list_note_publications();
 create or replace function public.admin_list_note_publications()
 returns table (id uuid, owner_name text, owner_email text, author text, live_author text,
                live_title text, live_body text, live_at timestamptz,
                pending_title text, pending_body text, pending_version integer, pending_at timestamptz,
                rejected_at timestamptz, reject_reason text,
                book_id text, chapter integer, verse_from integer, verse_to integer,
+               live_edited boolean,
                last_editor_name text)   -- set when someone other than the owner edited last
 language plpgsql stable security definer set search_path = public
 as $$
@@ -626,7 +718,7 @@ begin
            p.live_title, p.live_body, p.live_at,
            p.pending_title, p.pending_body, p.pending_version, p.pending_at,
            p.rejected_at, p.reject_reason,
-           n.book_id, n.chapter, n.verse_from, n.verse_to,
+           n.book_id, n.chapter, n.verse_from, n.verse_to, p.live_edited,
            case when n.last_editor <> n.user_id then public.note_person_name(n.last_editor) end
       from public.note_publications p
       join public.user_notes n on n.id = p.note_id
@@ -637,7 +729,11 @@ $$;
 
 -- Approves exactly the version the admin was looking at: if the note was
 -- edited in the meantime, nothing is published and the admin is told.
-create or replace function public.admin_approve_note(pid uuid, seen_version integer)
+-- new_title and new_body are the admin's corrections (null = as written). Only
+-- the published copy gets them; the owner's own note is never touched.
+drop function if exists public.admin_approve_note(uuid, integer);
+create or replace function public.admin_approve_note(
+  pid uuid, seen_version integer, new_title text default null, new_body text default null)
 returns void
 language plpgsql security definer set search_path = public
 as $$
@@ -645,8 +741,14 @@ begin
   if not public.is_admin() then
     raise exception 'Only admins can do this.' using errcode = '42501';
   end if;
+  if char_length(coalesce(new_title, '')) > 300 or char_length(coalesce(new_body, '')) > 500000 then
+    raise exception 'That’s too long to save.';
+  end if;
   update public.note_publications p
-     set live_title = p.pending_title, live_body = p.pending_body, live_author = p.author,
+     set live_title = coalesce(new_title, p.pending_title), live_body = coalesce(new_body, p.pending_body),
+         live_edited = coalesce(new_title, p.pending_title) is distinct from p.pending_title
+                    or coalesce(new_body, p.pending_body) is distinct from p.pending_body,
+         live_author = p.author,
          live_book_id = n.book_id, live_chapter = n.chapter,
          live_verse_from = n.verse_from, live_verse_to = n.verse_to, live_at = now(),
          pending_title = null, pending_body = null, pending_at = null,
@@ -691,9 +793,31 @@ begin
   end if;
   update public.note_publications p
      set live_title = null, live_body = null, live_author = null, live_at = null,
+         live_edited = false,
          pending_title = null, pending_body = null, pending_at = null,
          rejected_at = now(), reject_reason = left(nullif(btrim(coalesce(reason, '')), ''), 500)
    where p.id = pid;
+end;
+$$;
+
+-- The newest comments on published notes, with who really wrote them.
+create or replace function public.admin_list_public_note_comments()
+returns table (id uuid, publication_id uuid, note_title text, body text, author text,
+               writer_name text, writer_email text, created_at timestamptz)
+language plpgsql stable security definer set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only admins can do this.' using errcode = '42501';
+  end if;
+  return query
+    select c.id, c.publication_id, p.live_title, c.body, c.author,
+           public.note_person_name(c.user_id), u.email::text, c.created_at
+      from public.public_note_comments c
+      join public.note_publications p on p.id = c.publication_id and p.live_at is not null
+      join auth.users u on u.id = c.user_id
+     order by c.created_at desc
+     limit 200;
 end;
 $$;
 
@@ -712,8 +836,10 @@ begin
     'unshare_note_with(uuid, text)', 'save_shared_note(uuid, uuid, text, text, integer)',
     'add_note_comment(uuid, uuid, text)', 'delete_note_comment(uuid)', 'list_notes_shared_with_me()',
     'leave_shared_note(uuid)', 'discard_empty_note(uuid)', 'submit_note_publication(uuid, text, text)', 'withdraw_note_publication(uuid)',
-    'admin_list_note_publications()', 'admin_approve_note(uuid, integer)',
-    'admin_reject_note(uuid, integer, text)', 'admin_take_down_note(uuid, text)'
+    'admin_list_note_publications()', 'admin_approve_note(uuid, integer, text, text)',
+    'admin_reject_note(uuid, integer, text)', 'admin_take_down_note(uuid, text)',
+    'add_public_note_comment(uuid, text, text, text)', 'delete_public_note_comment(uuid)',
+    'admin_list_public_note_comments()'
   ] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);

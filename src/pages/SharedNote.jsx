@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { getSharedNote } from '../lib/noteSharing';
+import { addNoteComment, deleteNoteComment, getSharedNote } from '../lib/noteSharing';
 import { usePageTitle } from '../lib/pageTitle';
 import { RichNoteView } from '../components/notes/RichNoteEditor';
 import SharedNoteEditor from '../components/notes/SharedNoteEditor';
@@ -106,7 +106,8 @@ function SharedNoteView({ token, noteId, user }) {
         )}
       </article>
       <NoteComments
-        note={note} token={token} language={language} canComment={canComment}
+        comments={note.comments} language={language} canComment={canComment} nameless={s.someone}
+        onAdd={(text) => addNoteComment(note.id, token, text)} onDelete={deleteNoteComment}
         setComments={(update) => setNote((n) => ({ ...n, comments: update(n.comments) }))}
       />
     </NotePageShell>

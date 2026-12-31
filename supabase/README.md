@@ -118,7 +118,14 @@ the owner picks *read*, *comment* or *edit*.
 **Review:** /admin → **Community notes**. Nothing appears there until it's
 approved. When a published note is edited, the new text waits there too and
 visitors keep seeing the approved version. *Take down* removes a live note from
-the list; its owner keeps the note.
+the list; its owner keeps the note. *Edit* corrects the waiting text before it's
+published: only the published copy changes, and the owner is told in the Share
+window.
+
+**Comments** on published notes show right away (`public_note_comments`). Any
+account with an email can write them, under its name, a pen name or Anonymous.
+Admins can delete any comment, on the note's page or in /admin → **Community
+notes** → *Comments*, which also shows who really wrote each one.
 
 `user_notes` stays readable only by its owner. Everyone else goes through the
 functions in `note_sharing_setup.sql`, which check access on every call.

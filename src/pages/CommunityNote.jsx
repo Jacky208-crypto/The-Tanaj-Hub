@@ -1,25 +1,36 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { getCommunityNote } from '../lib/noteSharing';
+import { addCommunityComment, deleteCommunityComment, getCommunityNote } from '../lib/noteSharing';
 import { usePageTitle } from '../lib/pageTitle';
 import { RichNoteView } from '../components/notes/RichNoteEditor';
+import NoteComments from '../components/notes/NoteComments';
+import AuthorPicker from '../components/notes/AuthorPicker';
 import { NoteAnchor, NotePageShell } from '../components/notes/NoteMeta';
 import { anchorRef } from '../components/notes/noteUtils';
 import { shareError, shareStrings } from '../components/notes/shareStrings';
 import styles from '../components/notes/Sharing.module.css';
 
-// One approved note from the Community tab. Read-only for everyone.
+// One approved note from the Community tab. Nobody can edit it here; people
+// with an account can comment.
 export default function CommunityNote() {
   const { id } = useParams();
-  return <CommunityNoteView key={id} id={id} />;
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  // Logging in or out changes which comments can be deleted.
+  return <CommunityNoteView key={`${id}:${user?.id || ''}`} id={id} />;
 }
 
 function CommunityNoteView({ id }) {
+  const navigate = useNavigate();
+  const { user, isAnonymous } = useAuth();
   const { language } = useLanguage();
   const s = shareStrings(language);
   const [note, setNote] = useState(undefined);
   const [error, setError] = useState('');
+  const [authorMode, setAuthorMode] = useState('anonymous');
+  const [penName, setPenName] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -38,7 +49,7 @@ function CommunityNoteView({ id }) {
 
   return (
     <NotePageShell language={language}>
-      <p><Link to="/notes?tab=community">{s.communityTab}</Link></p>
+      <button type="button" className="back-btn" onClick={() => navigate('/notes?tab=community')}>{s.backToCommunity}</button>
       <article className={styles.card}>
         {note ? (
           <>
@@ -55,6 +66,24 @@ function CommunityNoteView({ id }) {
           </>
         ) : <p className={styles.center}>{error || (note === undefined ? s.loading : s.notFound)}</p>}
       </article>
+      {/* No list at all = the database doesn't have public comments yet. */}
+      {note?.comments && (
+        <NoteComments
+          comments={note.comments} language={language} canComment={Boolean(user) && !isAnonymous} nameless={s.anonymous}
+          setComments={(update) => setNote((n) => ({ ...n, comments: update(n.comments) }))}
+          onAdd={(text) => addCommunityComment(note.id, text, authorMode, penName)}
+          onDelete={deleteCommunityComment}
+          options={(
+            <AuthorPicker
+              s={s} myName={note.my_name} mode={authorMode} onMode={setAuthorMode}
+              penName={penName} onPenName={setPenName}
+            />
+          )}
+          footer={!user ? (
+            <p className={styles.hint}>{s.loginToComment} <Link to="/login" state={{ from: `/community/${id}` }}>{s.login}</Link></p>
+          ) : isAnonymous ? <p className={styles.hint}>{s.errors.share_comment_account}</p> : null}
+        />
+      )}
     </NotePageShell>
   );
 }

@@ -926,7 +926,7 @@ export const translations = {
     },
     privacy: {
       title: 'Privacy & Terms',
-      updated: 'Last updated: December 28, 2026',
+      updated: 'Last updated: December 31, 2026',
       intro: 'The Tanaj Hub is a free learning site. It collects as little as it can, and this page explains what that is.',
       sections: [
         {
@@ -938,7 +938,8 @@ export const translations = {
             'Your games, results and streaks in Tanaj Games, if you play while logged in.',
             'Your personal notes. Other visitors can\'t see them unless you share them.',
             'If you share a note: who you shared it with and the comments on it. People who can open it see your name, and the names of people who comment or edit. Anyone who has a share link can open it until you turn it off.',
-            'If you publish a note in Community notes: everyone can read it, with the name you choose or as Anonymous. The site\'s admin reads it first and sees your name and email.',
+            'If you publish a note in Community notes: everyone can read it, with the name you choose or as Anonymous. The site\'s admin reads it first, may correct it, and sees your name and email.',
+            'If you comment on a community note: everyone can read the comment, with the name you choose or as Anonymous. The site\'s admin sees your name and email and can delete it.',
             'Questions you suggest, along with your name and email.',
           'If you join a class with a code: your nickname, and your results, answers and progress on the work your teacher assigns. Your teacher can see these. No name or email.',
           'If you use class features: your points and streak, and your scores in live games. Other students only see nicknames, and class points only if your teacher turns them on.',
@@ -1924,7 +1925,7 @@ export const translations = {
     },
     privacy: {
       title: 'Privacidad y términos',
-      updated: 'Última actualización: 28 de diciembre de 2026',
+      updated: 'Última actualización: 31 de diciembre de 2026',
       intro: 'The Tanaj Hub es un sitio gratuito para aprender. Recopila lo mínimo posible, y esta página explica qué es.',
       sections: [
         {
@@ -1936,7 +1937,8 @@ export const translations = {
             'Tus partidas, resultados y rachas en los Juegos del Tanaj, si juegas con la sesión iniciada.',
             'Tus notas personales. Los demás visitantes no pueden verlas, salvo que las compartas.',
             'Si compartes un apunte: con quién lo compartes y sus comentarios. Quienes puedan abrirlo ven tu nombre y el de quienes comentan o editan. Cualquiera que tenga el enlace puede abrirlo hasta que lo desactives.',
-            'Si publicas un apunte en Apuntes de la comunidad: todos pueden leerlo, con el nombre que elijas o como Anónimo. El administrador del sitio lo lee antes y ve tu nombre y correo.',
+            'Si publicas un apunte en Apuntes de la comunidad: todos pueden leerlo, con el nombre que elijas o como Anónimo. El administrador del sitio lo lee antes, puede corregirlo y ve tu nombre y correo.',
+            'Si comentas un apunte de la comunidad: todos pueden leer el comentario, con el nombre que elijas o como Anónimo. El administrador del sitio ve tu nombre y correo y puede eliminarlo.',
             'Las preguntas que sugieres, junto con tu nombre y correo.',
           'Si te unes a una clase con un código: tu apodo, y tus resultados, respuestas y avances en el trabajo que asigna tu docente. Tu docente puede verlos. Sin nombre ni correo.',
           'Si usas las funciones de clase: tus puntos y tu racha, y tus puntajes en los juegos en vivo. Los demás estudiantes solo ven apodos, y los puntos de la clase solo si tu docente los activa.',
@@ -2922,7 +2924,7 @@ export const translations = {
     },
     privacy: {
       title: 'פרטיות ותנאים',
-      updated: 'עדכון אחרון: 28 בדצמבר 2026',
+      updated: 'עדכון אחרון: 31 בדצמבר 2026',
       intro: 'The Tanaj Hub הוא אתר לימוד חינמי. האתר אוסף כמה שפחות מידע, והעמוד הזה מסביר איזה מידע.',
       sections: [
         {
@@ -2934,7 +2936,8 @@ export const translations = {
             'המשחקים, התוצאות והרצפים שלכם במשחקי תנ״ך, אם משחקים כשמחוברים.',
             'הערות אישיות. מבקרים אחרים לא יכולים לראות אותן, אלא אם תשתפו אותן.',
             'אם משתפים הערה: עם מי שיתפתם ואת התגובות עליה. מי שיכול לפתוח אותה רואה את השם שלכם ואת שמות המגיבים והעורכים. כל מי שיש לו את הקישור יכול לפתוח אותה עד שתכבו אותו.',
-            'אם מפרסמים הערה בהערות הקהילה: כולם יכולים לקרוא אותה, עם השם שתבחרו או כאנונימי. מנהל האתר קורא אותה לפני כן ורואה את השם והמייל שלכם.',
+            'אם מפרסמים הערה בהערות הקהילה: כולם יכולים לקרוא אותה, עם השם שתבחרו או כאנונימי. מנהל האתר קורא אותה לפני כן, יכול לתקן אותה ורואה את השם והמייל שלכם.',
+            'אם מגיבים על הערה בהערות הקהילה: כולם יכולים לקרוא את התגובה, עם השם שתבחרו או כאנונימי. מנהל האתר רואה את השם והמייל שלכם ויכול למחוק אותה.',
             'שאלות שהצעתם, יחד עם השם וכתובת המייל שלכם.',
           'אם מצטרפים לכיתה עם קוד: הכינוי, והתוצאות, התשובות וההתקדמות שלכם בעבודה שהמורה מקצה. המורה יכול לראות אותם. בלי שם ובלי מייל.',
           'אם משתמשים בכלי הכיתה: הנקודות והרצף, והציונים במשחקים חיים. תלמידים אחרים רואים רק כינויים, ואת נקודות הכיתה רק אם המורה הפעיל אותן.',

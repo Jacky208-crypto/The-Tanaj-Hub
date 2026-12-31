@@ -5,6 +5,7 @@ import {
   unshareNoteWith, withdrawNotePublication,
 } from '../../lib/noteSharing';
 import { shareError, shareStrings } from './shareStrings';
+import AuthorPicker from './AuthorPicker';
 import { CheckIcon, CloseIcon } from './icons';
 import styles from './Sharing.module.css';
 
@@ -25,6 +26,7 @@ function PublicationStatus({ s, publication: p }) {
   return (
     <div className={styles.status}>
       <p>{text}</p>
+      {p.live && p.edited && <p>{s.adminEdited}</p>}
       {p.rejected && p.reason && <p dir="auto"><b>{s.reason}</b> {p.reason}</p>}
     </div>
   );
@@ -186,20 +188,10 @@ export default function ShareDialog({ note, title, language, onClose }) {
                   onSubmit={(e) => { e.preventDefault(); run(() => submitNotePublication(note.id, authorMode, penName)); }}
                 >
                   <div className={styles.row}>
-                    <label className={styles.showAs}>
-                      {s.showAs}
-                      <select className={styles.select} value={authorMode} onChange={(e) => setAuthorMode(e.target.value)}>
-                        <option value="anonymous">{s.anonymous}</option>
-                        <option value="pen">{s.penName}</option>
-                        {sharing.my_name && <option value="account">{s.accountName(sharing.my_name)}</option>}
-                      </select>
-                    </label>
-                    {authorMode === 'pen' && (
-                      <input
-                        className={styles.input} value={penName} maxLength={40} required dir="auto"
-                        onChange={(e) => setPenName(e.target.value)} placeholder={s.penName} aria-label={s.penName}
-                      />
-                    )}
+                    <AuthorPicker
+                      s={s} myName={sharing.my_name} mode={authorMode} onMode={setAuthorMode}
+                      penName={penName} onPenName={setPenName}
+                    />
                     <button type="submit" className={styles.primary} disabled={busy}>{publication ? s.resubmit : s.submit}</button>
                   </div>
                   <p className={styles.hint}>{s.publicHint}</p>

@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminRpc } from '../../lib/adminApi';
-import { RichNoteView } from '../notes/RichNoteEditor';
+import RichNoteEditor, { RichNoteView } from '../notes/RichNoteEditor';
 import { anchorRef } from '../notes/noteUtils';
+import { useUnsavedWarning } from '../notes/useUnsavedWarning';
+import CommunityCommentsAdmin from './CommunityCommentsAdmin';
 import { Field, Loading, TextInput } from './AdminKit';
 import styles from '../../pages/Admin.module.css';
 
 // Notes visitors want in the Community tab (supabase/note_sharing_setup.sql).
-// Nothing shows on the site until it's approved here, edits included.
+// Nothing shows on the site until it's approved here, edits included. The text
+// can be corrected first; only the published copy changes, not the writer's note.
 
 const FILTERS = {
   pending: { label: 'Waiting', test: (p) => p.pending_at },
   live: { label: 'Published', test: (p) => p.live_at },
   rejected: { label: 'Not approved', test: (p) => p.rejected_at },
 };
+const COMMENTS = 'comments'; // the other choice in the same menu
 
 function Version({ heading, title, body, author }) {
   return (
@@ -31,6 +35,14 @@ export default function CommunityNotesAdmin({ notify }) {
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState(null); // my corrections { title, body }, null = not editing
+
+  const edits = {};
+  if (draft && draft.title !== open.pending_title) edits.new_title = draft.title;
+  if (draft && draft.body !== open.pending_body) edits.new_body = draft.body;
+  const edited = Object.keys(edits).length > 0;
+  useUnsavedWarning(() => edited);
+  const dropEdits = () => !edited || window.confirm('Discard your edits to this note?');
 
   const load = useCallback(() => adminRpc('admin_list_note_publications')
     .then((list) => { setRows(list); setError(''); })
@@ -44,6 +56,7 @@ export default function CommunityNotesAdmin({ notify }) {
       await adminRpc(name, { pid: open.id, ...args });
       notify(message);
       setOpen(null);
+      setDraft(null);
       await load();
     } catch (e) {
       setError(e.message);
@@ -58,7 +71,7 @@ export default function CommunityNotesAdmin({ notify }) {
     return (
       <div className={styles.editor}>
         <div className={styles.editorHead}>
-          <button className={styles.secondaryBtn} onClick={() => { setOpen(null); setError(''); load(); }} disabled={busy}>← Back</button>
+          <button className={styles.secondaryBtn} onClick={() => { if (!dropEdits()) return; setOpen(null); setDraft(null); setError(''); load(); }} disabled={busy}>← Back</button>
           <h2 className={styles.editorTitle}>Community note</h2>
         </div>
         <p className={styles.itemMeta}>
@@ -66,10 +79,22 @@ export default function CommunityNotesAdmin({ notify }) {
           {anchorRef(open, 'english') ? ` · ${anchorRef(open, 'english')}` : ''}
           {open.last_editor_name ? ` · Last edited by ${open.last_editor_name}, who has edit access` : ''}
         </p>
-        {open.pending_at && (
+        {open.pending_at && open.live_edited && (
+          <p className={styles.hint}>You corrected the version that’s on the site now. This new one comes from the writer’s own note, so it doesn’t have your corrections.</p>
+        )}
+        {draft && (
+          <div className={styles.suggestion}>
+            <div className={styles.itemMeta}>Editing · shown as {open.author || 'Anonymous'} · the writer’s own note won’t change</div>
+            <Field label="Title">
+              <TextInput value={draft.title} onChange={(title) => setDraft((d) => ({ ...d, title }))} maxLength={300} dir="auto" />
+            </Field>
+            <RichNoteEditor content={open.pending_body} onChange={(body) => setDraft((d) => d && { ...d, body })} />
+          </div>
+        )}
+        {open.pending_at && !draft && (
           <Version heading={open.live_at ? 'New version, waiting' : 'Waiting'} title={open.pending_title} body={open.pending_body} author={open.author} />
         )}
-        {open.live_at && <Version heading="On the site now" title={open.live_title} body={open.live_body} author={open.live_author} />}
+        {open.live_at && <Version heading={open.live_edited ? 'On the site now, with your corrections' : 'On the site now'} title={open.live_title} body={open.live_body} author={open.live_author} />}
         {!open.pending_at && open.rejected_at && (
           <p className={styles.hint}>Last version not approved{open.reject_reason ? `: ${open.reject_reason}` : '.'}</p>
         )}
@@ -82,15 +107,16 @@ export default function CommunityNotesAdmin({ notify }) {
         <div className={styles.actions}>
           {open.pending_at && (
             <>
-              <button className={styles.primaryBtn} disabled={busy} onClick={() => act('admin_approve_note', seen, 'Approved.')}>Approve and publish</button>
-              <button className={styles.secondaryBtn} disabled={busy} onClick={() => act('admin_reject_note', { ...seen, reason }, 'Not approved.')}>Don’t approve</button>
+              <button className={styles.primaryBtn} disabled={busy} onClick={() => act('admin_approve_note', { ...seen, ...edits }, 'Published.')}>{edited ? 'Publish with my edits' : 'Approve and publish'}</button>
+              <button className={styles.secondaryBtn} disabled={busy} onClick={() => { if (!draft) setDraft({ title: open.pending_title ?? '', body: open.pending_body ?? '' }); else if (dropEdits()) setDraft(null); }}>{draft ? 'Cancel editing' : 'Edit'}</button>
+              <button className={styles.secondaryBtn} disabled={busy} onClick={() => dropEdits() && act('admin_reject_note', { ...seen, reason }, 'Not approved.')}>Don’t approve</button>
             </>
           )}
           <span className={styles.spacer} />
           {open.live_at && (
             <button
               className={styles.dangerBtn} disabled={busy}
-              onClick={() => { if (window.confirm('Take this note off the site?')) act('admin_take_down_note', { reason }, 'Taken down.'); }}
+              onClick={() => { if (dropEdits() && window.confirm('Take this note off the site?')) act('admin_take_down_note', { reason }, 'Taken down.'); }}
             >
               Take down
             </button>
@@ -100,7 +126,7 @@ export default function CommunityNotesAdmin({ notify }) {
     );
   }
 
-  const shown = rows.filter(FILTERS[filter].test);
+  const shown = filter === COMMENTS ? [] : rows.filter(FILTERS[filter].test);
   return (
     <>
       <div className={styles.toolbar}>
@@ -108,10 +134,11 @@ export default function CommunityNotesAdmin({ notify }) {
           {Object.entries(FILTERS).map(([id, f]) => (
             <option key={id} value={id}>{f.label} ({rows.filter(f.test).length})</option>
           ))}
+          <option value={COMMENTS}>Comments</option>
         </select>
       </div>
       {error && <div className={styles.error}>{error}</div>}
-      <ul className={styles.list}>
+      {filter === COMMENTS ? <CommunityCommentsAdmin notify={notify} /> : <ul className={styles.list}>
         {shown.map((p) => (
           <li key={p.id}>
             <button className={styles.item} onClick={() => { setOpen(p); setReason(''); setError(''); }}>
@@ -124,7 +151,7 @@ export default function CommunityNotesAdmin({ notify }) {
           </li>
         ))}
         {!shown.length && <li className={styles.empty}>{filter === 'pending' ? 'No notes waiting. All caught up.' : 'Nothing here.'}</li>}
-      </ul>
+      </ul>}
     </>
   );
 }
