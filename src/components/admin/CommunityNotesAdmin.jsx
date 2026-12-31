@@ -35,13 +35,14 @@ export default function CommunityNotesAdmin({ notify }) {
   const [open, setOpen] = useState(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  const [draft, setDraft] = useState(null); // my corrections { title, body }, null = not editing
+  const [draft, setDraft] = useState(null); // my corrections { of: 'pending' | 'live', title, body }, null = not editing
 
   const edits = {};
-  if (draft && draft.title !== open.pending_title) edits.new_title = draft.title;
-  if (draft && draft.body !== open.pending_body) edits.new_body = draft.body;
+  if (draft && draft.title !== (open[`${draft.of}_title`] ?? '')) edits.new_title = draft.title;
+  if (draft && draft.body !== (open[`${draft.of}_body`] ?? '')) edits.new_body = draft.body;
   const edited = Object.keys(edits).length > 0;
   useUnsavedWarning(() => edited);
+  const startEdit = (of) => setDraft({ of, title: open[`${of}_title`] ?? '', body: open[`${of}_body`] ?? '' });
   const dropEdits = () => !edited || window.confirm('Discard your edits to this note?');
 
   const load = useCallback(() => adminRpc('admin_list_note_publications')
@@ -84,17 +85,17 @@ export default function CommunityNotesAdmin({ notify }) {
         )}
         {draft && (
           <div className={styles.suggestion}>
-            <div className={styles.itemMeta}>Editing · shown as {open.author || 'Anonymous'} · the writer’s own note won’t change</div>
+            <div className={styles.itemMeta}>{draft.of === 'live' ? 'Editing the published note' : 'Editing before publishing'} · shown as {(draft.of === 'live' ? open.live_author : open.author) || 'Anonymous'} · the writer’s own note won’t change</div>
             <Field label="Title">
               <TextInput value={draft.title} onChange={(title) => setDraft((d) => ({ ...d, title }))} maxLength={300} dir="auto" />
             </Field>
-            <RichNoteEditor content={open.pending_body} onChange={(body) => setDraft((d) => d && { ...d, body })} />
+            <RichNoteEditor content={open[`${draft.of}_body`]} onChange={(body) => setDraft((d) => d && { ...d, body })} />
           </div>
         )}
-        {open.pending_at && !draft && (
+        {open.pending_at && draft?.of !== 'pending' && (
           <Version heading={open.live_at ? 'New version, waiting' : 'Waiting'} title={open.pending_title} body={open.pending_body} author={open.author} />
         )}
-        {open.live_at && <Version heading={open.live_edited ? 'On the site now, with your corrections' : 'On the site now'} title={open.live_title} body={open.live_body} author={open.live_author} />}
+        {open.live_at && draft?.of !== 'live' && <Version heading={open.live_edited ? 'On the site now, with your corrections' : 'On the site now'} title={open.live_title} body={open.live_body} author={open.live_author} />}
         {!open.pending_at && open.rejected_at && (
           <p className={styles.hint}>Last version not approved{open.reject_reason ? `: ${open.reject_reason}` : '.'}</p>
         )}
@@ -105,12 +106,28 @@ export default function CommunityNotesAdmin({ notify }) {
         )}
         {error && <div className={styles.error}>{error}</div>}
         <div className={styles.actions}>
-          {open.pending_at && (
+          {draft?.of === 'live' ? (
+            <button
+              className={styles.primaryBtn} disabled={busy || !edited}
+              onClick={() => act('admin_edit_live_note', { seen_live_at: open.live_at, new_title: draft.title, new_body: draft.body }, 'Saved.')}
+            >
+              Save to the site
+            </button>
+          ) : open.pending_at && (
+            <button className={styles.primaryBtn} disabled={busy} onClick={() => act('admin_approve_note', { ...seen, ...edits }, 'Published.')}>
+              {edited ? 'Publish with my edits' : 'Approve and publish'}
+            </button>
+          )}
+          {draft ? (
+            <button className={styles.secondaryBtn} disabled={busy} onClick={() => { if (dropEdits()) setDraft(null); }}>Cancel editing</button>
+          ) : (
             <>
-              <button className={styles.primaryBtn} disabled={busy} onClick={() => act('admin_approve_note', { ...seen, ...edits }, 'Published.')}>{edited ? 'Publish with my edits' : 'Approve and publish'}</button>
-              <button className={styles.secondaryBtn} disabled={busy} onClick={() => { if (!draft) setDraft({ title: open.pending_title ?? '', body: open.pending_body ?? '' }); else if (dropEdits()) setDraft(null); }}>{draft ? 'Cancel editing' : 'Edit'}</button>
-              <button className={styles.secondaryBtn} disabled={busy} onClick={() => dropEdits() && act('admin_reject_note', { ...seen, reason }, 'Not approved.')}>Don’t approve</button>
+              {open.pending_at && <button className={styles.secondaryBtn} disabled={busy} onClick={() => startEdit('pending')}>{open.live_at ? 'Edit new version' : 'Edit'}</button>}
+              {open.live_at && <button className={styles.secondaryBtn} disabled={busy} onClick={() => startEdit('live')}>Edit published note</button>}
             </>
+          )}
+          {open.pending_at && draft?.of !== 'live' && (
+            <button className={styles.secondaryBtn} disabled={busy} onClick={() => dropEdits() && act('admin_reject_note', { ...seen, reason }, 'Not approved.')}>Don’t approve</button>
           )}
           <span className={styles.spacer} />
           {open.live_at && (

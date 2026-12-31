@@ -119,7 +119,7 @@ the owner picks *read*, *comment* or *edit*.
 approved. When a published note is edited, the new text waits there too and
 visitors keep seeing the approved version. *Take down* removes a live note from
 the list; its owner keeps the note. *Edit* corrects the waiting text before it's
-published: only the published copy changes, and the owner is told in the Share
+published, and *Edit published note* one that's already live: only the published copy changes, and the owner is told in the Share
 window.
 
 **Comments** on published notes show right away (`public_note_comments`). Any

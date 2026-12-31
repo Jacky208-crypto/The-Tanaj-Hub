@@ -10,8 +10,8 @@
 --                   and gets an email about it.
 --   3. Publicly   — in the Community tab, after an admin approves it. Later
 --                   edits wait for approval too; visitors keep seeing the
---                   approved version. The admin can correct a note before
---                   publishing it. Logged-in accounts can comment; an admin
+--                   approved version. The admin can correct a note before or
+--                   after publishing it. Logged-in accounts can comment; an admin
 --                   can delete any comment.
 --
 -- HOW ACCESS WORKS
@@ -115,7 +115,7 @@ create table if not exists public.note_publications (
   rejected_at      timestamptz,
   reject_reason    text
 );
--- True when the admin changed the text before publishing it.
+-- True when the admin changed the text, before or after publishing it.
 alter table public.note_publications add column if not exists live_edited boolean not null default false;
 create index if not exists note_publications_live_idx on public.note_publications (live_at desc) where live_at is not null;
 create index if not exists note_publications_pending_idx on public.note_publications (pending_at) where pending_at is not null;
@@ -762,6 +762,32 @@ begin
 end;
 $$;
 
+-- Corrects a note that is already on the site. The writer's own note, anything
+-- waiting for approval and the note's place in the list stay as they are.
+-- seen_live_at is when the version the admin opened was published: if another
+-- one has replaced it since, nothing is saved.
+create or replace function public.admin_edit_live_note(
+  pid uuid, seen_live_at timestamptz, new_title text, new_body text)
+returns void
+language plpgsql security definer set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'Only admins can do this.' using errcode = '42501';
+  end if;
+  if char_length(coalesce(new_title, '')) > 300 or char_length(coalesce(new_body, '')) > 500000 then
+    raise exception 'That’s too long to save.';
+  end if;
+  update public.note_publications p
+     set live_title = coalesce(new_title, p.live_title), live_body = coalesce(new_body, p.live_body),
+         live_edited = true
+   where p.id = pid and p.live_at = seen_live_at;
+  if not found then
+    raise exception 'This note was changed or taken off the site while you were editing it. Go back and open it again.';
+  end if;
+end;
+$$;
+
 -- Turns down what's waiting. A version that is already live stays live.
 create or replace function public.admin_reject_note(pid uuid, seen_version integer, reason text default null)
 returns void
@@ -839,7 +865,7 @@ begin
     'admin_list_note_publications()', 'admin_approve_note(uuid, integer, text, text)',
     'admin_reject_note(uuid, integer, text)', 'admin_take_down_note(uuid, text)',
     'add_public_note_comment(uuid, text, text, text)', 'delete_public_note_comment(uuid)',
-    'admin_list_public_note_comments()'
+    'admin_list_public_note_comments()', 'admin_edit_live_note(uuid, timestamptz, text, text)'
   ] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
