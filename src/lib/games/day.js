@@ -1,16 +1,15 @@
-// The games change at midnight in Israel, wherever the player is.
+// The games change at midnight wherever the player is: a player in Panama gets
+// the new ones at midnight in Panama. The device's own clock decides.
 // Also used by the scripts in scripts/games, so no browser-only code here.
 
-const ISRAEL = 'Asia/Jerusalem';
 const EPOCH = '2026-12-28'; // the day before game no. 1
 
-const isoDay = new Intl.DateTimeFormat('en-CA', {
-  timeZone: ISRAEL, year: 'numeric', month: '2-digit', day: '2-digit',
-});
+const two = (n) => String(n).padStart(2, '0');
 
-// "2026-12-30": the date in Israel at that moment.
-export function israelDate(at = Date.now()) {
-  return isoDay.format(at);
+// "2026-12-30": the date where the player is at that moment.
+export function localDate(at = Date.now()) {
+  const d = new Date(at);
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }
 
 const toUtc = (date) => Date.parse(`${date}T00:00:00Z`);
@@ -19,11 +18,10 @@ export function addDays(date, n) {
   return new Date(toUtc(date) + n * 86400000).toISOString().slice(0, 10);
 }
 
-// The moment (a timestamp) `date` begins in Israel, which is 2 or 3 hours ahead of UTC.
+// The moment (a timestamp) `date` begins where the player is.
 export function startOfDay(date) {
-  let at = toUtc(date) - 3 * 3600000;
-  while (israelDate(at) < date) at += 3600000;
-  return at;
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d).getTime();
 }
 
 // No. 1, 2, 3… shown to players and in shared results.
@@ -31,15 +29,6 @@ export function gameNumber(date) {
   return Math.round((toUtc(date) - toUtc(EPOCH)) / 86400000);
 }
 
-// Milliseconds until the date changes in Israel. Found by searching rather
-// than counting to 24:00, so the two clock-change days (23 and 25 hours) work.
-export function msToNextGame(now = Date.now()) {
-  const today = israelDate(now);
-  let lo = 0;
-  let hi = 26 * 3600000;
-  while (hi - lo > 250) {
-    const mid = (lo + hi) / 2;
-    if (israelDate(now + mid) === today) lo = mid; else hi = mid;
-  }
-  return Math.ceil(hi);
-}
+// Milliseconds until the player's date changes. Not always counted to 24:00:
+// days when the clocks change have 23 or 25 hours.
+export const msToNextGame = (now = Date.now()) => startOfDay(addDays(localDate(now), 1)) - now;

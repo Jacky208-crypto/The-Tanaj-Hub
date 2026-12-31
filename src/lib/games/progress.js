@@ -51,9 +51,15 @@ function syncSoon() {
 
 // ---- Games in progress ----
 
+// Someone who flies west can be on an earlier day than their last game. That
+// earlier day is kept beside it, in the slot "<slot>@earlier": in the same slot,
+// the account's later game would replace it (see newerGame in merge.js).
+const earlier = (slot) => `${slot}@earlier`;
+const dateOf = (id) => id.slice(0, 10);
+
 export const savedGame = (slot, id) => {
-  const saved = read().games?.[slot];
-  return saved?.id === id ? saved.state : null;
+  const games = read().games || {};
+  return [games[slot], games[earlier(slot)]].find((saved) => saved?.id === id)?.state ?? null;
 };
 
 // Like useState, but it survives a reload. `slot` is the game ("tehom",
@@ -68,7 +74,9 @@ export function useSavedGame(slot, id, initial) {
       const value = typeof next === 'function' ? next(old) : next;
       if (id.includes(REPLAY)) return value;
       const all = read();
-      write({ ...all, games: { ...all.games, [slot]: { id, state: value, at: Date.now() } } });
+      const latest = all.games?.[slot];
+      const key = latest && dateOf(latest.id) > dateOf(id) ? earlier(slot) : slot;
+      write({ ...all, games: { ...all.games, [key]: { id, state: value, at: Date.now() } } });
       return value;
     });
   }, [slot, id]);
@@ -81,7 +89,7 @@ export const getStats = (game) => ({ ...EMPTY, ...read().stats?.[game] });
 // The streak as it stands on `date`: still alive if yesterday's game was won.
 export function liveStreak(game, date) {
   const s = getStats(game);
-  return s.last === date || s.last === addDays(date, -1) ? s.streak : 0;
+  return s.last && s.last >= addDays(date, -1) ? s.streak : 0;
 }
 
 // Anything else a game remembers between days (Tehom: deepest dive, gear worn).
@@ -91,12 +99,13 @@ export function keep(game, patch) {
   write({ ...all, kept: { ...all.kept, [game]: { ...all.kept?.[game], ...patch, at: Date.now() } } });
 }
 
-// Counts a finished game once per day. `bucket` is what the bar chart counts
+// Counts a finished game once per day, and never a day before the last one
+// counted (after flying west), which would break the streak. `bucket` is what the bar chart counts
 // (number of guesses, mistakes…); `won` keeps the streak going.
 export function recordResult(game, date, { won, bucket }) {
   const all = read();
   const s = { ...EMPTY, ...all.stats?.[game] };
-  if (s.last === date) return s;
+  if (s.last && s.last >= date) return s;
   const streak = won ? (s.last === addDays(date, -1) ? s.streak : 0) + 1 : 0;
   const next = {
     played: s.played + 1,

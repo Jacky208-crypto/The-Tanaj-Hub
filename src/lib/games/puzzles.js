@@ -1,10 +1,10 @@
 // Today's puzzles. A cloud agent writes them into the daily_games table before
 // the day starts (see scripts/games/GUIDE.md); the database refuses to show a
-// day before it begins in Israel. If a day is missing, the site plays one of
+// day before it has begun somewhere in the world. If a day is missing, the site plays one of
 // the starter sets in public/games/starter.json instead of showing nothing.
 
 import { useCallback, useEffect, useState } from 'react';
-import { gameNumber, israelDate, msToNextGame } from './day';
+import { gameNumber, localDate, msToNextGame } from './day';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY;
@@ -47,7 +47,7 @@ function load(date) {
 // { day, error, retry }: `day` is null while loading. A game that's open at
 // midnight keeps its puzzle; the next game opened gets the new day's.
 export function useToday() {
-  const [date] = useState(() => israelDate());
+  const [date] = useState(() => localDate());
   const [day, setDay] = useState(null);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -64,7 +64,7 @@ export function useToday() {
   return { day, error, retry };
 }
 
-// Counts down to `at` (a timestamp), or to the next midnight in Israel:
+// Counts down to `at` (a timestamp), or to the next midnight:
 // "07:41:09". Null once it has passed.
 export function useCountdown(at) {
   const [end] = useState(() => at ?? Date.now() + msToNextGame());

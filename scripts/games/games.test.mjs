@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addDays, gameNumber, israelDate, msToNextGame, startOfDay } from '../../src/lib/games/day.js';
+import { addDays, gameNumber, localDate, msToNextGame, startOfDay } from '../../src/lib/games/day.js';
 import { mergeProgress, sameProgress } from '../../src/lib/games/merge.js';
 import { OPENS, canReplay, isOpen, nextOpening } from '../../src/lib/games/release.js';
 import { hebrewNumber, isExact, matchAnswer, parts, say } from '../../src/lib/games/text.js';
@@ -12,19 +12,46 @@ import { checkDay, summary } from './lib.mjs';
 const example = JSON.parse(readFileSync(new URL('./example.json', import.meta.url), 'utf8'));
 const day = () => structuredClone(example['2026-12-30']);
 
-test('the day changes at midnight in Israel, winter and summer', () => {
-  assert.equal(israelDate(Date.parse('2026-12-29T21:59:59Z')), '2026-12-29');
-  assert.equal(israelDate(Date.parse('2026-12-29T22:00:00Z')), '2026-12-30');
-  assert.equal(israelDate(Date.parse('2027-07-01T21:00:00Z')), '2027-07-02');
+// Runs `check` as if the device were in that time zone.
+function inZone(zone, check) {
+  const was = process.env.TZ;
+  process.env.TZ = zone;
+  try { check(); } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
+}
+// The UTC moment December 31st begins in each place.
+const MIDNIGHTS = {
+  'Asia/Jerusalem': '2026-12-30T22:00:00Z',
+  'America/Panama': '2026-12-31T05:00:00Z',
+  'America/Mexico_City': '2026-12-31T06:00:00Z',
+  'America/Argentina/Buenos_Aires': '2026-12-31T03:00:00Z',
+  'Australia/Sydney': '2026-12-30T13:00:00Z',
+  'Asia/Kolkata': '2026-12-30T18:30:00Z',
+  'Pacific/Kiritimati': '2026-12-30T10:00:00Z',
+};
+
+test('the day changes at midnight where the player is', () => {
+  for (const [zone, iso] of Object.entries(MIDNIGHTS)) inZone(zone, () => {
+    const at = Date.parse(iso);
+    assert.equal(localDate(at - 1000), '2026-12-30', zone);
+    assert.equal(localDate(at), '2026-12-31', zone);
+    assert.equal(startOfDay('2026-12-31'), at, zone);
+    assert.equal(msToNextGame(at - 1000), 1000, zone);
+    assert.equal(msToNextGame(at), 24 * 3600000, zone);
+  });
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');
   assert.equal(gameNumber('2026-12-30'), 2);
 });
 
 test('the countdown is right on clock-change days too', () => {
   const hours = (iso) => msToNextGame(Date.parse(iso)) / 3600000;
-  assert.ok(Math.abs(hours('2026-12-29T22:00:00Z') - 24) < 0.001);
-  assert.ok(Math.abs(hours('2027-03-25T22:00:00Z') - 23) < 0.001); // clocks go forward
-  assert.ok(Math.abs(hours('2027-10-30T21:00:00Z') - 25) < 0.001); // and back
+  inZone('Asia/Jerusalem', () => {
+    assert.equal(hours('2027-03-25T22:00:00Z'), 23); // clocks go forward
+    assert.equal(hours('2027-10-30T21:00:00Z'), 25); // and back
+  });
+  inZone('America/New_York', () => {
+    assert.equal(hours('2027-03-14T05:00:00Z'), 23);
+    assert.equal(hours('2027-11-07T04:00:00Z'), 25);
+  });
 });
 
 test('Shem HaYom marks repeated letters only as often as the answer has them', () => {
@@ -96,17 +123,18 @@ test('the checker catches mistakes', () => {
   assert.match(checkDay(day(), [summary(day())]).errors.join('\n'), /used recently/);
 });
 
-test('each game opens at midnight in Israel on its own day', () => {
-  assert.equal(new Date(startOfDay('2026-12-31')).toISOString(), '2026-12-30T22:00:00.000Z');
-  assert.equal(new Date(startOfDay('2027-07-01')).toISOString(), '2027-06-30T21:00:00.000Z');
-  const open = (iso) => Object.keys(OPENS).filter((g) => isOpen(g, Date.parse(iso))).sort().join();
-  assert.equal(open('2026-12-29T22:00:00Z'), 'sefer');
-  assert.equal(open('2026-12-30T21:59:59Z'), 'sefer');
-  assert.equal(open('2026-12-30T22:00:00Z'), 'degalim,sefer,shem');
-  assert.equal(open('2026-12-31T22:00:00Z'), 'degalim,sefer,shem,tehom');
-  assert.equal(nextOpening(Date.parse('2026-12-30T21:59:59Z')), Date.parse('2026-12-30T22:00:00Z'));
-  assert.equal(nextOpening(Date.parse('2026-12-30T22:00:00Z')), Date.parse('2026-12-31T22:00:00Z'));
-  assert.equal(nextOpening(Date.parse('2026-12-31T22:00:00Z')), null);
+test('each game opens at the player\'s own midnight', () => {
+  const open = (at) => Object.keys(OPENS).filter((g) => isOpen(g, at)).sort().join();
+  for (const [zone, iso] of Object.entries(MIDNIGHTS)) inZone(zone, () => {
+    const dec31 = Date.parse(iso);
+    const jan1 = dec31 + 24 * 3600000;
+    assert.equal(open(dec31 - 1000), 'sefer', zone);
+    assert.equal(open(dec31), 'degalim,sefer,shem', zone);
+    assert.equal(open(jan1), 'degalim,sefer,shem,tehom', zone);
+    assert.equal(nextOpening(dec31 - 1000), dec31, zone);
+    assert.equal(nextOpening(dec31), jan1, zone);
+    assert.equal(nextOpening(jan1), null, zone);
+  });
 });
 
 test('progress from two devices is put together', () => {
@@ -141,7 +169,9 @@ test('Tehom tells an exact answer from a near miss, and names every score', () =
   assert.deepEqual([0, 150, 151, 250, 251, 350, 351, 449, 450, 700].map(bearingOf), ['plankton', 'plankton', 'schooler', 'schooler', 'rare', 'rare', 'deepcut', 'deepcut', 'tehom', 'tehom']);
 });
 
-test('games can be replayed only until the test day is over in Israel', () => {
-  assert.ok(canReplay(Date.parse('2026-12-31T21:59:59Z')));
-  assert.ok(!canReplay(Date.parse('2026-12-31T22:00:00Z')));
+test('games can be replayed only until the test day is over', () => {
+  inZone('America/Panama', () => {
+    assert.ok(canReplay(Date.parse('2027-01-01T04:59:59Z')));
+    assert.ok(!canReplay(Date.parse('2027-01-01T05:00:00Z')));
+  });
 });

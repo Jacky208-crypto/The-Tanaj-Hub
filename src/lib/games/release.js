@@ -1,9 +1,9 @@
-// The day each game opens to players, counted from midnight in Israel like the
-// puzzles. Until then its card counts down to it and its page can't be played,
+// The day each game opens to players, counted from midnight where the player
+// is, like the puzzles. Until then its card counts down to it and its page can't be played,
 // except by an admin (useCanPlay in gameHooks.jsx).
 // Once a game has opened, its line no longer does anything.
 
-import { israelDate, startOfDay } from './day.js';
+import { localDate, startOfDay } from './day.js';
 
 export const OPENS = {
   sefer: '2026-12-29',
@@ -12,12 +12,12 @@ export const OPENS = {
   tehom: '2027-01-01',
 };
 
-export const isOpen = (game, now = Date.now()) => israelDate(now) >= OPENS[game];
+export const isOpen = (game, now = Date.now()) => localDate(now) >= OPENS[game];
 
 // Through this day an admin can play every game again and again, to test them
 // (`again` in GameKit.jsx). Afterwards this no longer does anything.
 const REPLAY_UNTIL = '2026-12-31';
-export const canReplay = (now = Date.now()) => israelDate(now) <= REPLAY_UNTIL;
+export const canReplay = (now = Date.now()) => localDate(now) <= REPLAY_UNTIL;
 
 // The moment (a timestamp) a game opens.
 export const opensAt = (game) => startOfDay(OPENS[game]);

@@ -18,7 +18,7 @@ A cloud agent, "Tanaj Games: daily puzzles", writes new puzzles every night at m
 ## Job 1: debug the games
 1. Run `npm run test:games`, `npx eslint src/pages/Game*.jsx src/components/games src/lib/games scripts/games`, and `npx vite build --outDir <a temporary folder>`.
 2. If browser tools are available, play each game on the dev server from start to result. Use `http://test.localhost:3000`, not `localhost:3000`, so you never overwrite the user's own game in progress. Otherwise trace the code and say you did not play it.
-3. Check: a reload in the middle of a game, time running out, a wrong answer, the result and share text, streaks across days, midnight in Israel, a missing puzzle day, phone size with the keyboard open, Hebrew (right to left) and Spanish, reduced motion.
+3. Check: a reload in the middle of a game, time running out, a wrong answer, the result and share text, streaks across days, midnight in the player's own time zone (every player's day changes at their local midnight), a missing puzzle day, phone size with the keyboard open, Hebrew (right to left) and Spanish, reduced motion.
 4. Find the cause before changing anything. Fix it with the smallest change in the games files, add a test to `scripts/games/games.test.mjs` when the rule can be tested, and run step 1 again. If the fix reaches outside the games files, report it instead.
 
 ## Job 2: the daily puzzles

@@ -1,7 +1,7 @@
 // Labels for Tanaj Games, keyed like noteStrings.js.
 const GAME_STRINGS = {
   english: {
-    hubTitle: 'Tanaj Games', hubLead: 'Four games about the Tanach. New ones every day at midnight in Israel.',
+    hubTitle: 'Tanaj Games', hubLead: 'Four games about the Tanach. New ones every day at midnight.',
     allGames: 'All games', number: (n) => `No. ${n}`,
     nextIn: 'New games in', newReady: 'The new games are ready', playNew: 'Play them',
     play: 'Play', opensIn: 'Opens in', soon: 'This game isn’t open yet', keepGoing: 'Continue', seeResult: 'See result', done: 'Played today',
@@ -59,7 +59,7 @@ const GAME_STRINGS = {
     },
   },
   spanish: {
-    hubTitle: 'Tanaj Games', hubLead: 'Cuatro juegos sobre el Tanaj. Nuevos cada día a la medianoche de Israel.',
+    hubTitle: 'Tanaj Games', hubLead: 'Cuatro juegos sobre el Tanaj. Nuevos cada día a medianoche.',
     allGames: 'Todos los juegos', number: (n) => `N.º ${n}`,
     nextIn: 'Juegos nuevos en', newReady: 'Ya están los juegos nuevos', playNew: 'Jugar',
     play: 'Jugar', opensIn: 'Abre en', soon: 'Este juego todavía no está abierto', keepGoing: 'Continuar', seeResult: 'Ver resultado', done: 'Jugado hoy',
@@ -115,7 +115,7 @@ const GAME_STRINGS = {
     },
   },
   hebrew: {
-    hubTitle: 'משחקי תנ״ך', hubLead: 'ארבעה משחקים על התנ״ך. משחקים חדשים בכל יום בחצות, שעון ישראל.',
+    hubTitle: 'משחקי תנ״ך', hubLead: 'ארבעה משחקים על התנ״ך. משחקים חדשים בכל יום בחצות.',
     allGames: 'כל המשחקים', number: (n) => `מס׳ ${n}`,
     nextIn: 'משחקים חדשים בעוד', newReady: 'המשחקים החדשים מוכנים', playNew: 'למשחק',
     play: 'למשחק', opensIn: 'נפתח בעוד', soon: 'המשחק עוד לא נפתח', keepGoing: 'להמשיך', seeResult: 'לתוצאה', done: 'שוחק היום',
