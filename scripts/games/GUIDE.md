@@ -99,7 +99,14 @@ one nobody thinks of. `15` is not a step on that ladder, but a trap (see below).
   bug. Choose closed questions whose answers you can list in full from the text
   (kings of Yehudah, camps in the midbar, stones of the Choshen). If you can't
   be sure, choose another question.
-- 7 to 45 answers, over at least three tiers.
+- **Search the text for the list; never write it from memory.** Go through the
+  whole Tanach for every word the question can hang on (for mountains: הר, הרי,
+  הררי, גבעת, ראש) and read all the hits, Shir HaShirim, Iyov and Divrei HaYamim
+  included. "Har HaMor" and "Givat HaLevonah" (Shir HaShirim 4:6) were missing
+  once. If a list is told twice (David's warriors: Shmuel Bet 23 and Divrei
+  HaYamim Alef 11-12), take both. When in doubt whether an answer counts, and a
+  pasuk supports it, accept it at `85`.
+- 7 to 45 answers, over at least three tiers. More is fine if the text has more.
 - **Exactly one answer at `100`.** That is "Tehom", the one in a krillion: the
   single rarest answer of the question. Every other rare one goes at `85`.
 - **`15` is "Too clever": it feels niche, but everyone says it.** The player thinks
@@ -110,7 +117,9 @@ one nobody thinks of. `15` is not a step on that ladder, but a trap (see below).
   or two per question; if no answer is really like that, leave the tier out.
 - Add every spelling people may type: Hebrew names in transliteration, the
   English and Spanish names, common variants, ktiv male (`דויד`) and second
-  names (Uziyahu / Azaryah). Capitals, accents and small typos are forgiven.
+  names (Uziyahu / Azaryah). Capitals, accents and small typos are forgiven,
+  and so are a father's name or a title ("Setur ben Michael", "Og melech
+  HaBashan"), Har / Givat / Midbar in front, and one ו or י more or less.
 - Rank by how many players would *say* it, not by how rare it is in the text.
 - Order: two easy to start, then harder. Vary the subject over the seven.
 - `ref`: the perek or pasuk where most of the answers are.
@@ -140,7 +149,10 @@ Play the day as if you had never seen it.
 
 1. Solve Degalim from the 16 items alone. Then take the 16 one by one against the
    other three titles (48 questions): one yes means the puzzle has to change.
-2. For each Tehom question, open the text and look for a missing answer.
+2. For each Tehom question, search the text again and look for a missing answer.
+   Then type ten answers the way a player would (with the father's name, in
+   English, in Spanish, in Hebrew, misspelled) and see that `matchAnswer` in
+   `src/lib/games/text.js` finds each one.
 3. Is each Shem HaYom name spelled the way players would type it?
 4. Would you know at least three of the five pesukim? Is one a real challenge?
 5. Read the Spanish and Hebrew on their own: correct and natural? Put each `means`

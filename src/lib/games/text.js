@@ -33,6 +33,9 @@ const isHebrew = (s) => /[\u05D0-\u05EA]/.test(s);
 function latinKey(s) {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[^a-z]/g, '')
+    .replace(/gu(?=[ei])/g, 'g') // Spanish: Guidón, Quislev
+    .replace(/qu(?=[ei])/g, 'k')
+    .replace(/ei/g, 'e') // Beit / Bet
     .replace(/tz|ts/g, 'z')
     .replace(/sch|sh/g, 's')
     .replace(/ch|kh|j/g, 'h')
@@ -88,12 +91,58 @@ function distance(a, b, max) {
 // ones forgive a typo.
 const typosAllowed = (key) => (key.length >= 9 + 3 ? 2 : key.length >= 5 + 3 ? 1 : 0); // +3 for "he:"
 
-// Which of `answers` was meant by `typed`? Its index, or -1. A typo that fits
-// two different answers equally well fits neither.
+// What people add to a name: whose son he is, his title, what kind of place it
+// is. "Setur ben Michael" is Setur, "Har HaMor" is HaMor. Only tried when the
+// whole of what was typed isn't an answer, so "Ben Hadad" stays Ben Hadad.
+const LATIN_TAIL = /(\S)\s+(?:(?:ben|bin|ibn|bar|bat|son of|daughter of|brother of|wife of|father of|mother of|king of|hijo de|hija de|hermano de|esposa de|mujer de|padre de|madre de|rey de|melech|m[eé]lej|eshet|achi|of|de|del|from)\s.*|(?:the|el|la)\s+\S+|ha-?(?:kohen|cohen|melech|m[eé]lej|sofer|s[oó]fer|tzadik|rasha|\S*[ií]))$/i;
+const LATIN_HEAD = /^(?:(?:the|el|la|los|las)\s+)?(?:(?:king|queen|mount|mountain|mountains|hill|hills|desert|valley|river|land|city|gate|cave|book|tribe|children|sons|rey|reina|monte|montes|montaña|colina|desierto|valle|r[ií]o|tierra|ciudad|puerta|cueva|libro|tribu|hijos)\s+(?:of|de|del)(?:\s+(?:the|el|la|los|las))?|har|harei|givat|guivat|midbar|emek|[eé]mek|eretz|[eé]retz|nachal|n[aá]jal|nahar|ir|shaar|sh[aá]ar|mearat|sefer|s[eé]fer|megillat|meguilat|hamelech|melech|m[eé]lej|shevet|sh[eé]vet|bnei|bn[eé]|prophet|profeta|navi)\s+/i;
+const HEBREW_TAIL = /(\S)\s+(?:(?:בן|בת|בר|אחי|אשת|אבי|אם|מלך|מלכת)\s.*|ה\S+)$/;
+const HEBREW_HEAD = /^(?:הר|הרי|הררי|גבעת|מדבר|עמק|ארץ|נחל|נהר|עיר|שער|מערת|ספר|מגילת|מגלת|מלך|המלך|שבט|בני|הנביא)\s+/;
+const tidy = (text) => text.replace(/\([^)]*\)/g, ' ').replace(/[,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+const withoutTail = (text) => tidy(text).replace(isHebrew(text) ? HEBREW_TAIL : LATIN_TAIL, '$1');
+function plainer(text) {
+  const head = isHebrew(text) ? HEBREW_HEAD : LATIN_HEAD;
+  const bare = (s) => s.replace(head, '');
+  // The article: הכרמל / כרמל, HaKarmel / Karmel.
+  const noArticle = (s) => s.replace(/^ה(?=\S{3})|^ha-?(?=\S{4})/i, '');
+  const [raw, short] = [tidy(text), withoutTail(text)];
+  return [...new Set([raw, short, bare(raw), bare(short), noArticle(bare(raw)), noArticle(bare(short))])].filter(Boolean);
+}
+
+// Which of `answers` was meant by `typed`? Its index, or -1. What fits two
+// different answers equally well fits neither.
 export function matchAnswer(typed, answers) {
-  const keys = keysOf(typed);
-  if (!keys.length) return -1;
   const all = answers.map(answerKeys);
+  const whole = closest(keysOf(typed), all);
+  if (whole >= 0) return whole;
+  const forms = plainer(typed);
+  // "Setur ben Michael" may also have a typo in "Setur"; for the rest, what is
+  // left after taking words away has to be exactly an answer.
+  for (const form of forms) {
+    const keys = keysOf(form);
+    const at = all.findIndex((ks) => ks.some((k) => keys.includes(k)));
+    if (at >= 0) return at;
+  }
+  const name = withoutTail(typed);
+  const near = name === typed.trim() ? -1 : closest(keysOf(name), all);
+  return near >= 0 ? near : fullSpelling(keysOf(name), all);
+}
+
+// Hebrew written with one ו or י more or less: סיתור / סתור. Names of three
+// letters are left out: שמע and שמוע, חנן and חנון are different people.
+function fullSpelling(keys, all) {
+  const same = (a, b) => {
+    if (!a.startsWith('he:') || !b.startsWith('he:')) return false;
+    const [long, short] = a.length > b.length ? [a.slice(3), b.slice(3)] : [b.slice(3), a.slice(3)];
+    return short.length >= 4 && long.length === short.length + 1
+      && [...long].some((c, i) => i > 0 && 'וי'.includes(c) && long.slice(0, i) + long.slice(i + 1) === short);
+  };
+  const hits = all.flatMap((ks, i) => (ks.some((k) => keys.some((mine) => same(mine, k))) ? [i] : []));
+  return hits.length === 1 ? hits[0] : -1;
+}
+
+function closest(keys, all) {
+  if (!keys.length) return -1;
   const exact = all.findIndex((ks) => ks.some((k) => keys.includes(k)));
   if (exact >= 0) return exact;
 

@@ -74,6 +74,36 @@ test('answers are recognised in any language and spelling', () => {
   for (const typed of ['Achav', 'Shlomo', 'Ana', 'x', '', '!!!', 'אחאב']) assert.equal(found(typed), null, typed);
 });
 
+test("a father's name, a title or the kind of place doesn't spoil an answer", () => {
+  const ask = (date, n) => {
+    const texts = flattenAnswers(example[date].tehom.prompts[n].answers).map((a) => a.text);
+    return (typed) => { const i = matchAnswer(typed, texts); return i < 0 ? null : parts(texts[i])[0]; };
+  };
+  const spy = ask('2026-12-31', 1);
+  for (const typed of ['Setur ben Mijael', 'Setur ben Michael', 'Setur son of Michael', 'Setur hijo de Mijael', 'Setur, ben Michael', 'Satur ben Michael', 'סתור בן מיכאל', 'סיתור', 'סתור']) assert.equal(spy(typed), 'Setur', typed);
+  assert.equal(spy('Gadi ben Susi'), 'Gadi');
+  assert.equal(spy('Gadiel ben Sodi'), 'Gadiel');
+  assert.equal(spy('Yehoshua bin Nun'), 'Yehoshua');
+  assert.equal(spy('Nachbi ben Vofsi'), 'Nachbi');
+  assert.equal(spy('ben Michael'), null);
+  assert.equal(spy('Moshe ben Amram'), null);
+  const mountain = ask('2026-12-31', 4);
+  for (const typed of ['Har HaMor', 'Hamor', 'הר המור', 'Monte de la mirra']) assert.equal(mountain(typed), 'Har HaMor', typed);
+  for (const typed of ['Givat HaLevonah', 'Guivat Halevoná', 'Har HaLevonah', 'גבעת הלבונה']) assert.equal(mountain(typed), 'Givat HaLevonah', typed);
+  assert.equal(mountain('Levanon'), 'Levanon');
+  assert.equal(mountain('Har HaKarmel'), 'Karmel');
+  assert.equal(mountain('Mount of Olives'), 'Har HaZeitim');
+  const king = ask('2027-01-01', 4);
+  assert.equal(king('Og melech HaBashan'), 'Og');
+  assert.equal(king('Sijón rey de Jeshbón'), 'Sichon');
+  assert.equal(king('Ben Hadad'), 'Ben Hadad');
+  assert.equal(king('בלק בן צפור'), 'Balak');
+  const warrior = ask('2027-01-01', 5);
+  assert.equal(warrior('Uriyah HaChiti'), 'Uriyah');
+  assert.equal(warrior('Benayahu ben Yehoyada'), 'Benayahu');
+  assert.ok(!isExact('Setur ben Mijael', 'Setur | Setur | סתור')); // the player sees "Setur" before it counts
+});
+
 test('every answer in the example is recognised as itself, in all spellings', () => {
   for (const d of Object.values(example)) for (const p of d.tehom.prompts) {
     const texts = flattenAnswers(p.answers).map((a) => a.text);
