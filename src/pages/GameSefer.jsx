@@ -211,7 +211,7 @@ function Game({ day, language }) {
     <div className={styles.room}>
       {phase !== 'intro' && (
         <div className={styles.hud}>
-          <span className={`${styles.pill} ${asking && seconds <= 5 ? styles.hurry : ''}`} role="timer">{asking ? seconds : '·'}</span>
+          <span className={`${styles.pill} ${asking && seconds <= 5 ? styles.hurry : ''}`} role="timer" data-quick-clock={asking || undefined}>{asking ? seconds : '·'}</span>
           <span className={styles.dots} role="img" aria-label={g.pasukOf(index + 1, PESUKIM)}>
             {Array.from({ length: PESUKIM }, (_, i) => (
               <i key={i} className={i < results.length ? (results[i].points >= BEST_SEFER ? styles.good : results[i].points ? styles.fair : styles.bad) : i === results.length && asking ? styles.now : ''} />

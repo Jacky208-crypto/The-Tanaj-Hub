@@ -150,7 +150,7 @@ function useVisibleHeight(ref) {
 
 // The clock: a sonar.
 function Sonar({ seconds }) {
-  return <span className={styles.sonar} role="timer" aria-label={String(seconds)}><b>{seconds}</b></span>;
+  return <span className={styles.sonar} role="timer" data-quick-clock aria-label={String(seconds)}><b>{seconds}</b></span>;
 }
 
 // How deep each answer went, one drop per question.
